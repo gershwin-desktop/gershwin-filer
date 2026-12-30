@@ -32,9 +32,9 @@ static const CGFloat GWPrefsGroupGap = 16;
 static const CGFloat GWPrefsCheckboxHeight = 18;
 static const CGFloat GWPrefsFontSize = 13;
 static const CGFloat GWPrefsNoteFontSize = 11;
-/* A pane is never narrower than its two columns. */
-static const CGFloat GWPrefsMinimumWidth =
-    GWPrefsLabelColumn + GWPrefsLabelGap + GWPrefsPopUpWidth + GWPrefsSideMargin;
+/* A pane is never narrower than a long switch beside the labels needs, so the
+ * window keeps its width from pane to pane. */
+static const CGFloat GWPrefsMinimumWidth = 500;
 
 /* A small question panel opens centred near the top of the screen, under the menu bar, where the
  * progress window also opens (S-DESK-048, S-NET-201, S-OPS-202). */

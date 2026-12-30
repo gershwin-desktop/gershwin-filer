@@ -175,9 +175,7 @@ static NSDictionary *PWChoose(WTPClient *c, NSDictionary *w, NSString *label)
 
 static void PWRun(WTPClient *client, const char *where)
 {
-  NSArray *panes = [NSArray arrayWithObjects: @"Editor", @"Terminal", @"Sorting Order",
-                            @"Icons", @"Sidebar", @"Spring-loading", @"Hidden Files",
-                            @"Desktop", @"File Operations", @"History", nil];
+  NSArray *panes = [NSArray arrayWithObjects: @"General", @"Sidebar", @"Advanced", nil];
   NSMutableArray *labels = [NSMutableArray array];
   NSDictionary *w;
   NSArray *items;
@@ -205,11 +203,9 @@ static void PWRun(WTPClient *client, const char *where)
   WTP_RULE_HOLDS([labels isEqual: panes], "Q-C-0238",
                  "S-PREF-002 %s: the window chooses its pane by a toolbar of the panes, in "
                  "order (%s)", where, WTPStr([labels description]));
-  /* A screen too narrow for all of them takes the window's whole width. */
-  WTP_RULE_HOLDS([items count] > 0 && (inside || NSWidth(frame) >= PWScreenSize().width - 1),
-                 "Q-C-0238",
-                 "S-PREF-002 %s: every item shows inside the window, none in the overflow menu, "
-                 "unless the window is as wide as the screen (%s)", where,
+  WTP_RULE_HOLDS([items count] > 0 && inside, "Q-C-0238",
+                 "S-PREF-002 %s: every item shows inside the window, none in the overflow menu "
+                 "(%s)", where,
                  WTPStr(NSStringFromRect(frame)));
   WTP_RULE_HOLDS(PWSelected(items) != nil, "Q-C-0238",
                  "S-PREF-002 %s: the item of the pane shown is selected", where);
@@ -222,12 +218,12 @@ static void PWRun(WTPClient *client, const char *where)
       frame.origin.y = PWScreenSize().height - 40 - NSHeight(frame);
       [client.app setFrame: NSStringFromRect(frame) ofWindow: [w objectForKey: WTPWindowNumber]];
       [client waitUntilIdle: 5.0];
-      /* Two panes whose items show even on the narrowest screen. */
-      w = PWChoose(client, w, @"Editor");
+      /* A low pane, then a tall one. */
+      w = PWChoose(client, w, @"General");
       before = NSRectFromString([w objectForKey: WTPWindowFrame]);
-      w = PWChoose(client, w, @"Hidden Files");
+      w = PWChoose(client, w, @"Advanced");
       frame = NSRectFromString([w objectForKey: WTPWindowFrame]);
-      PASS([PWSelected(PWItems(client, w)) isEqual: @"Hidden Files"],
+      PASS([PWSelected(PWItems(client, w)) isEqual: @"Advanced"],
            "S-PREF-002 %s: a click on an item shows its pane and selects it", where)
       PASS(fabs(NSMaxY(frame) - NSMaxY(before)) <= 1 && NSHeight(frame) > NSHeight(before),
            "S-PREF-001 %s: the window takes the pane's height and keeps its top edge (%s, "
@@ -244,7 +240,7 @@ static void PWRun(WTPClient *client, const char *where)
        "S-PREF-001 %s: Filer > Preferences... opens it again, key", where)
   if (w != nil && [items count] > 0)
     {
-      PASS([PWSelected(PWItems(client, w)) isEqual: @"Hidden Files"],
+      PASS([PWSelected(PWItems(client, w)) isEqual: @"Advanced"],
            "S-PREF-002 %s: it opens on the pane shown last", where)
     }
   if (w != nil)

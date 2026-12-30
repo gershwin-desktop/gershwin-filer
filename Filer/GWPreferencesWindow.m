@@ -19,13 +19,15 @@ static NSString *const LastPaneKey = @"FilerPreferencesPane";
  * tests that build this window alone do not link the collections. */
 static NSString *const SelectionNotice = @"GWItemCollectionSelectionDidChangeNotification";
 
-/* The tabs of the Hidden Files pane (S-PREF-106). */
-static NSString *const FilesTab = GWLocalizedNoop(@"Files", @"tab of the Hidden Files pane");
-static NSString *const FoldersTab = GWLocalizedNoop(@"Folders", @"tab of the Hidden Files pane");
+/* The tabs of the Advanced pane; the settings name theirs, and the lists of
+ * one folder's hidden files are the window's own (S-PREF-106). */
+static NSString *const OptionsTab = GWLocalizedNoop(@"Options", @"tab of the Advanced pane");
+static NSString *const FilesTab = GWLocalizedNoop(@"Hidden Files", @"tab of the Advanced pane");
+static NSString *const FoldersTab = GWLocalizedNoop(@"Hidden Folders", @"tab of the Advanced pane");
 
-/* The height of the lists of the Hidden Files pane. */
 /* The Desktop pane's preview of the background (S-PREF-107). */
 static const CGFloat PreviewHeight = 90;
+/* The height of the lists of hidden and shown files. */
 static const CGFloat HiddenListHeight = 110;
 
 /* The toolkit lays out each toolbar item in a view of its own, as wide as
@@ -175,16 +177,17 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 @end
 
 @implementation GWPreferencesWindow {
+  NSArray *_paneNames;
   GWPreferencesPaneView *_pane;
   /* The control of each setting shown, and the setting of each control. */
   NSMutableDictionary *_controlsByKey;
   NSMapTable *_settingsByControl;
-  /* The Hidden Files list, written as soon as it is edited. */
+  /* The hidden folders, written as soon as the list is edited. */
   NSMutableArray *_hiddenPaths;
   NSTableView *_hiddenTable;
-  /* Hidden Files, Files tab: the folder whose `.hidden` file is edited, its
+  /* The Hidden Files tab: the folder whose `.hidden` file is edited, its
    * names as hidden and shown, their lists, the folder's icon and name,
-   * Activate changes, and the tab shown. */
+   * Activate changes. */
   NSString *_hiddenFolder;
   NSMutableArray *_hiddenNames;
   NSMutableArray *_shownNames;
@@ -193,7 +196,8 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   NSImageView *_folderIcon;
   NSTextField *_folderName;
   NSButton *_activateButton;
-  NSString *_hiddenFilesTab;
+  /* The tab of the Advanced pane shown last. */
+  NSString *_advancedTab;
   /* Desktop, Background tab: the color, the picture switch, its file name and placement. */
   NSColorWell *_colorWell;
   NSButton *_useImage;
@@ -202,8 +206,6 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   GWPictureDropView *_picturePreview;
   NSString *_previewPath;
   NSImage *_previewPicture;
-  /* Editor: the icon of the default editor. */
-  NSImageView *_editorIcon;
   /* The pane being built: its width, where its labels end, and the widest
    * label's own width. */
   CGFloat _paneWidth;
@@ -237,6 +239,12 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 
 - (instancetype)init
 {
+  return [self initWithPanes:[GWPreferencesDescriptions paneNames]];
+}
+
+- (instancetype)initWithPanes:(NSArray *)panes
+{
+  _paneNames = [panes copy];
   _stringsBundle = [NSBundle mainBundle];
   NSWindow *window = [[GWPreferencesFrameWindow alloc]
       initWithContentRect:NSMakeRect(0, 0, GWPrefsMinimumWidth, 300)
@@ -254,7 +262,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   _hiddenFolder = NSHomeDirectory();
   _hiddenNames = [NSMutableArray array];
   _shownNames = [NSMutableArray array];
-  _hiddenFilesTab = FilesTab;
+  _advancedTab = OptionsTab;
   /* The panes are a row of pictured items, the one shown selected
    * (S-PREF-002). */
   NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:@"GWPreferencesToolbar"];
@@ -270,7 +278,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
                                            selector:@selector(settingsChanged:)
                                                name:NSUserDefaultsDidChangeNotification
                                              object:nil];
-  /* The Files tab edits the folder last selected in any window. */
+  /* The Hidden Files tab edits the folder last selected in any window. */
   [[NSNotificationCenter defaultCenter] addObserver:self
                                            selector:@selector(selectionChanged:)
                                                name:SelectionNotice
@@ -279,8 +287,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
    * one, as Mail's does; on the first pane when that one is gone
    * (S-PREF-002). */
   NSString *last = [[self defaults] stringForKey:LastPaneKey];
-  NSArray *names = [GWPreferencesDescriptions paneNames];
-  [self showPane:[names containsObject:last] ? last : [names firstObject]];
+  [self showPane:[_paneNames containsObject:last] ? last : [_paneNames firstObject]];
   return self;
 }
 
@@ -298,17 +305,17 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
 {
-  return [GWPreferencesDescriptions paneNames];
+  return _paneNames;
 }
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
 {
-  return [GWPreferencesDescriptions paneNames];
+  return _paneNames;
 }
 
 - (NSArray *)toolbarSelectableItemIdentifiers:(NSToolbar *)toolbar
 {
-  return [GWPreferencesDescriptions paneNames];
+  return _paneNames;
 }
 
 - (NSToolbarItem *)toolbar:(NSToolbar *)toolbar
@@ -317,12 +324,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 {
   NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:identifier];
   [item setLabel:[self localized:identifier]];
-  /* The picture is named after the pane without its spaces and hyphen:
-   * GWPrefsSortingOrder for "Sorting Order". */
-  NSCharacterSet *other = [[NSCharacterSet alphanumericCharacterSet] invertedSet];
-  NSString *name =
-      [[identifier componentsSeparatedByCharactersInSet:other] componentsJoinedByString:@""];
-  [item setImage:[NSImage imageNamed:[@"GWPrefs" stringByAppendingString:name]]];
+  [item setImage:[NSImage imageNamed:[@"GWPrefs" stringByAppendingString:identifier]]];
   [item setTarget:self];
   [item setAction:@selector(paneClicked:)];
   return item;
@@ -337,7 +339,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 
 - (void)showPane:(NSString *)pane
 {
-  if (![[GWPreferencesDescriptions paneNames] containsObject:pane]) {
+  if (![_paneNames containsObject:pane]) {
     return;
   }
   _shownPane = [pane copy];
@@ -462,24 +464,26 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   _useImage = nil;
   _imageName = nil;
   _imageStyle = nil;
-  _editorIcon = nil;
   _widestLabel = 0;
   _pane = [[GWPreferencesPaneView alloc] initWithFrame:NSMakeRect(0, 0, _paneWidth, 100)];
-  if ([pane isEqualToString:@"Hidden Files"]) {
-    [self addHiddenFilesTabsAt:GWPrefsTopMargin];
+  if ([pane isEqualToString:@"Advanced"]) {
+    [self addAdvancedTabsAt:GWPrefsTopMargin];
     return;
   }
   BOOL desktop = [pane isEqualToString:@"Desktop"];
   CGFloat y = desktop ? [self addBackgroundAt:GWPrefsTopMargin] : GWPrefsTopMargin;
-  [self addRowsOfPane:pane at:y below:desktop];
+  [self addRowsOfPane:pane tab:nil at:y below:desktop];
 }
 
-/* A row per described setting of the pane, from y down, set off from rows
- * above when there are some. */
-- (CGFloat)addRowsOfPane:(NSString *)pane at:(CGFloat)y below:(BOOL)placed
+/* A row per described setting of the pane, or of one of its tabs, from y
+ * down, set off from rows above when there are some. */
+- (CGFloat)addRowsOfPane:(NSString *)pane tab:(NSString *)tab at:(CGFloat)y below:(BOOL)placed
 {
   GWSettingDescription *previous = nil;
   for (GWSettingDescription *setting in [GWPreferencesDescriptions descriptionsForPane:pane]) {
+    if (tab != nil && ![setting.tab isEqualToString:tab]) {
+      continue;
+    }
     BOOL sameGroup = previous != nil && (previous.group == setting.group ||
                                          [previous.group isEqualToString:setting.group]);
     if (placed) {
@@ -520,21 +524,6 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   [label setFrame:NSMakeRect(GWPrefsSideMargin, y + floor((height - NSHeight([label frame])) / 2),
                              _labelRight - GWPrefsSideMargin, NSHeight([label frame]))];
   [_pane addSubview:label];
-}
-
-/* Small grey text under a control that says what it does, wrapped in the
- * control column (S-PREF-103). */
-- (CGFloat)addNote:(NSString *)text at:(CGFloat)y
-{
-  NSTextField *note = [self labelWithText:text];
-  [note setFont:[NSFont systemFontOfSize:GWPrefsNoteFontSize]];
-  [note setTextColor:[NSColor disabledControlTextColor]];
-  [[note cell] setWraps:YES];
-  CGFloat width = [self controlWidth];
-  NSSize size = [[note cell] cellSizeForBounds:NSMakeRect(0, 0, width, 1000)];
-  [note setFrame:NSMakeRect([self controlX], y, width, ceil(size.height))];
-  [_pane addSubview:note];
-  return NSMaxY([note frame]);
 }
 
 - (NSTextField *)labelWithText:(NSString *)text
@@ -623,34 +612,11 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
                                                 at:y
                                             action:@selector(controlChanged:)];
       [self remember:popup for:setting];
-      if (setting.note != nil) {
-        return [self addNote:setting.note at:NSMaxY([popup frame]) + 4];
-      }
       return NSMaxY([popup frame]);
     }
     case GWSettingInteger:
     case GWSettingReal: {
       [self addRowLabel:setting.label at:y height:GWPanelFieldHeight];
-      if (setting.rangeTitles == nil) {
-        /* A field with a stepper (History). */
-        NSTextField *field =
-            [[NSTextField alloc] initWithFrame:NSMakeRect(x, y, 70, GWPanelFieldHeight)];
-        [field setFont:PaneFont()];
-        [field setTarget:self];
-        [field setAction:@selector(controlChanged:)];
-        [_pane addSubview:field];
-        NSStepper *stepper = [[NSStepper alloc]
-            initWithFrame:NSMakeRect(NSMaxX([field frame]) + 4, y, 16, GWPanelFieldHeight)];
-        [stepper setMinValue:setting.minimum];
-        [stepper setMaxValue:setting.maximum];
-        [stepper setIncrement:1];
-        [stepper setTarget:self];
-        [stepper setAction:@selector(stepperChanged:)];
-        [_pane addSubview:stepper];
-        [self remember:field for:setting];
-        [_settingsByControl setObject:setting forKey:stepper];
-        return NSMaxY([field frame]);
-      }
       /* As wide as the pop-ups, so the controls line up. */
       NSSlider *slider =
           [[NSSlider alloc] initWithFrame:NSMakeRect(x, y, GWPrefsPopUpWidth, GWPanelFieldHeight)];
@@ -697,27 +663,6 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
       [self remember:field for:setting];
       return NSMaxY([field frame]);
     }
-    case GWSettingApplication: {
-      /* The editor's icon and name, with Choose under them. */
-      static const CGFloat IconSide = 32;
-      [self addRowLabel:setting.label at:y height:IconSide];
-      _editorIcon = [[NSImageView alloc] initWithFrame:NSMakeRect(x, y, IconSide, IconSide)];
-      [_editorIcon setImageScaling:NSImageScaleProportionallyUpOrDown];
-      [_pane addSubview:_editorIcon];
-      NSTextField *name =
-          [self labelWithText:GWLocalizedNoop(@"No Default Editor", @"Preferences")];
-      CGFloat nameX = NSMaxX([_editorIcon frame]) + GWPrefsLabelGap;
-      [name setFrame:NSMakeRect(nameX, y + floor((IconSide - NSHeight([name frame])) / 2),
-                                _paneWidth - GWPrefsSideMargin - nameX, NSHeight([name frame]))];
-      [[name cell] setLineBreakMode:NSLineBreakByTruncatingMiddle];
-      [_pane addSubview:name];
-      NSButton *choose = [self buttonTitled:GWLocalizedNoop(@"Choose...", @"Preferences")
-                                     action:@selector(chooseApplication:)];
-      [choose setFrameOrigin:NSMakePoint(x, NSMaxY([_editorIcon frame]) + GWPrefsLineGap)];
-      [self remember:name for:setting];
-      [_settingsByControl setObject:setting forKey:choose];
-      return NSMaxY([choose frame]);
-    }
     case GWSettingPathList:
       return [self addPathListFor:setting at:y];
   }
@@ -753,13 +698,12 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   return NSMaxY([add frame]);
 }
 
-#pragma mark - Hidden Files tabs
+#pragma mark - Advanced tabs
 
-/* The Hidden Files pane (S-PREF-106): a Files tab that edits one folder's
- * `.hidden` file and a Folders tab with the hidden paths.  Each tab's page
- * is built as a pane of its own, its label column in line with the
- * window's. */
-- (CGFloat)addHiddenFilesTabsAt:(CGFloat)y
+/* The Advanced pane (S-PREF-106): its settings, one folder's `.hidden` file
+ * and the hidden folders, each on a tab.  Each tab's page is built as a
+ * pane of its own, its label column in line with the window's. */
+- (void)addAdvancedTabsAt:(CGFloat)y
 {
   NSTabView *tabs = [[NSTabView alloc]
       initWithFrame:NSMakeRect(GWPrefsSideMargin, y, _paneWidth - 2 * GWPrefsSideMargin, 400)];
@@ -771,15 +715,20 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   CGFloat inset = NSMinX([tabs frame]) + NSMinX(content);
   CGFloat outerWidest = _widestLabel;
   CGFloat lowest = 0;
-  for (NSString *tab in @[ FilesTab, FoldersTab ]) {
+  CGFloat widest = NSWidth(content);
+  for (NSString *tab in @[ OptionsTab, FilesTab, FoldersTab ]) {
     _pane = [[GWPreferencesPaneView alloc] initWithFrame:NSMakeRect(0, 0, NSWidth(content), 100)];
     _paneWidth = NSWidth(content);
     _labelRight = outerLabels - inset;
     _widestLabel = 0;
     CGFloat bottom = tab == FilesTab
                          ? [self addHiddenFileListsAt:GWPrefsTopMargin]
-                         : [self addRowsOfPane:@"Hidden Files" at:GWPrefsTopMargin below:NO];
+                         : [self addRowsOfPane:@"Advanced" tab:tab at:GWPrefsTopMargin below:NO];
     lowest = MAX(lowest, bottom);
+    /* A long title of a switch widens the tabs, as it widens a pane. */
+    for (NSView *control in [_pane subviews]) {
+      widest = MAX(widest, NSMaxX([control frame]) + GWPrefsSideMargin);
+    }
     /* A long label of a page widens the window's label column. */
     outerWidest = MAX(outerWidest, _widestLabel + inset);
     NSTabViewItem *item = [[NSTabViewItem alloc] initWithIdentifier:tab];
@@ -792,18 +741,18 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   _labelRight = outerLabels;
   _widestLabel = outerWidest;
   NSRect frame = [tabs frame];
-  frame.size.height = NSHeight(frame) - NSHeight(content) + lowest + GWPrefsBottomMargin;
+  frame.size.width += widest - NSWidth(content);
+  frame.size.height += lowest + GWPrefsBottomMargin - NSHeight(content);
   [tabs setFrame:frame];
-  [tabs selectTabViewItemWithIdentifier:_hiddenFilesTab];
+  [tabs selectTabViewItemWithIdentifier:_advancedTab];
   /* Told only now, so building the tabs does not count as a choice. */
   [tabs setDelegate:self];
   [_pane addSubview:tabs];
-  return NSMaxY(frame);
 }
 
 - (void)tabView:(NSTabView *)tabView didSelectTabViewItem:(NSTabViewItem *)item
 {
-  _hiddenFilesTab = [item identifier];
+  _advancedTab = [item identifier];
 }
 
 /* A table of names in a bordered scroll view, without a header. */
@@ -835,7 +784,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   return button;
 }
 
-/* The Files tab: the folder's icon and name, its names in two lists, Hidden
+/* The Hidden Files tab: the folder's icon and name, its names in two lists, Hidden
  * and Shown, with the arrows that move the selected names across and Load
  * between them, and Activate changes under them, which writes the file. */
 - (CGFloat)addHiddenFileListsAt:(CGFloat)y
@@ -855,15 +804,15 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   [_pane addSubview:_folderName];
   y += IconSide + GWPrefsRowGap;
 
-  NSButton *load = [self buttonTitled:GWLocalizedNoop(@"Load", @"Preferences: Hidden Files")
+  NSButton *load = [self buttonTitled:GWLocalizedNoop(@"Load", @"Preferences: hidden files")
                                action:@selector(loadHiddenNames:)];
   CGFloat middle = MAX(NSWidth([load frame]), GWPanelButtonHeight + 8);
   CGFloat listWidth = floor((width - middle - 2 * GWPrefsLabelGap) / 2);
   CGFloat shownX = left + width - listWidth;
   NSTextField *hiddenCaption =
-      [self labelWithText:GWLocalizedNoop(@"Hidden files", @"Preferences: Hidden Files")];
+      [self labelWithText:GWLocalizedNoop(@"Hidden files", @"Preferences: hidden files")];
   NSTextField *shownCaption =
-      [self labelWithText:GWLocalizedNoop(@"Shown files", @"Preferences: Hidden Files")];
+      [self labelWithText:GWLocalizedNoop(@"Shown files", @"Preferences: hidden files")];
   [hiddenCaption
       setFrameOrigin:NSMakePoint(left + floor((listWidth - NSWidth([hiddenCaption frame])) / 2),
                                  y)];
@@ -895,7 +844,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 
   NSTextField *note =
       [self labelWithText:GWLocalizedNoop(@"Select and move the files to hide or to show",
-                                          @"Preferences: Hidden Files")];
+                                          @"Preferences: hidden files")];
   [note setFont:[NSFont systemFontOfSize:GWPrefsNoteFontSize]];
   [note setTextColor:[NSColor disabledControlTextColor]];
   [note sizeToFit];
@@ -903,7 +852,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   [_pane addSubview:note];
   y = NSMaxY([note frame]) + GWPrefsRowGap;
   _activateButton =
-      [self buttonTitled:GWLocalizedNoop(@"Activate changes", @"Preferences: Hidden Files")
+      [self buttonTitled:GWLocalizedNoop(@"Activate changes", @"Preferences: hidden files")
                   action:@selector(activateHiddenNames:)];
   [_activateButton
       setFrameOrigin:NSMakePoint(left + floor((width - NSWidth([_activateButton frame])) / 2), y)];
@@ -924,8 +873,8 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   [_shownNamesTable reloadData];
 }
 
-/* A single folder selected in any window becomes the folder of the Files
- * tab; the names of the one before are dropped unwritten, as the old
+/* A single folder selected in any window becomes the folder of the
+ * Hidden Files tab; the names of the one before are dropped unwritten, as the old
  * application drops them. */
 - (void)selectionChanged:(NSNotification *)note
 {
@@ -1039,7 +988,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   }
   GWShowAlert(GWLocalized(@"Filer Preferences", @"window title"),
               [NSString stringWithFormat:GWLocalized(@"The hidden files of %@ could not be saved.",
-                                                     @"Preferences: Hidden Files"),
+                                                     @"Preferences: hidden files"),
                                          [folder lastPathComponent]]);
 }
 
@@ -1242,19 +1191,11 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
         break;
       case GWSettingInteger:
       case GWSettingReal:
-        if ([control isKindOfClass:[NSSlider class]] && [setting.stops count] > 1) {
+        if ([setting.stops count] > 1) {
           [control setDoubleValue:[setting indexOfStopNearest:[value doubleValue]]];
         }
-        else if ([control isKindOfClass:[NSSlider class]]) {
-          [control setDoubleValue:[value doubleValue]];
-        }
         else {
-          [control setStringValue:[value description]];
-          for (NSView *sub in [_pane subviews]) {
-            if ([sub isKindOfClass:[NSStepper class]]) {
-              [(NSStepper *)sub setDoubleValue:[value doubleValue]];
-            }
-          }
+          [control setDoubleValue:[value doubleValue]];
         }
         break;
       case GWSettingText:
@@ -1267,19 +1208,6 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
         [(NSTextField *)control setEditable:enabled];
         [(NSTextField *)control setSelectable:enabled];
         break;
-      case GWSettingApplication: {
-        NSString *path = [[NSWorkspace sharedWorkspace] fullPathForApplication:value];
-        [_editorIcon setImage:path == nil ? nil : [[NSWorkspace sharedWorkspace] iconForFile:path]];
-        [control setStringValue:[value length] == 0 ? [self localized:@"No Default Editor"]
-                                : path == nil
-                                    ? [NSString
-                                          stringWithFormat:GWLocalized(
-                                                               @"%@ seems not a valid application!",
-                                                               @"Preferences"),
-                                                           value]
-                                    : value];
-        break;
-      }
       case GWSettingPathList:
         break;
     }
@@ -1316,7 +1244,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
     case GWSettingInteger:
     case GWSettingReal:
       value = @([control doubleValue]);
-      if ([control isKindOfClass:[NSSlider class]] && [setting.stops count] > 1) {
+      if ([setting.stops count] > 1) {
         NSUInteger index = (NSUInteger)MAX(0, round([control doubleValue]));
         value = [setting.stops objectAtIndex:MIN(index, [setting.stops count] - 1)];
         /* Dragged, the slider reports every move; only a new stop is written. */
@@ -1332,14 +1260,6 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   [GWPreferencesDescriptions setValue:value of:setting in:[self defaults]];
   _updating = NO;
   [self refreshValues];
-}
-
-- (void)stepperChanged:(NSStepper *)stepper
-{
-  GWSettingDescription *setting = [_settingsByControl objectForKey:stepper];
-  NSControl *field = [_controlsByKey objectForKey:setting.key];
-  [field setDoubleValue:[stepper doubleValue]];
-  [self controlChanged:field];
 }
 
 #pragma mark - Text
@@ -1376,38 +1296,9 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   }
 }
 
-#pragma mark - Application
-
-- (void)chooseApplication:(id)sender
-{
-  GWSettingDescription *setting = [_settingsByControl objectForKey:sender];
-  NSOpenPanel *panel = [NSOpenPanel openPanel];
-  [panel setCanChooseDirectories:YES];
-  [panel setCanChooseFiles:NO];
-  [panel setTreatsFilePackagesAsDirectories:NO];
-  if ([panel runModalForDirectory:@"/System/Applications"
-                             file:nil
-                            types:@[ @"app", @"debug", @"profile" ]] != NSOKButton) {
-    return;
-  }
-  NSString *path = [panel filename];
-  NSBundle *bundle = [NSBundle bundleWithPath:path];
-  if (bundle == nil || [bundle executablePath] == nil) {
-    GWShowAlert(
-        GWLocalized(@"Filer Preferences", @"window title"),
-        [NSString stringWithFormat:GWLocalized(@"%@ is not a valid application!", @"Preferences"),
-                                   [path lastPathComponent]]);
-    return;
-  }
-  [GWPreferencesDescriptions setValue:[[path lastPathComponent] stringByDeletingPathExtension]
-                                   of:setting
-                                   in:[self defaults]];
-  [self refreshValues];
-}
-
 #pragma mark - Hidden folders
 
-/* The rows of the hidden paths' table and of the Files tab's lists. */
+/* The rows of the hidden folders' table and of the Hidden Files tab's lists. */
 - (NSArray *)rowsOfTable:(NSTableView *)table
 {
   return table == _hiddenNamesTable  ? _hiddenNames

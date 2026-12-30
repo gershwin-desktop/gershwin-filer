@@ -16,11 +16,10 @@
 
 typedef NS_ENUM(NSInteger, GWSettingType) {
   GWSettingBool = 0,
-  GWSettingInteger, /* stepper or slider in a range */
+  GWSettingInteger, /* slider in a range */
   GWSettingReal,    /* slider in a range */
   GWSettingChoice,  /* pop-up or radio group of numbered choices */
   GWSettingText,    /* text field, written by an Apply button */
-  GWSettingApplication,
   GWSettingPathList
 };
 
@@ -44,9 +43,9 @@ extern NSString *const GWSidebarShowsKeyPrefix;
 @property (nonatomic, readonly) GWSettingStorage storage;
 @property (nonatomic, readonly, strong) id defaultValue;
 @property (nonatomic, readonly, copy) NSString *label;
-/* What the setting does, in small text under its control, or nil. */
-@property (nonatomic, readonly, copy) NSString *note;
 @property (nonatomic, readonly, copy) NSString *pane;
+/* The tab of the pane the setting is on, nil in a pane without tabs. */
+@property (nonatomic, readonly, copy) NSString *tab;
 /* A titled box inside the pane, or nil. */
 @property (nonatomic, readonly, copy) NSString *group;
 @property (nonatomic, readonly) double minimum;
@@ -56,23 +55,21 @@ extern NSString *const GWSidebarShowsKeyPrefix;
 @property (nonatomic, readonly, copy) NSArray *stops;
 /* The index in stops of the stop nearest value. */
 - (NSUInteger)indexOfStopNearest:(double)value;
-/* A stored value below the minimum reads as the default instead of the
- * minimum (history_cache, S-CORE-107). */
-@property (nonatomic, readonly) BOOL belowMinimumIsDefault;
 @property (nonatomic, readonly, copy) NSArray *choiceTitles;
 /* The switch this control sits under and is disabled with (S-PREF-003). */
 @property (nonatomic, readonly, copy) NSString *dependsOn;
-/* Extra notice posted after a write: local unless distributed. */
-@property (nonatomic, readonly, copy) NSString *notification;
-@property (nonatomic, readonly) BOOL distributed;
 /* Labels at the two ends of a slider. */
 @property (nonatomic, readonly, copy) NSArray *rangeTitles;
 @end
 
 @interface GWPreferencesDescriptions : NSObject
 
-/* The panes in pop-up order (S-PREF-002). */
+/* The panes in toolbar order (S-PREF-002). */
 + (NSArray *)paneNames;
+/* The same with or without the Desktop pane.  The Dock and the desktop
+ * picture are set in System Preferences, which Windows does not have, so
+ * there the window keeps their pane (S-PREF-107). */
++ (NSArray *)paneNamesWithDesktop:(BOOL)desktop;
 + (NSArray *)allDescriptions;
 + (NSArray *)descriptionsForPane:(NSString *)pane;
 + (GWSettingDescription *)descriptionForKey:(NSString *)key;

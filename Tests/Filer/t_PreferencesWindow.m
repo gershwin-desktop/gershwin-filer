@@ -65,7 +65,10 @@ int main(void)
       printf("pane %s: rows end at %g, content %g tall\n", [pane UTF8String], lowest,
              content.height);
     }
-    sameWidth = sameWidth && content.width == baseWidth;
+    if (content.width != baseWidth) {
+      sameWidth = NO;
+      printf("pane %s: %g wide, not %g\n", [pane UTF8String], content.width, baseWidth);
+    }
     sameTop = sameTop && fabs(NSMaxY([window frame]) - top) < 0.5;
     [heights addObject:@(content.height)];
   }
@@ -96,17 +99,17 @@ int main(void)
   PASS([[toolbar visibleItems] count] == [names count],
        "the window is as wide as every item needs, so none is in the overflow menu (%lu shown)",
        (unsigned long)[[toolbar visibleItems] count]);
-  [prefs showPane:@"History"];
-  PASS_EQUAL([toolbar selectedItemIdentifier], @"History", "the pane shown is the item selected");
-  NSToolbarItem *icons = nil;
+  [prefs showPane:@"General"];
+  PASS_EQUAL([toolbar selectedItemIdentifier], @"General", "the pane shown is the item selected");
+  NSToolbarItem *advanced = nil;
   for (NSToolbarItem *item in [toolbar items]) {
-    if ([[item itemIdentifier] isEqual:@"Icons"]) {
-      icons = item;
+    if ([[item itemIdentifier] isEqual:@"Advanced"]) {
+      advanced = item;
     }
   }
-  [NSApp sendAction:[icons action] to:[icons target] from:icons];
-  PASS_EQUAL([prefs shownPane], @"Icons", "a click on an item shows its pane");
-  PASS_EQUAL([toolbar selectedItemIdentifier], @"Icons", "and selects it");
+  [NSApp sendAction:[advanced action] to:[advanced target] from:advanced];
+  PASS_EQUAL([prefs shownPane], @"Advanced", "a click on an item shows its pane");
+  PASS_EQUAL([toolbar selectedItemIdentifier], @"Advanced", "and selects it");
   PASS_EQUAL([window title], @"Filer Preferences",
              "the title stays the window's own, as a folder window may be named like a pane");
   END_SET("S-PREF-002 a toolbar of panes picks the pane")
@@ -138,29 +141,6 @@ int main(void)
   PASS(allKeyed, "every pane holds one control per setting, filed under the setting's key");
   PASS(allMapBack, "and each control maps back to the setting it was made for");
   END_SET("S-PREF-003 controls are found by the setting they stand for")
-
-  START_SET("S-PREF-100 the Editor pane shows the icon and name, with Choose below")
-  [prefs showPane:@"Editor"];
-  NSView *pane = FieldOf(prefs, "_pane");
-  NSImageView *icon = FieldOf(prefs, "_editorIcon");
-  NSTextField *editorLabel = nil;
-  NSButton *choose = nil;
-  for (NSView *view in [pane subviews]) {
-    if ([view isKindOfClass:[NSTextField class]] &&
-        [[(NSTextField *)view stringValue] isEqual:@"Default Editor:"]) {
-      editorLabel = (NSTextField *)view;
-    }
-    if ([view isKindOfClass:[NSButton class]] && [[(NSButton *)view title] isEqual:@"Choose..."]) {
-      choose = (NSButton *)view;
-    }
-  }
-  PASS(editorLabel != nil && icon != nil && [icon superview] == pane &&
-           NSMaxX([editorLabel frame]) <= NSMinX([icon frame]),
-       "the label Default Editor: stands left of the editor's icon");
-  PASS(choose != nil && NSMinY([choose frame]) >= NSMaxY([icon frame]) &&
-           NSMinX([choose frame]) == NSMinX([icon frame]),
-       "Choose... sits below the icon, in the same column");
-  END_SET("S-PREF-100 the Editor pane shows the icon and name, with Choose below")
 
   START_SET("S-PREF-201 every pane is a form of labels and controls, as in Mail")
   /* The labels end at one edge, right-aligned, and the controls start a
@@ -209,18 +189,14 @@ int main(void)
   PASS(aligned, "the labels of a pane are right-aligned and end at one edge");
   PASS(column, "its controls start 8 after them, in one column");
   PASS(margins, "rows start 15 under the toolbar and keep 24 from the sides");
-  [prefs showPane:@"Sorting Order"];
-  NSPopUpButton *order = [FieldOf(prefs, "_controlsByKey") objectForKey:@"default_sortorder"];
-  BOOL noted = NO;
+  [prefs showPane:@"Advanced"];
+  NSTabView *tabs = nil;
   for (NSView *view in [FieldOf(prefs, "_pane") subviews]) {
-    noted = noted || ([view isKindOfClass:[NSTextField class]] &&
-                      [[(NSTextField *)view stringValue] hasPrefix:@"The method will apply"] &&
-                      NSMinY([view frame]) >= NSMaxY([order frame]) &&
-                      NSMinX([view frame]) == NSMinX([order frame]));
+    if ([view isKindOfClass:[NSTabView class]]) {
+      tabs = (NSTabView *)view;
+    }
   }
-  PASS(noted, "what a setting does stands in small text under its control");
-  [prefs showPane:@"File Operations"];
-  NSView *operations = FieldOf(prefs, "_pane");
+  NSView *operations = [[tabs tabViewItemAtIndex:0] view];
   NSTextField *groupLabel = nil;
   for (NSView *view in [operations subviews]) {
     if ([view isKindOfClass:[NSTextField class]] &&
@@ -239,11 +215,11 @@ int main(void)
 
   START_SET("S-PREF-003 dependent controls sit indented and disabled with their switch")
   [[NSUserDefaults standardUserDefaults] registerDefaults:@{@"SpringLoadedFolders" : @NO}];
-  [prefs showPane:@"Spring-loading"];
+  [prefs showPane:@"General"];
   NSDictionary *byKey = FieldOf(prefs, "_controlsByKey");
   GWSettingDescription *dependent = nil;
   for (GWSettingDescription *setting in
-       [GWPreferencesDescriptions descriptionsForPane:@"Spring-loading"]) {
+       [GWPreferencesDescriptions descriptionsForPane:@"General"]) {
     if ([setting.dependsOn isEqual:@"SpringLoadedFolders"] && [byKey objectForKey:setting.key]) {
       dependent = setting;
     }
@@ -253,20 +229,21 @@ int main(void)
   PASS(![control isEnabled], "it is disabled while the switch is off");
   PASS(NSMinX([control frame]) >= 16 + 20, "it sits indented under the switch");
   [[NSUserDefaults standardUserDefaults] registerDefaults:@{@"SpringLoadedFolders" : @YES}];
-  [prefs showPane:@"Spring-loading"];
+  [prefs showPane:@"General"];
   byKey = FieldOf(prefs, "_controlsByKey");
   PASS([(NSControl *)[byKey objectForKey:dependent.key] isEnabled], "and enabled when it is on");
   END_SET("S-PREF-003 dependent controls sit indented and disabled with their switch")
 
   START_SET("S-PREF-201 labels come from the strings of the pane and a long one widens it")
   GWSettingDescription *wording = nil;
-  for (GWSettingDescription *setting in [GWPreferencesDescriptions descriptionsForPane:@"Icons"]) {
+  for (GWSettingDescription *setting in
+       [GWPreferencesDescriptions descriptionsForPane:@"General"]) {
     if (wording == nil && setting.type == GWSettingBool && setting.group == nil &&
         setting.dependsOn == nil) {
       wording = setting;
     }
   }
-  PASS(wording != nil, "the Icons pane has a plain switch");
+  PASS(wording != nil, "the General pane has a plain switch");
   NSString *longLabel = [@"" stringByPaddingToLength:160
                                           withString:@"Wortlaenge "
                                      startingAtIndex:0];
@@ -287,7 +264,7 @@ int main(void)
               encoding:NSUTF8StringEncoding
                  error:NULL];
   prefs.stringsBundle = [NSBundle bundleWithPath:bundlePath];
-  [prefs showPane:@"Icons"];
+  [prefs showPane:@"General"];
   NSButton *switchControl = [FieldOf(prefs, "_controlsByKey") objectForKey:wording.key];
   PASS_EQUAL([switchControl title], longLabel, "the label is looked up by its key in the strings");
   CGFloat contentWidth = NSWidth([[window contentView] frame]);
@@ -295,25 +272,28 @@ int main(void)
        "a long label widens the pane and the window follows");
   PASS_EQUAL([[[[window toolbar] items] firstObject] label], @"Paneeli",
              "the labels of the pane chooser's items are looked up");
-  [prefs showPane:@"Desktop"];
-  NSPopUpButton *styles = [FieldOf(prefs, "_controlsByKey") objectForKey:@"dockstyle"];
+  GWPreferencesWindow *full = [[GWPreferencesWindow alloc]
+      initWithPanes:[GWPreferencesDescriptions paneNamesWithDesktop:YES]];
+  full.stringsBundle = prefs.stringsBundle;
+  [full showPane:@"Desktop"];
+  NSPopUpButton *styles = [FieldOf(full, "_controlsByKey") objectForKey:@"dockstyle"];
   PASS_EQUAL([[styles itemAtIndex:1] title], @"Kuvakkeet", "so are the entries of a pop-up");
   PASS_EQUAL([[styles itemAtIndex:0] title], [choice.choiceTitles objectAtIndex:0],
              "and an entry without a translation keeps its English text");
-  [prefs showPane:@"Icons"];
+  [prefs showPane:@"General"];
   prefs.stringsBundle = [NSBundle mainBundle];
-  [prefs showPane:@"Icons"];
+  [prefs showPane:@"General"];
   PASS(NSWidth([[window contentView] frame]) == baseWidth,
        "and a short one leaves it at its usual width");
   END_SET("S-PREF-201 labels come from the strings of the pane and a long one widens it")
 
   START_SET("S-PREF-002 the window opens on the pane shown last")
-  [prefs showPane:@"History"];
+  [prefs showPane:@"Sidebar"];
   PASS_EQUAL([[NSUserDefaults standardUserDefaults] stringForKey:@"FilerPreferencesPane"],
-             @"History", "the pane shown is kept in the defaults");
+             @"Sidebar", "the pane shown is kept in the defaults");
   GWPreferencesWindow *next = [[GWPreferencesWindow alloc] init];
-  PASS_EQUAL([next shownPane], @"History", "the next launch's window opens on it");
-  PASS_EQUAL([[[next window] toolbar] selectedItemIdentifier], @"History", "selected");
+  PASS_EQUAL([next shownPane], @"Sidebar", "the next launch's window opens on it");
+  PASS_EQUAL([[[next window] toolbar] selectedItemIdentifier], @"Sidebar", "selected");
   /* A pane that is gone, as Sharing is, opens the first. */
   [[NSUserDefaults standardUserDefaults] setObject:@"Sharing" forKey:@"FilerPreferencesPane"];
   next = [[GWPreferencesWindow alloc] init];

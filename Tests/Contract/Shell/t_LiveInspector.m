@@ -6,7 +6,7 @@
 /* t_LiveInspector.m - the live Inspector (S-INSP-501, S-INSP-502).  Off,
  * as it is out of the box and as the old application has it, there is no
  * File > Show Inspector and Option-Command-I opens nothing.  Turned on in
- * the Icons pane of the Preferences, Show Inspector opens one window that
+ * the Advanced pane of the Preferences, Show Inspector opens one window that
  * follows the selection: an item's Info, the summary for several, and the
  * command closes it again.  Turning the setting off takes the command away. */
 
@@ -55,7 +55,7 @@ static NSNumber *WaitTitled(WTPClient *c, NSString *title, NSTimeInterval timeou
   return nil;
 }
 
-/* Opens the Preferences, shows the Icons pane and clicks the setting's
+/* Opens the Preferences, shows the Advanced pane and clicks the setting's
  * check box; NO when the application offers no such box. */
 static BOOL ToggleSetting(WTPClient *c)
 {
@@ -68,7 +68,7 @@ static BOOL ToggleSetting(WTPClient *c)
     {
       return NO;
     }
-  w = PWChoose(c, w, @"Icons");
+  w = PWChoose(c, w, @"Advanced");
   pressed = [WTPClient succeeded: [c.app pressButton: Setting
                                             inWindow: [w objectForKey: WTPWindowNumber]]];
   [c waitUntilIdle: 10.0];
@@ -134,7 +134,7 @@ int main(void)
         SKIP("xdotool cannot reach the display of the application")
       }
     on = ToggleSetting(client);
-    WTP_RULE_HOLDS(on, "S-INSP-501", "the Icons pane offers \"%s\"", [Setting UTF8String]);
+    WTP_RULE_HOLDS(on, "S-INSP-501", "the Advanced pane offers \"%s\"", [Setting UTF8String]);
     if (on)
       {
         item = ShMenuItem(client, @"File > Show Inspector");

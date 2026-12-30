@@ -19,8 +19,6 @@ int main(void)
     START_SET("S-PREF-107 Q-C-0237 the Desktop pane's described settings")
     NSArray *desktop = [GWPreferencesDescriptions descriptionsForPane:@"Desktop"];
     NSArray *keys = [desktop valueForKey:@"key"];
-    PASS([[GWPreferencesDescriptions paneNames] containsObject:@"Desktop"],
-         "Desktop is a pane of the preferences window");
     PASS([keys containsObject:@"dockposition"] && [keys containsObject:@"dockmagnification"],
          "the pane describes the Dock position and magnification");
     /* Items open on a double click, Dock tiles on one: nothing to choose. */

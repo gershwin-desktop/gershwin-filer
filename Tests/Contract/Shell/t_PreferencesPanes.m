@@ -19,12 +19,12 @@ static void PPTerminal(WTPClient *client)
     {
       return;
     }
-  w = PWChoose(client, w, @"Terminal");
+  w = PWChoose(client, w, @"Advanced");
   fields = PPControlsOfKind(client, w, @"textField");
   WTP_RULE_HOLDS([fields count] >= 1
                  && [[[fields objectAtIndex: 0] objectForKey: WTPControlTitle]
                       isEqual: @"xterm"], "S-PREF-101",
-                 "the Terminal pane's program field reads xterm when none is stored (%s)",
+                 "the Advanced pane's program field reads xterm when none is stored (%s)",
                  WTPStr([fields description]));
   [client.app closeWindow: [w objectForKey: WTPWindowNumber]];
   [client waitUntilIdle: 5.0];
@@ -36,7 +36,7 @@ static NSString *PPText(NSString *path)
   return [NSString stringWithContentsOfFile: path encoding: NSUTF8StringEncoding error: NULL];
 }
 
-/* S-PREF-106: the Files tab edits the .hidden file of the folder selected
+/* S-PREF-106: the Hidden Files tab edits the .hidden file of the folder selected
  * last: Load lists its names, an arrow moves a selected name to the Hidden
  * list and Activate changes writes the file. */
 static void PPHiddenFiles(WTPClient *client)
@@ -70,7 +70,8 @@ static void PPHiddenFiles(WTPClient *client)
     {
       return;
     }
-  w = PWChoose(client, w, @"Hidden Files");
+  w = PWChoose(client, w, @"Advanced");
+  PPChooseTab(client, w, @"Hidden Files");
   [client.app selectItems: [NSArray arrayWithObject: @"wtp-hidden-files"]
                  inWindow: [viewer objectForKey: WTPWindowNumber]];
   [client waitUntilIdle: 20.0];
@@ -83,7 +84,7 @@ static void PPHiddenFiles(WTPClient *client)
                  && [WTPClient succeeded:
                                  [client.app pressButton: @"Load"
                                                 inWindow: [w objectForKey: WTPWindowNumber]]],
-                 "S-PREF-106", "the Files tab has a Load button");
+                 "S-PREF-106", "the Hidden Files tab has a Load button");
   [client waitUntilIdle: 20.0];
   [NSThread sleepForTimeInterval: 1.0];
   tables = PPControlsOfKind(client, w, @"table");
@@ -114,7 +115,7 @@ static void PPHiddenFiles(WTPClient *client)
     }
   [client waitUntilIdle: 20.0];
   WTP_RULE_HOLDS(loaded && [PPText(file) isEqual: @"a\n"], "S-PREF-106",
-                 "the Files tab shows the Hidden and Shown lists, and moving a name writes "
+                 "the Hidden Files tab shows the Hidden and Shown lists, and moving a name writes "
                  "nothing yet (%s)", WTPStr(PPText(file)));
   [client.app pressButton: @"Activate changes" inWindow: [w objectForKey: WTPWindowNumber]];
   deadline = [NSDate dateWithTimeIntervalSinceNow: 5.0];
@@ -129,34 +130,6 @@ static void PPHiddenFiles(WTPClient *client)
   [client.app closeWindow: [viewer objectForKey: WTPWindowNumber]];
   [client waitUntilIdle: 5.0];
   [fm removeItemAtPath: root error: NULL];
-}
-
-/* S-PREF-107: the Desktop pane shows the background on a small desktop
- * shaped as the screen. */
-static void PPDesktopPreview(WTPClient *client)
-{
-  NSDictionary *w = PPOpen(client);
-  NSArray *images;
-  NSSize screen = PWScreenSize();
-  NSRect f = NSZeroRect;
-
-  PASS(w != nil, "S-PREF-107 the Preferences window opens")
-  if (w == nil)
-    {
-      return;
-    }
-  w = PWChoose(client, w, @"Desktop");
-  images = PPControlsOfKind(client, w, @"image");
-  if ([images count] == 1)
-    {
-      f = NSRectFromString([[images objectAtIndex: 0] objectForKey: WTPControlFrame]);
-    }
-  WTP_RULE_HOLDS(NSHeight(f) > 40
-                 && fabs(NSWidth(f) / NSHeight(f) - screen.width / screen.height) < 0.05,
-                 "S-PREF-107", "the Desktop pane previews the background shaped as the "
-                 "screen (%s)", WTPStr(images));
-  [client.app closeWindow: [w objectForKey: WTPWindowNumber]];
-  [client waitUntilIdle: 5.0];
 }
 
 int main(void)
@@ -178,7 +151,6 @@ int main(void)
   [client waitUntilIdle: 20.0];
   PPTerminal(client);
   PPHiddenFiles(client);
-  PPDesktopPreview(client);
   END_SET("Shell: the panes of the Preferences window")
   [pool release];
   return 0;

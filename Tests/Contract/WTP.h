@@ -109,8 +109,8 @@
 #define WTPControlKind @"kind"        /* "content" (one entry, the content view itself),
                                          "button", "popUpButton", "radioButton",
                                          "checkbox", "textField", "label", "table",
-                                         "image", "segmentedControl" */
-#define WTPControlTitle @"title"      /* a button's title, a field's or a label's text,
+                                         "image", "segmentedControl", "tab" */
+#define WTPControlTitle @"title"      /* a button's or tab's title, a field's or a label's text,
                                          a segmented control's labels joined by "|" */
 #define WTPControlFrame @"frame"      /* NSStringFromRect in points, in the content
                                          view, origin at its top left, y down */

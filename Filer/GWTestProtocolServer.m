@@ -447,6 +447,29 @@ static NSString *ControlTitle(NSControl *control)
   return [control stringValue] ?: @"";
 }
 
+/* A rectangle of a view in the content view, its origin at the top left. */
+static NSRect RectInContent(NSRect rect, NSView *view, NSView *content)
+{
+  NSRect frame = [view convertRect:rect toView:content];
+  if (![content isFlipped]) {
+    frame.origin.y = NSHeight([content bounds]) - NSMaxY(frame);
+  }
+  return frame;
+}
+
+/* The tabs of a tab view, which are drawn by it and no views themselves. */
+static void CollectTabs(NSTabView *tabs, NSView *content, NSMutableArray *found)
+{
+  for (NSTabViewItem *item in [tabs tabViewItems]) {
+    [found addObject:@{
+      WTPControlKind : @"tab",
+      WTPControlTitle : [item label] ?: @"",
+      WTPControlFrame : NSStringFromRect(RectInContent([item _tabRect], tabs, content)),
+      WTPControlEnabled : @YES
+    }];
+  }
+}
+
 static void CollectControls(NSView *view, NSView *content, NSMutableArray *found)
 {
   for (NSView *sub in [view subviews]) {
@@ -454,15 +477,15 @@ static void CollectControls(NSView *view, NSView *content, NSMutableArray *found
     if ([sub isHidden]) {
       continue;
     }
+    if ([sub isKindOfClass:[NSTabView class]]) {
+      CollectTabs((NSTabView *)sub, content, found);
+    }
     if (kind != nil) {
       /* A table is where its scroll view is, border included. */
       NSView *placed = [kind isEqual:@"table"] && [sub enclosingScrollView] != nil
                            ? [sub enclosingScrollView]
                            : sub;
-      NSRect frame = [placed convertRect:[placed bounds] toView:content];
-      if (![content isFlipped]) {
-        frame.origin.y = NSHeight([content bounds]) - NSMaxY(frame);
-      }
+      NSRect frame = RectInContent([placed bounds], placed, content);
       NSMutableDictionary *d = [NSMutableDictionary dictionary];
       [d setObject:kind forKey:WTPControlKind];
       [d setObject:NSStringFromRect(frame) forKey:WTPControlFrame];

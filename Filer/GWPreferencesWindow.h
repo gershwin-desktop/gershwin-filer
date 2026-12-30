@@ -14,6 +14,8 @@
 
 @interface GWPreferencesWindow : NSWindowController
 + (instancetype)sharedWindow;
+/* A window of these panes; the shared one has those of this platform. */
+- (instancetype)initWithPanes:(NSArray *)panes;
 /* The pane shown, by name; the toolbar's selection follows (S-PREF-002). */
 - (void)showPane:(NSString *)pane;
 @property (nonatomic, readonly, copy) NSString *shownPane;

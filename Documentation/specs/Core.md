@@ -1225,7 +1225,6 @@ distributed ones are an external interface and keep their names.
 | `GWSortTypeDidChangeNotification` | distributed | the default order changes (no object), or a folder's order changes (object is the folder path) | the order value |
 | `GSReservedMountNamesDidChangeNotification` | distributed | the reserved mount names change | none |
 | `GWAppForExtensionDidChangeNotification` | distributed | an application is assigned to file extensions | `app`, `exts` |
-| `GWDefaultEditorChangedNotification` | local | the default editor changes in preferences | none |
 | `GWBrowserColumnWidthChangedNotification` | local | the default browser column width changes | none |
 | `GSWorkspacePreferencesChanged` | local | the application registry changes | none |
 | Dock settings change | local | the Dock position, style, size or magnification changes | none (Dock spec owns it) |
@@ -1262,7 +1261,6 @@ Cards: Q-B-0208.  Test: unit `Tests/Core/t_CoreSpecPins.m` (stored before the no
 | `NoWarnOnQuit` | bool | false | Skip the confirmation on quit. |
 | `no_desktop` | bool | false | Do not show the desktop. |
 | `moveConfirm`, `copyConfirm`, `linkConfirm`, `recycleConfirm`, `duplicateConfirm`, `destroyConfirm` | bool each | true, `destroyConfirm` false | A true value skips the confirmation for that operation; the key is the operation name followed by "Confirm".  Unset, only Delete Immediately and Empty Trash ask (S-OPS-008). |
-| `defaulteditor` | string | built-in | Name of the editor application. |
 | `defxterm`, `defaultxtermargs`, `terminal_services` | string, string, bool | built-in, none, false | Terminal program, its arguments, and whether the terminal service is used. |
 | `GSMetadataIndexingEnabled` | bool | false | Start the content indexer. |
 | `DSDontWriteNetworkStores` | bool | false | Do not write folder stores on network volumes; their view settings go to the per-volume cache (S-VIEW-326). |

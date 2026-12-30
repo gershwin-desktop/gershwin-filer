@@ -70,8 +70,7 @@ int main(void)
   PASS_EQUAL(GWCoreLocalizedString(GWMarkExecutableButton),
              @"Als ausf\u00fchrbar markieren und \u00f6ffnen",
              "GWCore: the button that marks a program executable");
-  PASS_EQUAL(GWCoreLocalizedString(@"Sorting Order"), @"Sortierung",
-             "GWCore: a pane of the Preferences");
+  PASS_EQUAL(GWCoreLocalizedString(@"Advanced"), @"Erweitert", "GWCore: a pane of the Preferences");
 
   PASS_EQUAL([GWNetworkMounter questionForServer:@"box"
                                       algorithms:@{

@@ -475,12 +475,6 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m:242 */
 /* Comment: setting: confirm an operation */
 "Copy" = "Kopieren";
-/* File: GWPreferencesDescriptions.m:148 */
-/* Comment: choice of a setting */
-"Date" = "Datum";
-/* File: GWPreferencesDescriptions.m:121 */
-/* Comment: setting */
-"Default Editor:" = "Standard-Editor:";
 /* File: GWPreferencesDescriptions.m:177 */
 /* Comment: setting */
 "Delay:" = "Verzögerung:";
@@ -507,27 +501,9 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m:245 */
 /* Comment: setting: confirm an operation */
 "Duplicate" = "Duplizieren";
-/* File: GWPreferencesDescriptions.m:98 */
-/* Comment: pane of the Preferences */
-"Editor" = "Editor";
-/* File: GWPreferencesDescriptions.m:105 */
-/* Comment: pane of the Preferences */
-"File Operations" = "Dateioperationen";
-/* File: GWPreferencesDescriptions.m:103 */
-/* Comment: pane of the Preferences */
-"Hidden Files" = "Unsichtbare Dateien";
 /* File: GWPreferencesDescriptions.m:190 */
 /* Comment: setting */
 "Hidden folders:" = "Unsichtbare Ordner:";
-/* File: GWPreferencesDescriptions.m:106 */
-/* Comment: pane of the Preferences */
-"History" = "Verlauf";
-/* File: GWPreferencesDescriptions.m:165 */
-/* Comment: setting */
-"Icon size:" = "Symbolgröße:";
-/* File: GWPreferencesDescriptions.m:101 */
-/* Comment: pane of the Preferences */
-"Icons" = "Symbole";
 /* File: GWPreferencesDescriptions.m:169 */
 /* Comment: choice of a setting */
 /* File: GWPreferencesDescriptions.m:235 */
@@ -554,9 +530,6 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m:244 */
 /* Comment: setting: confirm an operation */
 "Move to Trash" = "In den Papierkorb legen";
-/* File: GWPreferencesDescriptions.m:263 */
-/* Comment: setting */
-"Number of saved paths:" = "Anzahl gemerkter Pfade:";
 /* File: GWPreferencesDescriptions.m:205 */
 /* Comment: setting */
 "Position:" = "Position:";
@@ -572,9 +545,6 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m:200 */
 /* Comment: setting */
 "Show Dock" = "Dock anzeigen";
-/* File: GWPreferencesDescriptions.m:160 */
-/* Comment: setting */
-"Show long names on two lines" = "Lange Namen in zwei Zeilen anzeigen";
 /* File: GWPreferencesDescriptions.m */
 /* Comment: setting */
 "Inspector follows the selection" = "Inspektor folgt der Auswahl";
@@ -583,18 +553,9 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m:234 */
 /* Comment: choice of a setting */
 "Small" = "Klein";
-/* File: GWPreferencesDescriptions.m:142 */
-/* Comment: setting */
-"Sort by:" = "Sortieren nach:";
-/* File: GWPreferencesDescriptions.m:100 */
-/* Comment: pane of the Preferences */
-"Sorting Order" = "Sortierung";
 /* File: GWPreferencesDescriptions.m:175 */
 /* Comment: setting */
 "Spring-loaded folders and windows" = "Aufspringende Ordner und Fenster";
-/* File: GWPreferencesDescriptions.m:102 */
-/* Comment: pane of the Preferences */
-"Spring-loading" = "Aufspringen";
 /* File: GWPreferencesDescriptions.m:206 */
 /* Comment: group of settings */
 "Local User" = "Benutzer";
@@ -646,18 +607,9 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m:99 */
 /* Comment: pane of the Preferences */
 "Terminal" = "Terminal";
-/* File: GWPreferencesDescriptions.m:144 */
-/* Comment: note of a setting */
-"The method will apply to all the folders that have no order specified" = "Die Sortierung gilt für alle Ordner, für die keine eigene festgelegt ist";
-/* File: GWPreferencesDescriptions.m:147 */
-/* Comment: choice of a setting */
-"Type" = "Typ";
 /* File: GWPreferencesDescriptions.m:127 */
 /* Comment: setting */
 "Use Terminal service" = "Terminal-Dienst verwenden";
-/* File: GWPreferencesDescriptions.m:158 */
-/* Comment: setting */
-"Use thumbnails" = "Miniaturen verwenden";
 
 
 /*** Strings from GWRewind.m ***/
@@ -1020,3 +972,23 @@ add comments above this one
 /* File: GWItem.m */
 /* Comment: kind of a file */
 "Resource Fork" = "Ressourcenzweig";
+
+/* File: GWPreferencesDescriptions.m */
+/* Comment: pane of the Preferences */
+"General" = "Allgemein";
+
+/* File: GWPreferencesDescriptions.m */
+/* Comment: pane of the Preferences */
+"Advanced" = "Erweitert";
+
+/* File: GWPreferencesDescriptions.m */
+/* Comment: group of settings */
+"Get Info" = "Informationen";
+
+/* File: GWPreferencesDescriptions.m */
+/* Comment: group of settings */
+"Get Info:" = "Informationen:";
+
+/* File: GWPreferencesDescriptions.m */
+/* Comment: group of settings */
+"Terminal:" = "Terminal:";

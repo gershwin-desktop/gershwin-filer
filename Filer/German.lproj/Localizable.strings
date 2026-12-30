@@ -1864,12 +1864,6 @@ add comments above this one
 /* Comment: Preferences: Hidden Files */
 "Activate changes" = "Änderungen aktivieren";
 /* File: GWPreferencesWindow.m */
-/* Comment: tab of the Hidden Files pane */
-"Files" = "Dateien";
-/* File: GWPreferencesWindow.m */
-/* Comment: tab of the Hidden Files pane */
-"Folders" = "Ordner";
-/* File: GWPreferencesWindow.m */
 /* Comment: Preferences: Hidden Files */
 "Hidden files" = "Unsichtbare Dateien";
 /* File: GWPreferencesWindow.m */
@@ -1884,15 +1878,9 @@ add comments above this one
 /* File: GWPreferencesWindow.m */
 /* Comment: Preferences: Hidden Files */
 "The hidden files of %@ could not be saved." = "Die unsichtbaren Dateien von %@ konnten nicht gesichert werden.";
-/* File: GWPreferencesWindow.m:962 */
-/* Comment: Preferences */
-"%@ is not a valid application!" = "%@ ist kein gültiges Programm!";
 /* File: GWPreferencesWindow.m:932 */
 /* Comment: Preferences */
 "%@ is not valid." = "%@ ist ungültig.";
-/* File: GWPreferencesWindow.m:842 */
-/* Comment: Preferences */
-"%@ seems not a valid application!" = "%@ scheint kein gültiges Programm zu sein!";
 /* File: GWPreferencesWindow.m:714 */
 /* Comment: Preferences */
 "Center" = "Zentriert";
@@ -1902,9 +1890,6 @@ add comments above this one
 /* File: GWPreferencesWindow.m:714 */
 /* Comment: Preferences */
 "Fit" = "Einpassen";
-/* File: GWPreferencesWindow.m:631 */
-/* Comment: Preferences */
-"No Default Editor" = "Kein Standard-Editor";
 /* File: GWPreferencesWindow.m:712 */
 /* Comment: Preferences */
 "Placement:" = "Anordnung:";
@@ -2331,3 +2316,15 @@ add comments above this one
 /* File: GWViewOptionsPanel.m */
 /* Comment: view options */
 "Show long names on two lines" = "Lange Namen in zwei Zeilen anzeigen";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: tab of the Advanced pane */
+"Options" = "Optionen";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: tab of the Advanced pane */
+"Hidden Files" = "Unsichtbare Dateien";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: tab of the Advanced pane */
+"Hidden Folders" = "Unsichtbare Ordner";

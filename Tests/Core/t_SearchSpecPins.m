@@ -142,23 +142,6 @@ int main(void)
     RemoveFolder(root);
     END_SET("S-LOOK-409 the store announces entries that appear or go")
 
-    START_SET("S-PREF-100 editor")
-    GWSettingDescription *editor = Setting(@"defaulteditor");
-    PASS(editor.type == GWSettingApplication && [editor.pane isEqual:@"Editor"] &&
-             [editor.notification isEqual:@"GWDefaultEditorChangedNotification"] &&
-             !editor.distributed,
-         "the editor is an application setting with a local notice")
-    Recorder *r = [[Recorder alloc] init];
-    [[NSNotificationCenter defaultCenter] addObserver:r
-                                             selector:@selector(note:)
-                                                 name:@"GWDefaultEditorChangedNotification"
-                                               object:nil];
-    [GWPreferencesDescriptions setValue:@"TextEdit" of:editor in:defaults];
-    PASS_EQUAL([defaults objectForKey:@"defaulteditor"], @"TextEdit", "stored as the editor's name")
-    PASS([r->notes count] == 1, "the change posts the notice")
-    [[NSNotificationCenter defaultCenter] removeObserver:r];
-    END_SET("S-PREF-100 editor")
-
     START_SET("S-PREF-101 terminal")
     PASS(Setting(@"terminal_services").type == GWSettingBool &&
              [Setting(@"terminal_services").defaultValue isEqual:@NO],
@@ -177,36 +160,12 @@ int main(void)
     PASS(Setting(@"browserColsWidth") == nil, "column views keep a width of their own")
     END_SET("S-PREF-102 no column width setting")
 
-    START_SET("S-PREF-103 sorting order")
-    GWSettingDescription *sort = Setting(@"default_sortorder");
-    PASS_EQUAL(sort.choiceTitles, (@[ @"Name", @"Type", @"Date", @"Size", @"Owner" ]),
-               "five choices in order")
-    PASS(sort.distributed && [sort.notification isEqual:@"GWSortTypeDidChangeNotification"],
-         "a distributed notice")
-    [GWPreferencesDescriptions setValue:@3 of:sort in:defaults];
-    PASS_EQUAL([defaults objectForKey:@"default_sortorder"], @3, "size is 3")
-    [defaults setObject:@9 forKey:@"default_sortorder"];
-    PASS([[GWPreferencesDescriptions valueOf:sort in:defaults] isEqual:@0],
-         "an unknown choice reads as name")
-    END_SET("S-PREF-103 sorting order")
-
-    START_SET("S-PREF-104 icons")
-    PASS([Setting(@"use_thumbnails").defaultValue isEqual:@YES] &&
-             [Setting(@"FSNWrapsIconLabels").defaultValue isEqual:@YES],
-         "both default on")
-    PASS([[GWPreferencesDescriptions descriptionsForPane:@"Icons"] count] == 4,
-         "four settings: thumbnails, long names, the live Inspector and the icon size")
+    START_SET("S-INSP-501 the live Inspector")
     GWSettingDescription *live = Setting(GWLiveInspectorKey);
     PASS(live.type == GWSettingBool && [live.defaultValue isEqual:@NO] &&
              [live.key isEqual:@"LiveInspector"],
-         "S-INSP-501 the live Inspector is a switch stored as LiveInspector, off by default")
-    GWSettingDescription *size = Setting(@"iconsize");
-    NSArray *standard = @[ @16, @22, @32, @48, @64, @96, @128 ];
-    PASS(size.type == GWSettingInteger && [size.defaultValue isEqual:@48] && size.minimum == 16 &&
-             size.maximum == 128 && [size.stops isEqual:standard],
-         "the icon size: the standard sizes 16, 22, 32, 48, 64, 96 and 128, default 48")
-
-    END_SET("S-PREF-104 icons")
+         "the live Inspector is a switch stored as LiveInspector, off by default")
+    END_SET("S-INSP-501 the live Inspector")
 
     START_SET("S-PREF-105 spring-loading")
     GWSettingDescription *delay = Setting(@"SpringLoadedFoldersDelay");
@@ -219,7 +178,9 @@ int main(void)
 
     START_SET("S-PREF-106 hidden files")
     GWSettingDescription *dirs = Setting(@"hiddendirs");
-    PASS(dirs.type == GWSettingPathList && [dirs.pane isEqual:@"Hidden Files"], "a path list")
+    PASS(dirs.type == GWSettingPathList && [dirs.pane isEqual:@"Advanced"] &&
+             [dirs.tab isEqual:@"Hidden Folders"],
+         "a path list on a tab of its own")
     [GWPreferencesDescriptions setValue:@[ @"/a", @"/b" ] of:dirs in:defaults];
     PASS_EQUAL([GWPreferencesDescriptions valueOf:dirs in:defaults], (@[ @"/a", @"/b" ]),
                "the list reads back")
@@ -244,20 +205,14 @@ int main(void)
     }
     END_SET("S-PREF-108 file operations")
 
-    START_SET("S-PREF-109 history")
-    GWSettingDescription *history = Setting(@"history_cache");
-    PASS(history.minimum == 4 && history.maximum == 10000 && history.belowMinimumIsDefault,
-         "4 to 10000, below reads as the default")
-    Recorder *h = [[Recorder alloc] init];
-    [[NSNotificationCenter defaultCenter] addObserver:h
-                                             selector:@selector(note:)
-                                                 name:@"GWHistoryCacheDidChangeNotification"
-                                               object:nil];
-    [GWPreferencesDescriptions setValue:@50000 of:history in:defaults];
-    PASS_EQUAL([defaults objectForKey:@"history_cache"], @10000, "written on change, clamped")
-    PASS([h->notes count] == 1, "every window is told at once")
-    [[NSNotificationCenter defaultCenter] removeObserver:h];
-    END_SET("S-PREF-109 history")
+    START_SET("S-PREF-103 folder looks are not panes")
+    for (NSString *key in @[
+           @"default_sortorder", @"use_thumbnails", @"FSNWrapsIconLabels", @"iconsize",
+           @"history_cache", @"defaulteditor"
+         ]) {
+      PASS(Setting(key) == nil, "%s has no preferences record", [key UTF8String])
+    }
+    END_SET("S-PREF-103 folder looks are not panes")
 
     START_SET("S-PREF-110 menu-only settings are not panes")
     PASS(Setting(@"defaultViewerType") == nil && Setting(@"GSFileBrowserHideDotFiles") == nil,
@@ -273,11 +228,6 @@ int main(void)
            [d.key UTF8String]);
     }
     END_SET("S-PREF-200 one description per setting")
-
-    START_SET("S-PREF-402 editor and terminal are separate")
-    PASS(![Setting(@"defaulteditor").pane isEqual:Setting(@"defxterm").pane],
-         "they live in separate panes with separate keys")
-    END_SET("S-PREF-402 editor and terminal are separate")
 
     [defaults removePersistentDomainForName:domain];
   }

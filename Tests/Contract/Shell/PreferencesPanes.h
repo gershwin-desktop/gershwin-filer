@@ -83,6 +83,20 @@ static void PPClickControl(WTPClient *c, NSDictionary *w, NSDictionary *control)
   ShX([NSString stringWithFormat: @"mousemove %d %d click 1", (int)p.x, (int)p.y]);
 }
 
+/* Shows a tab of the pane by a real click on it.  The first click may only
+ * bring the window forward. */
+static void PPChooseTab(WTPClient *c, NSDictionary *w, NSString *title)
+{
+  NSDictionary *tab = PPControlTitled(c, w, @"tab", title);
+  int i;
+
+  for (i = 0; tab != nil && i < 2; i++)
+    {
+      PPClickControl(c, w, tab);
+      [c waitUntilIdle: 5.0];
+    }
+}
+
 /* Opens the Preferences window, under the menu bar so a tall pane fits. */
 static NSDictionary *PPOpen(WTPClient *c)
 {

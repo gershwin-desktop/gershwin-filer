@@ -131,7 +131,7 @@ history.
   move the user just dragged needs no second thought and the others can be
   undone or recovered from the Trash.  A per-operation setting
   (`<operation>Confirm` in the defaults, set from the Confirmation boxes
-  of the File Operations preferences, S-PREF-108) turns the question on or
+  of the Advanced preferences, S-PREF-108) turns the question on or
   off for any operation: a ticked box asks, from every entry point (the
   menu, the key, a drag and drop, the Dock).  Move covers Put Back, Link
   covers Make Alias and the alias drop, Delete Immediately covers Empty

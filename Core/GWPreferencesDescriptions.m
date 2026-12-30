@@ -6,7 +6,6 @@
 #import "GWPreferencesDescriptions.h"
 #import "GWLocalization.h"
 #import "GWSettings.h"
-#import <unistd.h>
 
 @interface GWSettingDescription ()
 @property (nonatomic, readwrite, copy) NSString *key;
@@ -14,17 +13,14 @@
 @property (nonatomic, readwrite) GWSettingStorage storage;
 @property (nonatomic, readwrite, strong) id defaultValue;
 @property (nonatomic, readwrite, copy) NSString *label;
-@property (nonatomic, readwrite, copy) NSString *note;
 @property (nonatomic, readwrite, copy) NSString *pane;
+@property (nonatomic, readwrite, copy) NSString *tab;
 @property (nonatomic, readwrite, copy) NSString *group;
 @property (nonatomic, readwrite) double minimum;
 @property (nonatomic, readwrite) double maximum;
 @property (nonatomic, readwrite, copy) NSArray *stops;
-@property (nonatomic, readwrite) BOOL belowMinimumIsDefault;
 @property (nonatomic, readwrite, copy) NSArray *choiceTitles;
 @property (nonatomic, readwrite, copy) NSString *dependsOn;
-@property (nonatomic, readwrite, copy) NSString *notification;
-@property (nonatomic, readwrite) BOOL distributed;
 @property (nonatomic, readwrite, copy) NSArray *rangeTitles;
 @end
 
@@ -56,6 +52,15 @@ static GWSettingDescription *Describe(NSString *pane, NSString *key, GWSettingTy
   d.type = type;
   d.defaultValue = defaultValue;
   d.label = label;
+  return d;
+}
+
+/* A setting of the Advanced pane, whose rows are on tabs (S-PREF-106). */
+static GWSettingDescription *Advanced(NSString *tab, NSString *key, GWSettingType type,
+                                      id defaultValue, NSString *label)
+{
+  GWSettingDescription *d = Describe(@"Advanced", key, type, defaultValue, label);
+  d.tab = tab;
   return d;
 }
 
@@ -92,6 +97,8 @@ static double Snapped(double value, GWSettingDescription *s)
 static NSString *const GroupCaptions[]
     __attribute__((unused)) = { GWLocalizedNoop(@"Dock:", @"group of settings"),
                                 GWLocalizedNoop(@"Confirmation:", @"group of settings"),
+                                GWLocalizedNoop(@"Terminal:", @"group of settings"),
+                                GWLocalizedNoop(@"Get Info:", @"group of settings"),
                                 GWLocalizedNoop(@"Local User:", @"group of settings"),
                                 GWLocalizedNoop(@"Sections:", @"group of settings") };
 
@@ -99,18 +106,23 @@ static NSString *const GroupCaptions[]
 
 + (NSArray *)paneNames
 {
-  return @[
-    GWLocalizedNoop(@"Editor", @"pane of the Preferences"),
-    GWLocalizedNoop(@"Terminal", @"pane of the Preferences"),
-    GWLocalizedNoop(@"Sorting Order", @"pane of the Preferences"),
-    GWLocalizedNoop(@"Icons", @"pane of the Preferences"),
-    GWLocalizedNoop(@"Sidebar", @"pane of the Preferences"),
-    GWLocalizedNoop(@"Spring-loading", @"pane of the Preferences"),
-    GWLocalizedNoop(@"Hidden Files", @"pane of the Preferences"),
-    GWLocalizedNoop(@"Desktop", @"pane of the Preferences"),
-    GWLocalizedNoop(@"File Operations", @"pane of the Preferences"),
-    GWLocalizedNoop(@"History", @"pane of the Preferences")
-  ];
+#if defined(_WIN32)
+  return [self paneNamesWithDesktop:YES];
+#else
+  return [self paneNamesWithDesktop:NO];
+#endif
+}
+
++ (NSArray *)paneNamesWithDesktop:(BOOL)desktop
+{
+  NSMutableArray *names = [NSMutableArray
+      arrayWithObjects:GWLocalizedNoop(@"General", @"pane of the Preferences"),
+                       GWLocalizedNoop(@"Sidebar", @"pane of the Preferences"), nil];
+  if (desktop) {
+    [names addObject:GWLocalizedNoop(@"Desktop", @"pane of the Preferences")];
+  }
+  [names addObject:GWLocalizedNoop(@"Advanced", @"pane of the Preferences")];
+  return names;
 }
 
 + (NSArray *)allDescriptions
@@ -122,64 +134,20 @@ static NSString *const GroupCaptions[]
   NSMutableArray *t = [NSMutableArray array];
   GWSettingDescription *d;
 
-  /* S-PREF-100 */
-  d = Describe(@"Editor", @"defaulteditor", GWSettingApplication, @"",
-               GWLocalizedNoop(@"Default Editor:", @"setting"));
-  d.notification = @"GWDefaultEditorChangedNotification";
-  [t addObject:d];
-
-  /* S-PREF-101 */
-  [t addObject:Describe(@"Terminal", @"terminal_services", GWSettingBool, @NO,
-                        GWLocalizedNoop(@"Use Terminal service", @"setting"))];
-  d = Describe(@"Terminal", @"defxterm", GWSettingText, @"xterm",
-               GWLocalizedNoop(@"Program:", @"setting"));
-  d.dependsOn = @"!terminal_services";
-  [t addObject:d];
-  d = Describe(@"Terminal", @"defaultxtermargs", GWSettingText, @"",
-               GWLocalizedNoop(@"Arguments:", @"setting"));
-  d.dependsOn = @"!terminal_services";
-  [t addObject:d];
-
-  /* S-PREF-102: no column width setting.  Column views keep the width of
-   * their own, as the old application's do whatever its setting says. */
-
-  /* S-PREF-103: applies at once (decided); 0 name ... 4 owner. */
-  d = Describe(@"Sorting Order", @"default_sortorder", GWSettingChoice, @0,
-               GWLocalizedNoop(@"Sort by:", @"setting"));
-  d.note = GWLocalizedNoop(@"The method will apply to all the folders that have no order specified",
-                           @"note of a setting");
-  d.choiceTitles = @[
-    GWLocalizedNoop(@"Name", @"choice of a setting"),
-    GWLocalizedNoop(@"Type", @"choice of a setting"),
-    GWLocalizedNoop(@"Date", @"choice of a setting"),
-    GWLocalizedNoop(@"Size", @"choice of a setting"),
-    GWLocalizedNoop(@"Owner", @"choice of a setting")
-  ];
-  d.notification = @"GWSortTypeDidChangeNotification";
-  d.distributed = YES;
-  [t addObject:d];
-
-  /* S-PREF-104 */
-  [t addObject:Describe(@"Icons", @"use_thumbnails", GWSettingBool, @YES,
-                        GWLocalizedNoop(@"Use thumbnails", @"setting"))];
-  [t addObject:Describe(@"Icons", @"FSNWrapsIconLabels", GWSettingBool, @YES,
-                        GWLocalizedNoop(@"Show long names on two lines", @"setting"))];
-  /* S-INSP-501: off by default, as the old application has no live
-   * Inspector; on offers File > Show Inspector. */
-  [t addObject:Describe(@"Icons", GWLiveInspectorKey, GWSettingBool, @NO,
-                        GWLocalizedNoop(@"Inspector follows the selection", @"setting"))];
-  /* The edge of the icons of a folder that has no size of its own
-   * (S-VIEW-349) and of the desktop (S-DESK-024): the standard icon sizes,
-   * which icon themes draw, so every one is sharp. */
-  d = Describe(@"Icons", @"iconsize", GWSettingInteger, @48,
-               GWLocalizedNoop(@"Icon size:", @"setting"));
-  SetStops(d, @[ @16, @22, @32, @48, @64, @96, @128 ]);
+  /* S-PREF-105 */
+  [t addObject:Describe(@"General", @"SpringLoadedFolders", GWSettingBool, @YES,
+                        GWLocalizedNoop(@"Spring-loaded folders and windows", @"setting"))];
+  d = Describe(@"General", @"SpringLoadedFoldersDelay", GWSettingReal, @0.5,
+               GWLocalizedNoop(@"Delay:", @"setting"));
+  d.storage = GWSettingStoredAsText;
+  d.minimum = 0.1;
+  d.maximum = 2.0;
   d.rangeTitles = @[
-    GWLocalizedNoop(@"Small", @"choice of a setting"),
-    GWLocalizedNoop(@"Large", @"choice of a setting")
+    GWLocalizedNoop(@"Short", @"choice of a setting"),
+    GWLocalizedNoop(@"Long", @"choice of a setting")
   ];
+  d.dependsOn = @"SpringLoadedFolders";
   [t addObject:d];
-
   /* S-PREF-112: a switch for each place of the user and for each of the
    * other sections, in the sidebar's order. */
   NSArray *places = @[
@@ -207,26 +175,6 @@ static NSString *const GroupCaptions[]
                                           : GWLocalizedNoop(@"Sections", @"group of settings");
     [t addObject:d];
   }
-
-  /* S-PREF-105 */
-  [t addObject:Describe(@"Spring-loading", @"SpringLoadedFolders", GWSettingBool, @YES,
-                        GWLocalizedNoop(@"Spring-loaded folders and windows", @"setting"))];
-  d = Describe(@"Spring-loading", @"SpringLoadedFoldersDelay", GWSettingReal, @0.5,
-               GWLocalizedNoop(@"Delay:", @"setting"));
-  d.storage = GWSettingStoredAsText;
-  d.minimum = 0.1;
-  d.maximum = 2.0;
-  d.rangeTitles = @[
-    GWLocalizedNoop(@"Short", @"choice of a setting"),
-    GWLocalizedNoop(@"Long", @"choice of a setting")
-  ];
-  d.dependsOn = @"SpringLoadedFolders";
-  [t addObject:d];
-
-  /* S-PREF-106: the lists are the pane's own control. */
-  d = Describe(@"Hidden Files", @"hiddendirs", GWSettingPathList, @[],
-               GWLocalizedNoop(@"Hidden folders:", @"setting"));
-  [t addObject:d];
 
   /* S-PREF-107: the Dock settings this pane offers.  No switch for single
    * click launch: an item in a window or on the desktop opens on a double
@@ -289,21 +237,39 @@ static NSString *const GroupCaptions[]
      * cannot be undone asks out of the box (S-OPS-008): a copy or move the
      * user just dragged needs no second thought. */
     NSString *key = [row objectAtIndex:0];
-    d = Describe(@"File Operations", key, GWSettingBool, @([key isEqual:@"destroyConfirm"]),
+    d = Advanced(@"Options", key, GWSettingBool, @([key isEqual:@"destroyConfirm"]),
                  [row objectAtIndex:1]);
     d.storage = GWSettingStoredInverted;
     d.group = GWLocalizedNoop(@"Confirmation", @"group of settings");
     [t addObject:d];
   }
 
-  /* S-PREF-109 */
-  d = Describe(@"History", @"history_cache", GWSettingInteger, @20,
-               GWLocalizedNoop(@"Number of saved paths:", @"setting"));
-  d.minimum = 4;
-  d.maximum = 10000;
-  d.belowMinimumIsDefault = YES;
-  d.notification = @"GWHistoryCacheDidChangeNotification";
+  /* S-INSP-501: off by default, as the old application has no live
+   * Inspector; on offers File > Show Inspector. */
+  d = Advanced(@"Options", GWLiveInspectorKey, GWSettingBool, @NO,
+               GWLocalizedNoop(@"Inspector follows the selection", @"setting"));
+  d.group = GWLocalizedNoop(@"Get Info", @"group of settings");
   [t addObject:d];
+
+  /* S-PREF-101 */
+  d = Advanced(@"Options", @"terminal_services", GWSettingBool, @NO,
+               GWLocalizedNoop(@"Use Terminal service", @"setting"));
+  d.group = GWLocalizedNoop(@"Terminal", @"group of settings");
+  [t addObject:d];
+  d = Advanced(@"Options", @"defxterm", GWSettingText, @"xterm",
+               GWLocalizedNoop(@"Program:", @"setting"));
+  d.group = GWLocalizedNoop(@"Terminal", @"group of settings");
+  d.dependsOn = @"!terminal_services";
+  [t addObject:d];
+  d = Advanced(@"Options", @"defaultxtermargs", GWSettingText, @"",
+               GWLocalizedNoop(@"Arguments:", @"setting"));
+  d.group = GWLocalizedNoop(@"Terminal", @"group of settings");
+  d.dependsOn = @"!terminal_services";
+  [t addObject:d];
+
+  /* S-PREF-106: the lists are the pane's own control. */
+  [t addObject:Advanced(@"Hidden Folders", @"hiddendirs", GWSettingPathList, @[],
+                        GWLocalizedNoop(@"Hidden folders:", @"setting"))];
 
   table = [t copy];
   return table;
@@ -361,14 +327,10 @@ static NSString *const GroupCaptions[]
         return (choice >= 0 && choice < (NSInteger)[s.choiceTitles count]) ? @(choice)
                                                                            : s.defaultValue;
       }
-      if (value < s.minimum && s.belowMinimumIsDefault) {
-        return s.defaultValue;
-      }
       value = Snapped(MIN(MAX(value, s.minimum), s.maximum), s);
       return s.type == GWSettingInteger ? @((NSInteger)value) : @(value);
     }
     case GWSettingText:
-    case GWSettingApplication:
       return [stored isKindOfClass:[NSString class]] ? stored : s.defaultValue;
     case GWSettingPathList:
       return [stored isKindOfClass:[NSArray class]] ? stored : s.defaultValue;
@@ -414,7 +376,6 @@ static NSString *const GroupCaptions[]
       stored = text;
       break;
     }
-    case GWSettingApplication:
     case GWSettingPathList:
       break;
   }
@@ -424,24 +385,8 @@ static NSString *const GroupCaptions[]
   if (current == stored || [current isEqual:stored]) {
     return YES;
   }
-  if (stored == nil) {
-    [defaults removeObjectForKey:s.key];
-  }
-  else {
-    [defaults setObject:stored forKey:s.key];
-  }
+  [defaults setObject:stored forKey:s.key];
   AnnounceWrite(defaults, s.pane, s.key);
-  if ([s.notification length] > 0) {
-    if (s.distributed) {
-      [[NSDistributedNotificationCenter defaultCenter]
-          postNotificationName:s.notification
-                        object:nil
-                      userInfo:@{ GWSettingsSenderKey : @(getpid()), GWSettingsValueKey : stored }];
-    }
-    else {
-      [[NSNotificationCenter defaultCenter] postNotificationName:s.notification object:nil];
-    }
-  }
   return YES;
 }
 

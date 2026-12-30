@@ -95,7 +95,8 @@ int main(void)
   }
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
   [defaults setObject:@{@"iconsize" : @64, @"imagestyle" : @1} forKey:@"desktopinfo"];
-  GWPreferencesWindow *prefs = [GWPreferencesWindow sharedWindow];
+  GWPreferencesWindow *prefs = [[GWPreferencesWindow alloc]
+      initWithPanes:[GWPreferencesDescriptions paneNamesWithDesktop:YES]];
   [prefs showPane:@"Desktop"];
   NSColorWell *well = FieldOf(prefs, "_colorWell");
   NSButton *use = FieldOf(prefs, "_useImage");
@@ -158,8 +159,9 @@ int main(void)
     @"imagestyle" : @0
   }
                forKey:@"desktopinfo"];
-  GWPreferencesWindow *prefs = [GWPreferencesWindow sharedWindow];
-  [prefs showPane:@"History"];
+  GWPreferencesWindow *prefs = [[GWPreferencesWindow alloc]
+      initWithPanes:[GWPreferencesDescriptions paneNamesWithDesktop:YES]];
+  [prefs showPane:@"General"];
   [prefs showPane:@"Desktop"];
   NSView *preview = FieldOf(prefs, "_picturePreview");
   PASS(preview != nil && fabs(NSWidth([preview frame]) / NSHeight([preview frame]) -

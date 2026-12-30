@@ -137,15 +137,16 @@ int main(void)
     return 0;
   }
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-  GWPreferencesWindow *prefs = [GWPreferencesWindow sharedWindow];
+  GWPreferencesWindow *prefs = [[GWPreferencesWindow alloc]
+      initWithPanes:[GWPreferencesDescriptions paneNamesWithDesktop:YES]];
   [[prefs window] orderFront:nil];
 
   START_SET("S-PREF-106 the hidden folders apply as soon as the list is edited")
   [[GWSettings sharedSettings] setHiddenPaths:@[ @"/tmp/a", @"/tmp/b" ]];
-  [prefs showPane:@"Hidden Files"];
-  PASS_EQUAL([[PaneTabs(prefs) tabViewItems] valueForKey:@"label"], (@[ @"Files", @"Folders" ]),
-             "the pane has the tabs Files and Folders");
-  [PaneTabs(prefs) selectTabViewItemWithIdentifier:@"Folders"];
+  [prefs showPane:@"Advanced"];
+  PASS_EQUAL([[PaneTabs(prefs) tabViewItems] valueForKey:@"label"],
+             (@[ @"Options", @"Hidden Files", @"Hidden Folders" ]), "the pane's tabs");
+  [PaneTabs(prefs) selectTabViewItemWithIdentifier:@"Hidden Folders"];
   NSArray *titles = ButtonTitles(prefs);
   PASS([titles containsObject:@"Add"] && [titles containsObject:@"Remove"],
        "the list has Add and Remove (%s)", [[titles description] UTF8String]);
@@ -161,7 +162,7 @@ int main(void)
              "Remove writes the shorter list at once");
   END_SET("S-PREF-106 the hidden folders apply as soon as the list is edited")
 
-  START_SET("S-PREF-106 the Files tab edits the .hidden file of the folder selected last")
+  START_SET("S-PREF-106 the Hidden Files tab edits the .hidden file of the folder selected last")
   NSString *box = [home stringByAppendingPathComponent:@"box"];
   [[NSFileManager defaultManager] createDirectoryAtPath:box
                             withIntermediateDirectories:NO
@@ -174,11 +175,11 @@ int main(void)
            atomically:NO
              encoding:NSUTF8StringEncoding
                 error:NULL];
-  [prefs showPane:@"History"];
-  [prefs showPane:@"Hidden Files"];
-  PASS_EQUAL([[PaneTabs(prefs) selectedTabViewItem] identifier], @"Folders",
+  [prefs showPane:@"General"];
+  [prefs showPane:@"Advanced"];
+  PASS_EQUAL([[PaneTabs(prefs) selectedTabViewItem] identifier], @"Hidden Folders",
              "the pane opens on the tab shown last");
-  [PaneTabs(prefs) selectTabViewItemWithIdentifier:@"Files"];
+  [PaneTabs(prefs) selectTabViewItemWithIdentifier:@"Hidden Files"];
   FakeCollection *collection = [[FakeCollection alloc] init];
   collection.folder = box;
   [[NSNotificationCenter defaultCenter]
@@ -232,12 +233,12 @@ int main(void)
          return [hidden numberOfRows] == 1 && [shown numberOfRows] == 2;
        }),
        "the right arrow shows the selected name again");
-  END_SET("S-PREF-106 the Files tab edits the .hidden file of the folder selected last")
+  END_SET("S-PREF-106 the Hidden Files tab edits the .hidden file of the folder selected last")
 
   START_SET("S-PREF-101 a text applies once it is entered")
   [defaults removeObjectForKey:@"terminal_services"];
   [defaults setObject:@"xterm" forKey:@"defxterm"];
-  [prefs showPane:@"Terminal"];
+  [prefs showPane:@"Advanced"];
   PASS(![ButtonTitles(prefs) containsObject:@"Set"], "the pane has no Set button");
   NSTextField *program = [FieldOf(prefs, "_controlsByKey") objectForKey:@"defxterm"];
   [program setStringValue:@"uxterm"];
@@ -251,51 +252,11 @@ int main(void)
 
   START_SET("S-PREF-101 the program field shows the default program when none is stored")
   [defaults removeObjectForKey:@"defxterm"];
-  [prefs showPane:@"History"];
-  [prefs showPane:@"Terminal"];
+  [prefs showPane:@"General"];
+  [prefs showPane:@"Advanced"];
   NSTextField *program = [FieldOf(prefs, "_controlsByKey") objectForKey:@"defxterm"];
   PASS_EQUAL([program stringValue], @"xterm", "the field reads xterm as soon as the pane shows");
   END_SET("S-PREF-101 the program field shows the default program when none is stored")
-
-  START_SET("S-PREF-104 thumbnails are on unless the user turned them off")
-  [defaults removeObjectForKey:@"use_thumbnails"];
-  [prefs showPane:@"Icons"];
-  NSButton *thumbnails = [FieldOf(prefs, "_controlsByKey") objectForKey:@"use_thumbnails"];
-  PASS(thumbnails != nil && [thumbnails state] == NSOnState,
-       "with nothing stored, Use thumbnails is ticked");
-  NSString *domain = [[NSProcessInfo processInfo] processName];
-  PASS([[defaults persistentDomainForName:domain] objectForKey:@"use_thumbnails"] == nil,
-       "and showing it writes nothing");
-  [thumbnails performClick:nil];
-  PASS([[defaults objectForKey:@"use_thumbnails"] isEqual:@NO], "unticking it writes off at once");
-  [thumbnails performClick:nil];
-  PASS([[defaults objectForKey:@"use_thumbnails"] isEqual:@YES], "and ticking it on again");
-  END_SET("S-PREF-104 thumbnails are on unless the user turned them off")
-
-  START_SET("S-PREF-104 the icon size is a slider of the standard sizes that applies at once")
-  [defaults removeObjectForKey:@"iconsize"];
-  [prefs showPane:@"Icons"];
-  NSSlider *size = [FieldOf(prefs, "_controlsByKey") objectForKey:@"iconsize"];
-  NSArray *standard = @[ @16, @22, @32, @48, @64, @96, @128 ];
-  PASS([size isKindOfClass:[NSSlider class]], "the Icons pane has an icon size slider");
-  PASS([size numberOfTickMarks] == 7 && [size allowsTickMarkValuesOnly],
-       "a mark per standard size, snapping to them (%ld marks)", (long)[size numberOfTickMarks]);
-  PASS(StopsEvenlySpaced(size), "the marks are evenly spaced, whatever the sizes between them");
-  PASS([size isContinuous], "it applies while it is dragged");
-  PASS([size doubleValue] == [size tickMarkValueAtIndex:3], "showing the default 48 (%g)",
-       [size doubleValue]);
-  PASS(StopsWrite(size, standard, @"iconsize"), "each mark writes its size exactly");
-  [size setDoubleValue:[size tickMarkValueAtIndex:4]];
-  [size sendAction:[size action] to:[size target]];
-  PASS([[GWSettings sharedSettings] iconSize] == 64, "and windows read the new size at once");
-  [defaults setObject:@52 forKey:@"iconsize"];
-  [prefs showPane:@"Icons"];
-  /* Showing a pane makes its controls anew. */
-  size = [FieldOf(prefs, "_controlsByKey") objectForKey:@"iconsize"];
-  PASS([size doubleValue] == [size tickMarkValueAtIndex:3] &&
-           [[defaults objectForKey:@"iconsize"] isEqual:@52],
-       "a size of the earlier steps of 4 shows at the nearest mark and is kept until moved");
-  END_SET("S-PREF-104 the icon size is a slider of the standard sizes that applies at once")
 
   START_SET("S-PREF-107 the Dock magnification slider snaps to its marks")
   [defaults removeObjectForKey:@"docklargesize"];

@@ -40,7 +40,8 @@ int main(void)
   }
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
   [defaults setObject:@2 forKey:@"dockposition"];
-  GWPreferencesWindow *prefs = [GWPreferencesWindow sharedWindow];
+  GWPreferencesWindow *prefs = [[GWPreferencesWindow alloc]
+      initWithPanes:[GWPreferencesDescriptions paneNamesWithDesktop:YES]];
   [prefs showPane:@"Desktop"];
   [[prefs window] orderFront:nil];
   NSPopUpButton *position = [FieldOf(prefs, "_controlsByKey") objectForKey:@"dockposition"];

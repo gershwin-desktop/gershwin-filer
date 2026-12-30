@@ -97,10 +97,10 @@ int main(void)
     [GWPreferencesDescriptions setDesktopBackground:@{@"imagestyle" : @2} in:defaults];
     PASS(DefaultsNotices == 1, "a same-value write is not");
     DefaultsNotices = 0;
-    GWSettingDescription *wraps =
-        [GWPreferencesDescriptions descriptionForKey:@"FSNWrapsIconLabels"];
-    BOOL before = [[GWPreferencesDescriptions valueOf:wraps in:defaults] boolValue];
-    [GWPreferencesDescriptions setValue:@(!before) of:wraps in:defaults];
+    GWSettingDescription *spring =
+        [GWPreferencesDescriptions descriptionForKey:@"SpringLoadedFolders"];
+    BOOL before = [[GWPreferencesDescriptions valueOf:spring in:defaults] boolValue];
+    [GWPreferencesDescriptions setValue:@(!before) of:spring in:defaults];
     PASS(DefaultsNotices == 1, "so is any setting the window writes (%d)", DefaultsNotices);
     [[NSNotificationCenter defaultCenter] removeObserver:counter];
     END_SET("S-PREF-004 a write is announced to the defaults' observers at once")

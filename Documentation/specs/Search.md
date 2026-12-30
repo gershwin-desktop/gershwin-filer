@@ -1098,21 +1098,21 @@ Options panel, 4xx history and default applications.
   `Tests/Contract/Scale/t_ScaledPreferencesFront.m` (in front and key,
   judged from the X stacking order).
 - **S-PREF-002** The window chooses its pane by a toolbar of pictured items
-  with their labels, one per pane, in this order: Editor, Terminal, Sorting
-  Order, Icons, Sidebar, Spring-loading, Hidden Files, Desktop, File Operations,
-  History.  The item of the pane shown is drawn selected, and the toolbar
-  cannot be customized.  The window is as wide as every item needs, as the
-  theme lays the items out, so none is moved to the toolbar's overflow menu, as far as the screen allows: on
-  a screen narrower than that (800 pixels at a scale of 1.5) the window is
-  as wide as the screen and the last items are in the overflow menu.  The selection and the shown pane
+  with their labels, one per pane, in this order: General, Sidebar,
+  Advanced, and on Windows Desktop before Advanced.  The item of the pane shown is drawn selected, and the toolbar
+  cannot be customized.  The window is at least 500 wide and as wide as every item needs, as
+  the theme lays the items out, so none is moved to the toolbar's overflow
+  menu, also on a screen of 800 pixels at a scale of 1.5.  The selection and the shown pane
   stay in step whether the user clicks an item or another part of the
-  application asks for a pane (the Dock menu's "Dock Preferences..." shows
-  the Desktop pane).  The pane shown last is kept in the defaults
+  application asks for a pane (on Windows the Dock menu's "Dock
+  Preferences..." shows the Desktop pane).  The pane shown last is kept in the defaults
   (`FilerPreferencesPane`) and the window opens on it, later in the
   same launch and in the next one, as Mail's does; a kept pane that no
-  longer exists (Sharing) opens the first.  The window keeps the title "Filer Preferences"
-  whatever pane it shows: a folder window may be titled "Desktop" or
-  "History" too.  Decided: the preferences window of Mail is the model; its
+  longer exists (Sharing) opens the first.  Decided (user): what belongs to the
+  whole system, the Dock and the desktop picture, is set in System
+  Preferences, the look of folders in View Options (S-PREF-307), and only
+  the rest here; Windows has no System Preferences.  The window keeps the title "Filer Preferences"
+  whatever pane it shows: a folder window may be titled "Desktop" too.  Decided: the preferences window of Mail is the model; its
   pictures are line icons in the same style.  Cards: Q-C-0238.  Test: unit
   `Tests/Core/t_PreferencesDescriptions.m` (pane order) and
   `Tests/Filer/t_PreferencesWindow.m` (the items, their
@@ -1159,21 +1159,11 @@ Options panel, 4xx history and default applications.
 For each pane: what it shows, what each control does and its key.  Defaults
 and types are those in Core 3.3 unless stated.
 
-- **S-PREF-100** Editor.  The row "Default Editor:" shows the default
-  editor application's icon and name (or "No Default Editor"), with a
-  Choose... button below the icon, as Mail shows an application in its
-  form (S-PREF-201).  Choose opens a file
-  panel on the system applications folder that accepts application bundles
-  (`app`, `debug`, `profile`) and refuses anything that is not a valid
-  application with a message "is not a valid application!".  The choice is
-  stored under `defaulteditor` as the editor's name, and the local
-  notification `GWDefaultEditorChangedNotification` is posted so everything
-  that offers "Open in editor" updates.  A stored editor that is no longer an
-  application shows the "seems not a valid application!" message and the
-  placeholder.  Cards: none.  Test: unit
-  `Tests/Core/t_SearchSpecPins.m` (key, notice; the file panel needs
-  a window), `Tests/Filer/t_PreferencesWindow.m` (the layout).
-- **S-PREF-101** Terminal.  A checkbox "Use Terminal service" and two text
+- **S-PREF-100** There is no default editor setting: nothing read the
+  earlier one (`defaulteditor`).  The program that opens text is chosen as
+  for every other kind, in Get Info with Change All (S-PREF-401).  Cards:
+  none.  Test: unit `Tests/Core/t_SearchSpecPins.m`.
+- **S-PREF-101** Advanced, Options, the group "Terminal".  A checkbox "Use Terminal service" and two text
   fields: the program and its arguments, each written once it is entered
   (S-PREF-004); with no program stored the program field shows "xterm", the
   one used.  While the service is used the fields are not selectable.  A
@@ -1194,53 +1184,24 @@ and types are those in Core 3.3 unless stated.
   views keep their own width (S-VIEW-202, S-VIEW-209).  Cards: none.  Test:
   unit `Tests/Core/t_PreferencesDescriptions.m` and
   `t_SearchSpecPins.m` (no pane, no setting).
-- **S-PREF-103** Sorting Order.  A group of five: Name, Type, Date, Size,
-  Owner, with the text "The method will apply to all the folders that have no
-  order specified", and a Set button.  Here the row "Sort by:" has a pop-up
-  of the five, with that text in small grey type under it, as Mail notes
-  what a setting does.  Choosing enables Set; Set stores
-  `default_sortorder` (0 name, 1 kind, 2 date, 3 size, 4 owner) and posts the
-  distributed notice `GWSortTypeDidChangeNotification` with no object; every
-  open window shows its new order at once.  A folder's stored sort wins
-  over this one (S-CORE-013 ff.).  Decided (generator): the Set button is
-  dropped and the choice applies at once, like every other setting.  Cards:
-  none.  Test: unit `Tests/Core/t_SearchSpecPins.m`.
-- **S-PREF-104** Icons.  "use thumbnails" (`use_thumbnails`, default on),
-  "Show long names on two lines" (`FSNWrapsIconLabels`, default on; the
-  second line applies only when the label is below the icon; off, a long
-  name keeps to one line and loses its middle to an ellipsis, and the rows
-  of icons are a line lower, as in the earlier Workspace; every shown view,
-  the desktop's included, follows at once), "Inspector follows the
-  selection" (`LiveInspector`, default off; it offers the live Inspector of
-  S-INSP-501), and a slider
-  "Icon size:" from "Small" to "Large" (`iconsize`, default 48) that offers
-  exactly the standard icon sizes 16, 22, 32, 48, 64, 96 and 128, one evenly
-  spaced tick mark each that it snaps to, so every size is one icon themes
-  draw sharply; each mark writes its size exactly.  It is the size of every
-  folder that has no size of its own (S-VIEW-349) and of the desktop unless
-  the Desktop folder has a size of its own (S-DESK-024).  Open windows and
-  the desktop follow at once, also while the slider is dragged (only a new
-  mark is written), and also when another tool writes the default.  A
-  stored size that is not one of them (52, from an earlier slider in steps
-  of 4) shows at the nearest mark and is snapped to it only when it is next
-  written, never rewritten by reading; one above 128 shows as 128.  All
-  apply to all open windows at once.  Decided (user): the standard sizes,
-  128 at most; a folder's own size, set in View Options, may still be up to
-  512.  Cards: none.  Test: unit
-  `Tests/Core/t_SearchSpecPins.m` (defaults),
-  `t_PreferencesDescriptions.m` (the sizes and the snapping),
-  `Tests/Filer/t_PrefsImmediate.m` (the slider),
-  Shell/t_DesktopIconSize.m and Scale/t_ScaledDesktopIconSize.m (desktop and
-  folder window at 22 to 128) and
-  `Tests/Filer/t_IconLayout.m` (names on one line, at once).
-- **S-PREF-105** Spring-loading.  A checkbox "Spring-loaded folders and
+- **S-PREF-103** The sorting order, the icon size, icon previews and names
+  on two lines are not in the Preferences: they are options of a view, and
+  "Use as Defaults" in View Options makes them every folder's (S-PREF-307,
+  S-PREF-308).  Cards: none.  Test: unit `Tests/Core/t_SearchSpecPins.m`.
+- **S-PREF-104** Advanced, Options, the group "Get Info": "Inspector follows
+  the selection" (`LiveInspector`, default off; it offers the live
+  Inspector of S-INSP-501).  Cards: none.  Test: unit
+  `Tests/Core/t_SearchSpecPins.m`.
+- **S-PREF-105** General.  A checkbox "Spring-loaded folders and
   windows" (`SpringLoadedFolders`, default on) and under it a slider "Delay:"
   from "Short" to "Long" (`SpringLoadedFoldersDelay`, 0.1 to 2.0 seconds,
   default 0.5), disabled while the checkbox is off.  Changes apply to the
   next drag.  The delay is stored in dot-decimal.  Cards: Q-C-0239, Q-A-0306.
   Test: unit `Tests/Core/t_SearchSpecPins.m`.
-- **S-PREF-106** Hidden Files.  Two tabs, Files and Folders; the pane opens
-  on the tab shown last.  Files edits one folder's `.hidden` file
+- **S-PREF-106** Advanced.  Three tabs, Options, Hidden Files and Hidden
+  Folders; the pane opens on Options and then on the tab shown last.
+  Options has the groups Confirmation (S-PREF-108), Get Info (S-PREF-104)
+  and Terminal (S-PREF-101).  Hidden Files edits one folder's `.hidden` file
   (S-CORE-009): the folder last selected alone in any window (the home
   folder at first), shown by its icon and name.  Load lists its items in
   two lists, Hidden (the file's names, in its order) and Shown (the other
@@ -1251,7 +1212,7 @@ and types are those in Core 3.3 unless stated.
   the windows showing the folder follow the file as any change in it.
   Choosing another folder drops names moved but not activated.  The folder
   is listed and the file written off the main thread; a file that cannot be
-  written is told in an alert.  Folders lists the hidden paths
+  written is told in an alert.  Hidden Folders lists the hidden paths
   (`hiddendirs`), with Add and Remove; each applies at once (S-PREF-004),
   with no "Activate changes" button.  Dot files themselves are switched by
   the View menu and Command-Shift-period (S-CORE-011), not here.  Cards:
@@ -1259,7 +1220,10 @@ and types are those in Core 3.3 unless stated.
   `hiddendirs` record), `Tests/Core/t_Hidden.m` (reading and
   writing the file), `Tests/Filer/t_PrefsImmediate.m` (the
   tabs and lists); contract Shell/t_PreferencesPanes.m.
-- **S-PREF-107** Desktop.  Two tabs.  Background: a color well, "Use image"
+- **S-PREF-107** Desktop, on Windows only: elsewhere the Dock and the desktop
+  picture are set in the Dock and Desktop panes of System Preferences, which
+  the Dock's menu and the desktop's menu open (S-DOCK-034, S-DESK-030).  Two
+  tabs.  Background: a color well, "Use image"
   with a Choose button, the placement center, fit, tile, scale, and below
   them a small desktop, 90 points high (at most as wide as the placement
   pop-up, so the pane fits an 800 by 600 screen) and shaped as the screen, showing the background as set: the color, and the picture in use
@@ -1282,8 +1246,7 @@ and types are those in Core 3.3 unless stated.
   of the standard icon sizes in the Dock's range, 32, 48, 64, 96 and 128,
   one evenly spaced tick mark each that it snaps to, never a continuous
   value; a stored value between them shows at the nearest) and Magnification; the live update is `Tests/Filer/t_PrefsLive.m`;
-  the preview is `Tests/Filer/t_PrefsBackground.m`); contract
-  Shell/t_PreferencesPanes.m (the preview).
+  the preview is `Tests/Filer/t_PrefsBackground.m`).
   The Background tab is a "Background" group above them with a color well,
   "Use image" with a Choose button (which also switches the picture on) and
   the placement pop-up; each control writes its keys into `desktopinfo` at
@@ -1300,7 +1263,7 @@ and types are those in Core 3.3 unless stated.
   workspaces (sticky, S-DESK-001) and a switch to turn that off would leave
   the desktop and its disks on one workspace only; the spec of the window wins
   over the old pane.
-- **S-PREF-108** File Operations.  A group "Confirmation" of six checkboxes:
+- **S-PREF-108** Advanced, Options, the group "Confirmation" of six checkboxes:
   Move, Copy, Link, Move to Trash, Duplicate, Delete Immediately; a ticked box
   means the question is asked; unticked skips it, stored as true under the
   operation name followed by "Confirm" (`moveConfirm`, `copyConfirm`,
@@ -1311,17 +1274,14 @@ and types are those in Core 3.3 unless stated.
   operations read the boxes the way the pane shows them.
    Cards: none.  Test: unit `Tests/Core/t_SearchSpecPins.m`.  See
   Operations spec for what each question asks.
-- **S-PREF-109** History.  A stepper and field "Number of saved paths" from 4
-  to 10000, default 20 (`history_cache`).  A stored value under 4 reads as 20
-  (S-CORE-107).  A change applies to the navigation history of every window at
-  once: a shorter limit drops the oldest steps.  Note: the earlier Workspace keeps the
-  value in memory and writes it at quit; the new one writes on change.  The
-  limit counts the whole list; the current folder and those Forward still
-  reaches are never dropped.  Cards: Q-C-0054, Q-C-0055.  Test: unit
-  `Tests/Core/t_SearchSpecPins.m` (the limit and notice;
-  `t_NavigationHistory.m` pins the history rules and the lowered limit,
-  `t_Settings.m` the limit read from `history_cache`; see Views S-VIEW
-  4.3).
+- **S-PREF-109** The number of folders Back and Forward remember
+  (`history_cache`, 4 to 10000, default 20; a stored value under 4 reads as
+  20, S-CORE-107) has no control.  A change of the default applies to the
+  navigation history of every window at once: a shorter limit drops the
+  oldest steps.  The limit counts the whole list; the current folder and
+  those Forward still reaches are never dropped.  Cards: Q-C-0054, Q-C-0055.
+  Test: unit `Tests/Core/t_NavigationHistory.m` (the history rules and the
+  lowered limit) and `t_Settings.m` (the limit read).
 - **S-PREF-110** Panes that exist as a menu or toolbar setting only are not
   duplicated here: the view type default (`defaultViewerType`, set in the Go
   or View menu: Set Browsing as Default, Set Spatial as Default), the path bar
@@ -1349,14 +1309,12 @@ and types are those in Core 3.3 unless stated.
 
 - **S-PREF-200** A setting is described once, as data: its key, type
   (boolean, integer in a range, real in a range, choice from a list, text,
-  path, application), default, label, help text, the group it belongs to, the
-  pane or panel that shows it, the change notice it posts and the controls it
-  needs (checkbox, pop-up, slider, stepper, text field with Apply, file
-  chooser, application chooser).  The preferences panes and the View Options
+  list of paths), default, label, the group it belongs to and the pane and
+  tab that show it; the type decides the control (checkbox, pop-up, slider,
+  text field, list).  The preferences panes and the View Options
   panel are built from the descriptions of their groups, with the control
   chosen by the type, in the order of the descriptions.  A pane with a custom
-  control (the Browser column ruler, the Hidden Files lists, the Desktop
-  background picture) is built from the same descriptions for everything but
+  control (the lists of hidden files, the desktop picture) is built from the same descriptions for everything but
   that control.  Budget: this is how Preferences, View Options and Dialogs
   fit in 3.5k lines.  Cards: Q-C-0238 (design-away), Q-C-0243
   (design-away).  Test: unit
@@ -1373,7 +1331,7 @@ and types are those in Core 3.3 unless stated.
   switches of one group 8 and a new group 16.  A switch has its title
   beside it; the first switch of a group has the group's name in the label
   column.  A label longer than the column widens the column for its pane.
-  The text is 13 points, notes 11 points in grey (the metrics in
+  The text is 13 points (the metrics in
   `Filer/GWPanelMetrics.h`).  Cards: Q-C-0239.
   Test: unit `Tests/Filer/t_PreferencesWindow.m` (labels, group titles and
   button titles are looked up in the table "Preferences" of the strings bundle by their English
@@ -1514,8 +1472,8 @@ behaviour as a window is S-VIEW-308; its content is here.
 ### 3.5 History and default applications
 
 - **S-PREF-400** History is the navigation history of Views (S-VIEW 4.3): Back
-  and Forward, capped by `history_cache`.  This area states the limit and its
-  pane only (S-PREF-109).  The history is a pure model with no window or
+  and Forward, capped by `history_cache`.  This area states the limit only
+  (S-PREF-109).  The history is a pure model with no window or
   node types, items compared by equality, and an item that is no longer valid
   (a deleted folder) is dropped before any step; when the current folder has
   vanished from the history the next item becomes current and the position is
@@ -1566,9 +1524,8 @@ behaviour as a window is S-VIEW-308; its content is here.
   (Dock applications saved with name and path), Q-B-0085.  Test:
   Shell/t_OpenWith.m (menu, context menu, Other...); the binding and the
   notice are unit tested (Tests/Filer/t_InteractionRules.m).
-- **S-PREF-402** The default editor and terminal are separate, because they
-  are not tied to a type: Editor opens plain-text and "Open in editor"
-  requests; Terminal opens Open in Terminal.  The folder (the one selected folder, else
+- **S-PREF-402** The terminal has a setting of its own, as it is not tied to
+  a type: it opens Open in Terminal.  The folder (the one selected folder, else
   the window's) and the program (the preference, xterm when empty; an
   absolute path as it is, a name on the search path) are decided by plain
   functions in `GWTerminalChoice`.  Where the Terminal application is
@@ -1638,8 +1595,8 @@ Decided (2026-12-16):
   write the freedesktop layout (S-LOOK-401, 410).
 - Look Inside follows Finder 10.6 (Space, Command-Y, Option-Space, arrows);
   the overview key (Command-Return) and the strip layout are our own.
-- Preferences write on change and never at quit (S-PREF-005); the Sorting
-  Order pane applies at once (S-PREF-103).
+- Preferences write on change and never at quit (S-PREF-005); the default
+  look of folders is set in View Options (S-PREF-307).
 
 Decided after review (2026-12-16):
 
