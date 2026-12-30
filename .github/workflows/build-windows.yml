@@ -43,7 +43,7 @@ env:
   # What checkout.sh should not clone: nothing beyond the core libraries is
   # needed (see gershwin-developer's build-windows.yml for the same list).
   SKIP_REPOS: >-
-    gershwin-workspace
+    gershwin-filer
     swift-corelibs-libdispatch
     libs-av
     libs-steptalk
@@ -218,10 +218,6 @@ jobs:
         working-directory: gershwin-developer
         run: |
           sh ./Library/Scripts/windows-bundle-runtime.sh
-          # %~dp0 is the directory the launcher lives in; CRLF for cmd.exe.
-          printf '%s\r\n' '@echo off' 'rem Starts Filer from this self-contained tree.' \
-            'set "PATH=%~dp0Library\Tools;%PATH%"' \
-            'start "" "%~dp0Applications\Filer.app\Filer.exe" %*' >/System/Filer.cmd
 
       # Run Filer once under gdb here, where the toolchain's gdb and
       # the debug info are at hand: a crash prints a symbolized backtrace
@@ -450,10 +446,7 @@ jobs:
       - name: Run Filer under Wine
         run: |
           mkdir -p run-log-wine
-          # The script names the application of the repository it is from.
-          sed 's/Workspace/Filer/g' gershwin-developer/Library/Scripts/windows-wine-test.sh > filer-wine-test.sh
-          chmod +x filer-wine-test.sh
-          sudo env "PATH=/usr/lib/x86_64-linux-gnu/wine:$PATH" HOME=/root ./filer-wine-test.sh dist/Gershwin-Filer-Windows-*.zip 45 "$PWD/run-log-wine/filer-wine.png"
+          sudo env "PATH=/usr/lib/x86_64-linux-gnu/wine:$PATH" HOME=/root sh gershwin-developer/Library/Scripts/windows-wine-test.sh dist/Gershwin-Filer-Windows-*.zip 45 "$PWD/run-log-wine/filer-wine.png"
           sudo chown -R "$(id -u):$(id -g)" run-log-wine
 
       # Nothing but Filer draws on this display: a picture of one color means

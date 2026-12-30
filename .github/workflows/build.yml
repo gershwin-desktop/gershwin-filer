@@ -28,9 +28,8 @@ env:
   # every Gershwin repository that has it: Filer needs headers and fixes that
   # only the dev side of the libraries has.
   BRANCH: dev
-  # What checkout.sh should not clone.  The earlier Workspace application is
-  # not needed to build or to test Filer.
-  SKIP_REPOS: gershwin-workspace
+  # What checkout.sh should not clone: Filer is what this workflow checks out.
+  SKIP_REPOS: gershwin-filer
 
 jobs:
   license-guard:
