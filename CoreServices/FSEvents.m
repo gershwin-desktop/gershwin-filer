@@ -49,6 +49,22 @@ Boolean GWEventStreamHasNativeBackend(void)
 - (void)flush;
 @end
 
+/* Windows has no backend with a descriptor, and its run loop waits for no
+ * such thing. */
+static void WatchDescriptor(NSRunLoop *loop, int fd, id<RunLoopEvents> watcher, NSString *mode)
+{
+#if !defined(_WIN32)
+  [loop addEvent:(void *)(intptr_t)fd type:ET_RDESC watcher:watcher forMode:mode];
+#endif
+}
+
+static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
+{
+#if !defined(_WIN32)
+  [loop removeEvent:(void *)(intptr_t)fd type:ET_RDESC forMode:mode all:NO];
+#endif
+}
+
 @implementation GWEventStream {
   FSEventStreamCallback _callback;
   void *_info;
@@ -127,7 +143,7 @@ Boolean GWEventStreamHasNativeBackend(void)
 {
   int fd = [_backend descriptor];
   if (fd >= 0) {
-    [loop addEvent:(void *)(intptr_t)fd type:ET_RDESC watcher:self forMode:mode];
+    WatchDescriptor(loop, fd, self, mode);
   }
   else if (_pollTimer == nil) {
     /* No descriptor: ask the backend at the latency, but not more often
@@ -147,7 +163,7 @@ Boolean GWEventStreamHasNativeBackend(void)
 {
   int fd = [_backend descriptor];
   if (fd >= 0) {
-    [loop removeEvent:(void *)(intptr_t)fd type:ET_RDESC forMode:mode all:NO];
+    ForgetDescriptor(loop, fd, mode);
   }
 }
 

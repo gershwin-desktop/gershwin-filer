@@ -30,6 +30,12 @@ GWCoreServices_OBJC_FILES = \
 	GWTaskLaunch.m \
 	GWMissingProgram.m
 
+# The Unix calls Filer is written with (see ../LocalHeaders.make); here
+# because everything else links this framework.
+ifeq ($(GNUSTEP_TARGET_OS),mingw32)
+GWCoreServices_OBJC_FILES += Windows/GWPosix.m
+endif
+
 GS_WITH_ARC = 1
 ADDITIONAL_OBJCFLAGS += -Wall -Werror=implicit-function-declaration
 

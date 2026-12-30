@@ -18,6 +18,9 @@ configure step.  Source `/System/Library/Makefiles/GNUstep.sh`, then `gmake
   makefiles or headers; what is optional on a system is found at make time, with
   `pkg-config` or by looking for the file (`X11.make`, `Jpeg.make`).
 - Zero warnings.  Builds on Linux, FreeBSD, OpenBSD, NetBSD and Windows.
+- Write Unix calls with UTF-8 paths, on Windows too: `CoreServices/Windows/GWPosix.h`,
+  included before every source there, provides them.  A call it lacks goes there, not
+  behind an `#if` at the caller.
 - No libdispatch, no GLib, no GTK.  D-Bus only through minibus and only where
   other programs require it.
 - Only `Platform/GWWindowServer.m` includes X11 headers.

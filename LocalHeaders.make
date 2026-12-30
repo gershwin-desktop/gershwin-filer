@@ -23,3 +23,11 @@ ADDITIONAL_INCLUDE_DIRS += -I$(LOCAL_HEADERS_ROOT)/CoreServices/derived_src \
 # GWLocalization.h, the one way the code names a string the user reads
 # (S-SHELL-400), is private to the tree and shared by every part of it.
 ADDITIONAL_INCLUDE_DIRS += -I$(LOCAL_HEADERS_ROOT)/Localization
+
+# Windows lacks the Unix calls Filer is written with; this header, included
+# before every source, declares them for it.
+ifeq ($(GNUSTEP_TARGET_OS),mingw32)
+WINDOWS_HEADERS := $(LOCAL_HEADERS_ROOT)/CoreServices/Windows
+ADDITIONAL_CPPFLAGS += -include $(WINDOWS_HEADERS)/GWPosix.h
+ADDITIONAL_INCLUDE_DIRS += -I$(WINDOWS_HEADERS) -I$(WINDOWS_HEADERS)/include
+endif
