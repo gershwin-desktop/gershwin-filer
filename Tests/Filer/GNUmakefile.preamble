@@ -813,3 +813,8 @@ t_PreferencesWindow_OBJC_FILES += GWLabelDot.m
 t_PrefsLive_OBJC_FILES += GWLabelDot.m
 t_PrefsBackground_OBJC_FILES += GWLabelDot.m
 t_PrefsImmediate_OBJC_FILES += GWLabelDot.m
+# The label pop-up of the Info window has them too.
+t_InfoSummary_OBJC_FILES += GWLabelDot.m
+t_InfoWindowFollow_OBJC_FILES += GWLabelDot.m
+t_InfoWindowOpen_OBJC_FILES += GWLabelDot.m
+t_InfoWindowSections_OBJC_FILES += GWLabelDot.m
