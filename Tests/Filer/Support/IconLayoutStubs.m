@@ -159,3 +159,13 @@ NSMutableArray *GWStubPreviewRequests(void)
   return [[NSView alloc] initWithFrame:frame];
 }
 @end
+
+NSString *GWRootFolderPictureName(NSString *path)
+{
+  return nil;
+}
+
+NSImage *GWRootFolderPicture(NSString *path)
+{
+  return nil;
+}

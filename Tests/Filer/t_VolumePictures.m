@@ -71,6 +71,18 @@ int main(void)
   PASS(!GWPathIsNetworkPlace(@"/tmp") && !GWPathIsNetworkPlace(@""), "no other folder is");
   END_SET("S-NET-110 the Network place")
 
+  START_SET("S-VIEW-374 the folders of the system's root")
+  PASS_EQUAL(GWRootFolderPictureName(@"/Local"), @"common_LocalFolder", "Local has a picture");
+  PASS_EQUAL(GWRootFolderPictureName(@"/Network"), @"common_NetworkFolder", "Network has");
+  PASS_EQUAL(GWRootFolderPictureName(@"/System"), @"common_GSFolder", "System has");
+  PASS_EQUAL(GWRootFolderPictureName(@"/Volumes"), @"common_VolumesFolder", "Volumes has");
+  PASS_EQUAL(GWRootFolderPictureName(@"/Developer"), @"common_DeveloperFolder", "Developer has");
+  PASS(GWRootFolderPictureName(@"/") == nil && GWRootFolderPictureName(@"/usr") == nil &&
+           GWRootFolderPictureName(@"/tmp/Local") == nil && GWRootFolderPictureName(nil) == nil,
+       "no other folder has, whatever its name");
+  PASS(GWRootFolderPicture(@"/usr") == nil, "and none is drawn for one");
+  END_SET("S-VIEW-374 the folders of the system's root")
+
   START_SET("S-DOCK-040 the Trash tile")
   PASS_EQUAL(GWDockTrashPictureName(YES, NO), @"common_RecyclerEmpty", "an empty Trash");
   PASS_EQUAL(GWDockTrashPictureName(NO, NO), @"common_RecyclerFull", "a full Trash");

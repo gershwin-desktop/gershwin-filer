@@ -13,6 +13,7 @@
 #import "GWItemCollectionController.h"
 #import "GWLabelDot.h"
 #import "GWThumbnails.h"
+#import "GWVolumePictures.h"
 #import <GNUstepGUI/GSTheme.h>
 #import <GWCore/GWFolderModel.h>
 #import <GWCore/GWFolderViewState.h>
@@ -77,7 +78,9 @@ static NSImage *TypeIconForItem(GWItem *item, CGFloat size)
   if (cache == nil) {
     cache = GWThemedIconCache(1024);
   }
-  NSString *token = GWIconCacheToken(item.path, item.kind == GWItemKindFolder);
+  /* The same as in the sidebar (S-VIEW-374), whether or not it is a disk. */
+  NSString *rootFolder = GWRootFolderPictureName(item.path);
+  NSString *token = rootFolder ?: GWIconCacheToken(item.path, item.kind == GWItemKindFolder);
   /* A program is told by its header, not its name (S-SHELL-116), so it
    * has a key apart from documents with the same extension.  The header
    * is read with the decoration, never while drawing. */
@@ -89,7 +92,9 @@ static NSImage *TypeIconForItem(GWItem *item, CGFloat size)
   }
   NSImage *image = [cache objectForKey:key];
   if (image == nil) {
-    image = [item conformsToProtocol:@protocol(GWItemPicture)]
+    image = GWRootFolderPicture(item.path);
+    image = image != nil ? image
+            : [item conformsToProtocol:@protocol(GWItemPicture)]
                 ? [[(id<GWItemPicture>)item itemPicture] copy]
             : program ? [[NSImage imageNamed:@"common_UnknownTool"] copy]
             : [GWStallGuard mayStallAtPath:item.path]

@@ -122,19 +122,16 @@ static NSString *ThemeImageNameOfPath(NSString *path)
   if ([path isEqualToString:home]) {
     return @"common_HomeDirectory";
   }
-  if ([path isEqualToString:@"/System"]) {
-    return @"common_GSFolder";
-  }
   if (![[path stringByDeletingLastPathComponent] isEqualToString:home]) {
     return nil;
   }
-  /* Pictures has no picture of its own in the old application. */
   NSDictionary *names = @{
     @"Desktop" : @"common_Desktop",
     @"Applications" : @"common_ApplicationFolder",
     @"Documents" : @"common_DocsFolder",
     @"Downloads" : @"common_DownloadFolder",
     @"Music" : @"common_MusicFolder",
+    @"Pictures" : @"common_ImageFolder",
     @"Videos" : @"common_VideoFolder"
   };
   return [names objectForKey:[path lastPathComponent]];
@@ -228,6 +225,8 @@ static NSImage *MakePlaceImage(NSString *path, CGFloat size)
     NSString *name = ThemeImageNameOfPath(path);
     image = name != nil ? [[NSImage imageNamed:name] copy] : nil;
   }
+  /* Before the volumes: one of these may be a disk of its own. */
+  image = image ?: GWRootFolderPicture(path);
   /* A disc and a share wear the application's own pictures (S-DESK-050). */
   image = image ?: GWVolumePictureForPath(path);
   if (image == nil && [GWStallGuard mayStallAtPath:path]) {

@@ -26,6 +26,13 @@ NSString *GWDockTrashPictureName(BOOL trashIsEmpty, BOOL carryingOnlyDisks);
  * its own wears it. */
 NSImage *GWThemeHardDiskPicture(void);
 
+/* S-VIEW-374: the theme's picture of a folder that divides the system's root
+ * (/Local, /Network, /System, /Volumes, /Developer), nil for any other path. */
+NSString *GWRootFolderPictureName(NSString *path);
+
+/* That picture, a new image each call; nil also when the theme has none. */
+NSImage *GWRootFolderPicture(NSString *path);
+
 /* The picture file of name in directory, nil when it is missing. */
 NSImage *GWPictureInDirectory(NSString *name, NSString *directory);
 

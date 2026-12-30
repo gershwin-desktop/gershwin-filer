@@ -55,6 +55,24 @@ NSImage *GWThemeHardDiskPicture(void)
   return path != nil ? [[NSImage alloc] initWithContentsOfFile:path] : nil;
 }
 
+NSString *GWRootFolderPictureName(NSString *path)
+{
+  NSDictionary *names = @{
+    @"/Developer" : @"common_DeveloperFolder",
+    @"/Local" : @"common_LocalFolder",
+    @"/Network" : @"common_NetworkFolder",
+    @"/System" : @"common_GSFolder",
+    @"/Volumes" : @"common_VolumesFolder"
+  };
+  return path != nil ? [names objectForKey:path] : nil;
+}
+
+NSImage *GWRootFolderPicture(NSString *path)
+{
+  NSString *name = GWRootFolderPictureName(path);
+  return name != nil ? [[NSImage imageNamed:name] copy] : nil;
+}
+
 NSImage *GWPictureInDirectory(NSString *name, NSString *directory)
 {
   NSString *file =

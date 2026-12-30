@@ -1179,6 +1179,13 @@ is persisted; everything else is shared.
   Viewers/t_ZRestartViewStyle.m (after a restart), unit
   `Tests/Core/t_FolderViewState.m` (the rule and the records as the
   other system writes them), `Tests/Filer/t_ItemCollection.m`.
+- **S-VIEW-374** The folders that divide the system's root wear a folder of
+  the theme with a symbol of what they hold: Developer (a hammer), Local (a
+  computer), Network (a globe), System (the command sign) and Volumes (a disk
+  drive).  The sidebar, the path bar and the views show the same picture,
+  also when such a folder is a disk of its own.  A theme without the picture
+  leaves the folder as it was.  Cards: none (feedback of a co-author).
+  Test: unit `Tests/Filer/t_VolumePictures.m`.
 - **S-VIEW-313** The sidebar changes when disks mount or unmount, when a
   listed folder or an ancestor moves or is removed, and when items change
   inside a mount root; other file operations do not refresh it.  Rows carry
