@@ -40,7 +40,10 @@ for part in $parts; do
   for language in $languages; do
     mkdir -p "$copy/$language.lproj" "$dir/$language.lproj"
     if [ -f "$dir/$language.lproj/Localizable.strings" ]; then
-      cp "$dir/$language.lproj/Localizable.strings" "$copy/$language.lproj/"
+      # make_strings cannot read an entry whose file has no line number, as
+      # one added by hand may be; it writes the right numbers itself.
+      sed -e 's#^/\* File: \([^: ]*\.m\) \*/#/* File: \1:1 */#' \
+        "$dir/$language.lproj/Localizable.strings" >"$copy/$language.lproj/Localizable.strings"
     fi
   done
   # make_strings writes no file for a part that names no key.
