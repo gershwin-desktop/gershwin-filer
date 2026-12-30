@@ -20,6 +20,7 @@
 #import "../Platform/ApplicationTestSupport.h"
 #import "GWCommandTable.h"
 #import "Testing.h"
+#import <GWCore/GWLabels.h>
 
 static void Render(NSMenu *menu, NSUInteger depth, NSMutableString *out)
 {
@@ -223,6 +224,19 @@ int main(void)
 
   /* Filer runs for the whole session, as the old application does, so
    * no menu offers to quit it (S-DESK-047). */
+  START_SET("S-PREF-113 the Label menu shows the user's names")
+  NSMenu *menus = [GWCommandTable buildMainMenu];
+  NSMenu *labels = [[[[menus itemWithTitle:@"File"] submenu] itemWithTitle:@"Label"] submenu];
+  [GWLabels setName:@"Urgent" ofLabel:GWLabelRed];
+  [GWCommandTable renameLabelsIn:menus];
+  PASS_EQUAL([[labels itemAtIndex:1] title], @"Urgent", "a menu that is there is renamed");
+  NSMenuItem *context = [GWCommandTable itemForPath:@"File > Label" title:nil];
+  PASS_EQUAL([[[context submenu] itemAtIndex:1] title], @"Urgent", "a new one has the name");
+  [GWLabels restoreStandard];
+  [GWCommandTable renameLabelsIn:menus];
+  PASS_EQUAL([[labels itemAtIndex:1] title], @"Red", "and the standard name comes back");
+  END_SET("S-PREF-113 the Label menu shows the user's names")
+
   START_SET("no Quit")
   PASS(!OffersQuit([GWCommandTable buildMainMenu]), "no menu item quits Filer");
   END_SET("no Quit")

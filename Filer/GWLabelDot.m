@@ -5,14 +5,15 @@
 
 #import "GWLabelDot.h"
 #import "GWImageDrawing.h"
+#import <GWCore/GWLabels.h>
 
 NSColor *GWLabelColor(GWLabel label)
 {
-  static const CGFloat colours[8][3] = { { 0, 0, 0 },       { 0.6, 0.6, 0.6 }, { 0.4, 0.8, 0.2 },
-                                         { 0.7, 0.4, 0.8 }, { 0.3, 0.5, 1.0 }, { 1.0, 0.9, 0.2 },
-                                         { 1.0, 0.3, 0.3 }, { 1.0, 0.6, 0.2 } };
-  const CGFloat *rgb = colours[label & 7];
-  return [NSColor colorWithCalibratedRed:rgb[0] green:rgb[1] blue:rgb[2] alpha:1];
+  NSArray *rgb = [GWLabels colorOfLabel:label];
+  return [NSColor colorWithCalibratedRed:[[rgb objectAtIndex:0] doubleValue]
+                                   green:[[rgb objectAtIndex:1] doubleValue]
+                                    blue:[[rgb objectAtIndex:2] doubleValue]
+                                   alpha:1];
 }
 
 NSImage *GWImageWithLabel(NSImage *image, GWLabel label)

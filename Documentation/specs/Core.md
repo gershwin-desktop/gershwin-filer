@@ -235,8 +235,8 @@ share that hangs holds up its own items and those of no other volume.
 Cards: Q-A-0162, Q-A-0235.  Test: unit `Tests/Core/t_DecorationQueue.m`, `Tests/Filer/t_IconLayout.m`.
 
 **S-CORE-028** The label menu lists "None" first, then the seven colours in the
-order of the label numbers, each with a coloured dot.  The string table key for
-the gray label is "Grey".  Choosing a label writes it to the item and the model
+order of the label numbers, each with a coloured dot, by the names of
+S-PREF-113.  Choosing a label writes it to the item and the model
 reports the item as changed.
 Cards: Q-A-0228.  Test: Items/t_FolderModel.m (labels set through the menu).
 

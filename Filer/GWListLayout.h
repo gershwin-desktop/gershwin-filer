@@ -72,4 +72,6 @@ static inline CGFloat GWListTextSize(CGFloat size)
 
 /* The text of every shown column of item, by column name. */
 - (NSDictionary *)cellsOfItem:(GWItem *)item;
+/* The labels have other names or colors (S-PREF-113). */
+- (void)labelsDidChange;
 @end

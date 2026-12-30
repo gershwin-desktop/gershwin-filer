@@ -31,6 +31,9 @@ enum { GWHelpLinkGershwin = 0, GWHelpLinkFeedback = 1, GWHelpLinkLegal = 2 };
 @interface GWCommandTable : NSObject
 + (NSArray *)commands;
 + (NSMenu *)buildMainMenu;
+/* Gives the items that set a label the names of the labels as they are now
+ * (S-PREF-113). */
++ (void)renameLabelsIn:(NSMenu *)menu;
 /* The item of the installed main menu at the English path, or nil. */
 + (NSMenuItem *)menuItemAtPath:(NSString *)path;
 /* The same, with every item of each menu on the way validated first: an

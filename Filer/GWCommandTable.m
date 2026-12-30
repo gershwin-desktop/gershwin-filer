@@ -434,7 +434,11 @@ static NSMenuItem *ShiftSymbolItem(NSMenu *menu, NSEvent *event)
   if ([command.title isEqualToString:@"-"]) {
     return (NSMenuItem *)[NSMenuItem separatorItem];
   }
-  NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:title ?: GWLocalizedKey(command.title)
+  /* The labels are listed by the user's names for them (S-PREF-113). */
+  BOOL label = sel_isEqual(command.action, @selector(setLabel:));
+  NSString *standard =
+      label ? [GWLabels nameOfLabel:(GWLabel)command.tag] : GWLocalizedKey(command.title);
+  NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:title ?: standard
                                                 action:command.action
                                          keyEquivalent:command.keyEquivalent];
   [item setKeyEquivalentModifierMask:command.modifiers];
@@ -474,6 +478,16 @@ static NSMenuItem *ShiftSymbolItem(NSMenu *menu, NSEvent *event)
     }
   }
   return main;
+}
+
++ (void)renameLabelsIn:(NSMenu *)menu
+{
+  for (NSMenuItem *item in [menu itemArray]) {
+    if (sel_isEqual([item action], @selector(setLabel:))) {
+      [item setTitle:[GWLabels nameOfLabel:(GWLabel)[item tag]]];
+    }
+    [self renameLabelsIn:[item submenu]];
+  }
 }
 
 /* The menu brings itself up to date first, as a submenu filled on demand

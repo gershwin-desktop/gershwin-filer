@@ -117,7 +117,8 @@ them.
   points wide on a smaller one (a list row's 16-point icon, as the old
   application draws it); the icon, list,
   column and desktop presentations all get it through `GWIconForItem`, which
-  caches the composed picture by item, label and size.  Cards: Q-A-0234.
+  caches the composed picture by item, label, color and size (the colors can
+  be changed, S-PREF-113).  Cards: Q-A-0234.
   Test: unit `Tests/Filer/t_LabelDot.m`.
 
 ### 1.2 Free placement, snap to grid, arranging

@@ -1341,8 +1341,8 @@ static NSDictionary *SortKeyNames(void)
   _columnLayout.sortKey = [[options objectForKey:@"sortKey"] integerValue];
 }
 
-/* The app's icon size, set in the Preferences window, shows at once in
- * every folder that has no size of its own (S-PREF-104, S-VIEW-349). */
+/* The app's icon size, set by Use as Defaults, shows at once in every
+ * folder that has no size of its own (S-PREF-307, S-VIEW-349). */
 - (void)settingChanged:(NSNotification *)note
 {
   NSString *key = [[note userInfo] objectForKey:GWSettingsKeyKey];
@@ -1358,6 +1358,9 @@ static NSDictionary *SortKeyNames(void)
   }
   else if ([key isEqual:GWDefaultViewOptionsKey]) {
     [self followDefaultViewOptions];
+  }
+  else if ([GWLabels isToldBy:note]) {
+    [_listLayout labelsDidChange];
   }
 }
 

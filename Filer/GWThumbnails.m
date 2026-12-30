@@ -289,8 +289,10 @@ NSImage *GWThumbnailForItem(GWItem *item, CGFloat size)
 
 - (void)settingsChanged:(NSNotification *)note
 {
-  /* Turning thumbnails on or off changes every window at once (S-LOOK-400). */
-  if ([[[note userInfo] objectForKey:GWSettingsKeyKey] isEqual:@"use_thumbnails"]) {
+  /* Turning thumbnails on or off changes every window at once (S-LOOK-400),
+   * and so does another color of a label (S-PREF-113). */
+  if ([[[note userInfo] objectForKey:GWSettingsKeyKey] isEqual:@"use_thumbnails"] ||
+      [GWLabels isToldBy:note]) {
     for (NSWindow *window in [NSApp windows]) {
       if ([window isVisible]) {
         [[window contentView] setNeedsDisplay:YES];

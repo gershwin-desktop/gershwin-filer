@@ -258,6 +258,29 @@ int main(void)
   PASS_EQUAL([program stringValue], @"xterm", "the field reads xterm as soon as the pane shows");
   END_SET("S-PREF-101 the program field shows the default program when none is stored")
 
+  START_SET("S-PREF-113 the names and colors of the labels apply at once")
+  [prefs showPane:@"Labels"];
+  NSArray *fields = FieldOf(prefs, "_labelFields");
+  NSArray *wells = FieldOf(prefs, "_labelWells");
+  NSButton *restore = FieldOf(prefs, "_restoreLabels");
+  PASS_EQUAL([fields valueForKey:@"stringValue"],
+             (@[ @"Red", @"Orange", @"Yellow", @"Green", @"Blue", @"Purple", @"Gray" ]),
+             "the seven labels in the order of the Label menu");
+  PASS([wells count] == 7 && ![restore isEnabled], "each with a color, and nothing to restore");
+  NSTextField *red = [fields firstObject];
+  [red setStringValue:@"Urgent"];
+  [red sendAction:[red action] to:[red target]];
+  PASS_EQUAL([GWLabels nameOfLabel:GWLabelRed], @"Urgent", "a name is written once it is entered");
+  NSColorWell *well = [wells firstObject];
+  [well setColor:[NSColor colorWithCalibratedRed:0 green:0 blue:1 alpha:1]];
+  [well sendAction:[well action] to:[well target]];
+  PASS_EQUAL([GWLabels colorOfLabel:GWLabelRed], (@[ @0, @0, @1 ]), "a color as it is chosen");
+  PASS([restore isEnabled], "Restore Defaults can be pressed now");
+  [restore performClick:nil];
+  PASS_EQUAL([red stringValue], @"Red", "and brings the name back");
+  PASS(![GWLabels isChanged] && ![restore isEnabled], "with the color");
+  END_SET("S-PREF-113 the names and colors of the labels apply at once")
+
   START_SET("S-PREF-107 the Dock magnification slider snaps to its marks")
   [defaults removeObjectForKey:@"docklargesize"];
   [prefs showPane:@"Desktop"];

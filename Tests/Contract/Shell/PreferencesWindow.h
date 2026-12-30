@@ -175,7 +175,7 @@ static NSDictionary *PWChoose(WTPClient *c, NSDictionary *w, NSString *label)
 
 static void PWRun(WTPClient *client, const char *where)
 {
-  NSArray *panes = [NSArray arrayWithObjects: @"General", @"Sidebar", @"Advanced", nil];
+  NSArray *panes = [NSArray arrayWithObjects: @"General", @"Labels", @"Sidebar", @"Advanced", nil];
   NSMutableArray *labels = [NSMutableArray array];
   NSDictionary *w;
   NSArray *items;

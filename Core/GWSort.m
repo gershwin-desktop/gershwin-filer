@@ -6,6 +6,7 @@
 #import "GWSort.h"
 #import "GWItem.h"
 #import "GWItemPrivate.h"
+#import "GWLabels.h"
 #import "GWLocalization.h"
 
 #include <limits.h>
@@ -177,22 +178,6 @@ NSComparisonResult GWCompareNames(NSString *a, NSString *b)
   return result != NSOrderedSame ? result : [a compare:b];
 }
 
-static NSString *LabelName(GWLabel label)
-{
-  static NSString *const names[] = { nil,
-                                     GWLocalizedNoop(@"Gray", @"label"),
-                                     GWLocalizedNoop(@"Green", @"label"),
-                                     GWLocalizedNoop(@"Purple", @"label"),
-                                     GWLocalizedNoop(@"Blue", @"label"),
-                                     GWLocalizedNoop(@"Yellow", @"label"),
-                                     GWLocalizedNoop(@"Red", @"label"),
-                                     GWLocalizedNoop(@"Orange", @"label") };
-  if (label <= GWLabelNone || label > GWLabelOrange) {
-    return @"";
-  }
-  return GWLocalizedKey(names[label]);
-}
-
 /* Every order but the name's has a primary key that is one number per item,
  * smaller first in the key's natural direction (S-CORE-050): the rank of
  * the kind, of the owner's name or of the label's name in name order, the
@@ -250,7 +235,7 @@ static long long LabelRank(KeyMaker *maker, GWLabel label)
   if (!maker->labelsRanked) {
     NSMutableArray *names = [NSMutableArray array];
     for (NSInteger each = GWLabelNone; each <= GWLabelOrange; each++) {
-      [names addObject:LabelName((GWLabel)each)];
+      [names addObject:each == GWLabelNone ? @"" : [GWLabels nameOfLabel:(GWLabel)each]];
     }
     RankTexts(names, maker->labelRanks);
     maker->labelsRanked = YES;

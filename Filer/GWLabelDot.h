@@ -6,7 +6,7 @@
 #import <GWCore/GWItem.h>
 #import <AppKit/AppKit.h>
 
-/* The colour of a label (S-VIEW-011), the one table every presentation shares. */
+/* The colour of a label (S-VIEW-011), the one every presentation shares. */
 NSColor *GWLabelColor(GWLabel label);
 
 /* image with the label's dot composited into its bottom-right corner, 10 points wide and 2 in

@@ -169,7 +169,12 @@ int main(void)
     for (NSView *view in [shown subviews]) {
       BOOL control = [view isKindOfClass:[NSPopUpButton class]] ||
                      [view isKindOfClass:[NSSlider class]] ||
+                     [view isKindOfClass:[NSColorWell class]] ||
                      ([view isKindOfClass:[NSTextField class]] && [(NSTextField *)view isEditable]);
+      /* A label's name stands beside its color, which starts the row. */
+      if ([FieldOf(prefs, "_labelFields") containsObject:view]) {
+        control = NO;
+      }
       if (control) {
         if (controlsStart >= 0 && fabs(NSMinX([view frame]) - controlsStart) > 0.5) {
           column = NO;

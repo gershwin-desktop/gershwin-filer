@@ -217,8 +217,8 @@ NSImage *GWIconForItemShowingPreview(GWItem *item, CGFloat size, BOOL preview)
     return bare;
   }
   /* The picture with its label dot, made once.  The key holds the label, and the entry the bare
-   * picture it was made from, so a picture that changed (a thumbnail arriving) is composed
-   * again. */
+   * picture and the color it was made from, so it is composed again for a picture that changed (a
+   * thumbnail arriving) and for another color of the label (S-PREF-113). */
   static GWBoundedCache *marked;
   if (marked == nil) {
     marked = GWThemedIconCache(1024);
@@ -226,8 +226,9 @@ NSImage *GWIconForItemShowingPreview(GWItem *item, CGFloat size, BOOL preview)
   NSString *key =
       [NSString stringWithFormat:@"%@:%d:%d:%d", item.path, (int)item.label, (int)size, preview];
   NSArray *entry = [marked objectForKey:key];
-  if (entry == nil || [entry objectAtIndex:0] != bare) {
-    entry = @[ bare, GWImageWithLabel(bare, item.label) ];
+  NSArray *color = [GWLabels colorOfLabel:item.label];
+  if (entry == nil || [entry objectAtIndex:0] != bare || ![[entry objectAtIndex:2] isEqual:color]) {
+    entry = @[ bare, GWImageWithLabel(bare, item.label), color ];
     [marked setObject:entry forKey:key];
   }
   return [entry objectAtIndex:1];

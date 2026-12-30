@@ -4,6 +4,7 @@
  */
 
 #import "GWSearchCriteria.h"
+#import "GWLabels.h"
 #import "GWLocalization.h"
 
 NSString *const GWSearchKind = @"kind";
@@ -143,6 +144,20 @@ NSArray *GWSearchSpanTitles(void)
 
 @implementation GWSearchCriterion
 
+/* The labels are chosen by the user's names for them, which can change
+ * while the table stays (S-PREF-113). */
+- (NSArray *)choiceTitles
+{
+  if (![_identifier isEqualToString:GWSearchLabel]) {
+    return _choiceTitles;
+  }
+  NSMutableArray *names = [NSMutableArray array];
+  for (NSNumber *label in _choices) {
+    [names addObject:[GWLabels nameOfLabel:(GWLabel)[label integerValue]]];
+  }
+  return names;
+}
+
 static GWSearchCriterion *Row(NSString *identifier, NSString *title, NSString *attribute,
                               NSArray *operators, NSArray *operatorTitles, GWSearchValueType type,
                               GWSearchCost cost, GWSearchBackends backends)
@@ -251,12 +266,6 @@ static void PermissionChoices(NSArray **ids, NSArray **titles)
   /* Label numbers as the finder info stores them, in the order the labels are shown (S-SRCH-113).
    */
   label.choices = @[ @0, @6, @7, @5, @2, @4, @3, @1 ];
-  label.choiceTitles = @[
-    GWLocalizedNoop(@"None", @"label color"), GWLocalizedNoop(@"Red", @"label color"),
-    GWLocalizedNoop(@"Orange", @"label color"), GWLocalizedNoop(@"Yellow", @"label color"),
-    GWLocalizedNoop(@"Green", @"label color"), GWLocalizedNoop(@"Blue", @"label color"),
-    GWLocalizedNoop(@"Purple", @"label color"), GWLocalizedNoop(@"Gray", @"label color")
-  ];
   /* No "is not": a file with several tags would match through another tag
    * (S-SRCH-113). */
   GWSearchCriterion *tags = Row(GWSearchTags, GWLocalizedNoop(@"Tags", @"search: criterion"),

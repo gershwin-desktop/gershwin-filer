@@ -22,9 +22,9 @@ int main(void)
 
     START_SET("table")
     PASS_EQUAL([GWPreferencesDescriptions paneNamesWithDesktop:NO],
-               (@[ @"General", @"Sidebar", @"Advanced" ]), "S-PREF-002 the panes")
+               (@[ @"General", @"Labels", @"Sidebar", @"Advanced" ]), "S-PREF-002 the panes")
     PASS_EQUAL([GWPreferencesDescriptions paneNamesWithDesktop:YES],
-               (@[ @"General", @"Sidebar", @"Desktop", @"Advanced" ]),
+               (@[ @"General", @"Labels", @"Sidebar", @"Desktop", @"Advanced" ]),
                "S-PREF-107 with the Desktop pane where there is no System Preferences")
     /* Column views keep their own width, as in the old application, which
      * leaves its column views alone whatever the setting says (S-PREF-102). */

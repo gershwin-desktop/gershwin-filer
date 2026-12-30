@@ -39,4 +39,6 @@ extern NSString *const GWInfoWindowOpenSectionsKey;
 /* Shows an alert titled with the window's title (S-INSP-201). */
 - (void)reportFailure:(NSString *)reason;
 
+/* Reads the item again and shows what changed. */
+- (void)reread;
 @end

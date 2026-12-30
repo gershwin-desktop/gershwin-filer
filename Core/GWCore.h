@@ -20,6 +20,7 @@
 #import <GWCore/GWHiddenPolicy.h>
 #import <GWCore/GWItem.h>
 #import <GWCore/GWItemInfo.h>
+#import <GWCore/GWLabels.h>
 #import <GWCore/GWLocationFile.h>
 #import <GWCore/GWLookInsideModel.h>
 #import <GWCore/GWMetadataQuery.h>

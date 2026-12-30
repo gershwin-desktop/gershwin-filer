@@ -17,6 +17,7 @@ GWCore_HEADER_FILES = \
 	GWCore.h \
 	GWItem.h \
 	GWExecutableRole.h \
+	GWLabels.h \
 	GWSort.h \
 	GWSortedSearch.h \
 	GWHiddenPolicy.h \

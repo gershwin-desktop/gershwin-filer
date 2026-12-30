@@ -94,8 +94,19 @@ static const NSTimeInterval FirstWindowWarmDelay = 0.5;
                selector:@selector(contextHelpModeDidDeactivate:)
                    name:NSContextHelpModeDidDeactivateNotification
                  object:nil];
+    [center addObserver:self
+               selector:@selector(settingsDidChange:)
+                   name:GWSettingsDidChangeNotification
+                 object:nil];
   }
   return self;
+}
+
+- (void)settingsDidChange:(NSNotification *)note
+{
+  if ([GWLabels isToldBy:note]) {
+    [GWCommandTable renameLabelsIn:[NSApp mainMenu]];
+  }
 }
 
 - (NSArray *)viewers

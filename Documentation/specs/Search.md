@@ -1098,7 +1098,7 @@ Options panel, 4xx history and default applications.
   `Tests/Contract/Scale/t_ScaledPreferencesFront.m` (in front and key,
   judged from the X stacking order).
 - **S-PREF-002** The window chooses its pane by a toolbar of pictured items
-  with their labels, one per pane, in this order: General, Sidebar,
+  with their labels, one per pane, in this order: General, Labels, Sidebar,
   Advanced, and on Windows Desktop before Advanced.  The item of the pane shown is drawn selected, and the toolbar
   cannot be customized.  The window is at least 500 wide and as wide as every item needs, as
   the theme lays the items out, so none is moved to the toolbar's overflow
@@ -1304,6 +1304,21 @@ and types are those in Core 3.3 unless stated.
   difference: the earlier Workspace's sidebar is fixed.  Cards: none.  Test:
   unit `Tests/Core/t_PreferencesDescriptions.m` (the defaults) and
   `Tests/Filer/t_SidebarPlaces.m`.
+
+- **S-PREF-113** Labels.  The group "Labels:" has a row for each of the seven
+  labels in the order of the Label menu: a color well and a name.  A name is
+  written once it is entered, a color as it is chosen, and "Restore
+  Defaults", enabled when a label was changed, brings all back.  An empty
+  name or the color's own name in the user's language is the standard name,
+  which follows the language.  The settings are `LabelNames` and
+  `LabelColors` (red, green and blue from 0 to 1), dictionaries by the label's
+  number that hold the changed ones only.  The Label menus, the Label column,
+  the label pop-up of the Info window and the search show the names, and the
+  dots on the icons the colors, in open windows at once; a view ordered by
+  label takes the new names when it is ordered next.  An item stores the
+  number of its label only, so another computer shows its own name and color
+  for it.  Cards: none.  Test: unit `Tests/Core/t_Labels.m`,
+  `Tests/Filer/t_PrefsImmediate.m` and `t_MainMenu.m`.
 
 ### 3.3 Generation from setting descriptions
 

@@ -2328,3 +2328,11 @@ add comments above this one
 /* File: GWPreferencesWindow.m */
 /* Comment: tab of the Advanced pane */
 "Hidden Folders" = "Unsichtbare Ordner";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences */
+"Labels:" = "Etiketten:";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences */
+"Restore Defaults" = "Standard wiederherstellen";

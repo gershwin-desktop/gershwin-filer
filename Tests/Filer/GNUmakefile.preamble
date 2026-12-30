@@ -807,3 +807,9 @@ $(foreach t,$(filter t_%_OBJC_FILES,$(.VARIABLES)),$(if $(filter GWLauncher.m GW
 # S-PREF-107: the menus that lead to System Preferences.
 t_SystemPreferences_OBJC_FILES += GWSystemPreferences.m
 ../../Filer/GWSystemPreferences.m_FILE_FLAGS += -fobjc-arc
+
+# S-PREF-113: the Labels pane shows the colors of the labels.
+t_PreferencesWindow_OBJC_FILES += GWLabelDot.m
+t_PrefsLive_OBJC_FILES += GWLabelDot.m
+t_PrefsBackground_OBJC_FILES += GWLabelDot.m
+t_PrefsImmediate_OBJC_FILES += GWLabelDot.m

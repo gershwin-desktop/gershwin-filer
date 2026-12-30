@@ -7,6 +7,7 @@
 #import "GWAlert.h"
 #import "GWDesktopBackground.h"
 #import "GWItemCollectionController.h"
+#import "GWLabelDot.h"
 #import "GWLocalization.h"
 #import "GWPanelMetrics.h"
 #import "GWWindowPlace.h"
@@ -196,6 +197,10 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   NSImageView *_folderIcon;
   NSTextField *_folderName;
   NSButton *_activateButton;
+  /* Labels: the color well and the name field of each, tagged with it. */
+  NSArray *_labelWells;
+  NSArray *_labelFields;
+  NSButton *_restoreLabels;
   /* The tab of the Advanced pane shown last. */
   NSString *_advancedTab;
   /* Desktop, Background tab: the color, the picture switch, its file name and placement. */
@@ -464,10 +469,17 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   _useImage = nil;
   _imageName = nil;
   _imageStyle = nil;
+  _labelWells = nil;
+  _labelFields = nil;
+  _restoreLabels = nil;
   _widestLabel = 0;
   _pane = [[GWPreferencesPaneView alloc] initWithFrame:NSMakeRect(0, 0, _paneWidth, 100)];
   if ([pane isEqualToString:@"Advanced"]) {
     [self addAdvancedTabsAt:GWPrefsTopMargin];
+    return;
+  }
+  if ([pane isEqualToString:@"Labels"]) {
+    [self addLabelsAt:GWPrefsTopMargin];
     return;
   }
   BOOL desktop = [pane isEqualToString:@"Desktop"];
@@ -1158,6 +1170,94 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   [self useBackgroundPicture:[panel filename]];
 }
 
+#pragma mark - Labels
+
+/* The Labels pane (S-PREF-113): a color and a name for each label, in the
+ * order of the Label menu, and a button that brings them back as they
+ * came. */
+- (void)addLabelsAt:(CGFloat)y
+{
+  static const GWLabel order[] = { GWLabelRed,  GWLabelOrange, GWLabelYellow, GWLabelGreen,
+                                   GWLabelBlue, GWLabelPurple, GWLabelGray };
+  static const CGFloat WellWidth = 44;
+  CGFloat x = [self controlX];
+  NSMutableArray *wells = [NSMutableArray array], *fields = [NSMutableArray array];
+  [self addRowLabel:GWLocalizedNoop(@"Labels:", @"Preferences") at:y height:GWPanelButtonHeight];
+  for (size_t i = 0; i < sizeof(order) / sizeof(order[0]); i++) {
+    NSColorWell *well =
+        [[NSColorWell alloc] initWithFrame:NSMakeRect(x, y, WellWidth, GWPanelButtonHeight)];
+    [well setTag:order[i]];
+    [well setTarget:self];
+    [well setAction:@selector(labelColorChanged:)];
+    [_pane addSubview:well];
+    [wells addObject:well];
+    CGFloat fieldX = NSMaxX([well frame]) + GWPrefsLabelGap;
+    NSTextField *field = [[NSTextField alloc]
+        initWithFrame:NSMakeRect(fieldX, y + floor((GWPanelButtonHeight - GWPanelFieldHeight) / 2),
+                                 x + GWPrefsPopUpWidth - fieldX, GWPanelFieldHeight)];
+    [field setFont:PaneFont()];
+    [field setTag:order[i]];
+    /* Written on Return and when the field loses the focus (S-PREF-004). */
+    [field setTarget:self];
+    [field setAction:@selector(labelNameChanged:)];
+    [field setDelegate:self];
+    [_pane addSubview:field];
+    [fields addObject:field];
+    y = NSMaxY([well frame]) + GWPrefsLineGap;
+  }
+  _labelWells = wells;
+  _labelFields = fields;
+  _restoreLabels = [self buttonTitled:GWLocalizedNoop(@"Restore Defaults", @"Preferences")
+                               action:@selector(restoreLabels:)];
+  [_restoreLabels setFrameOrigin:NSMakePoint(x, y + GWPrefsGroupGap - GWPrefsLineGap)];
+}
+
+- (void)refreshLabels
+{
+  for (NSColorWell *well in _labelWells) {
+    [well setColor:GWLabelColor((GWLabel)[well tag])];
+  }
+  for (NSTextField *field in _labelFields) {
+    /* Kept while the user types in it. */
+    if ([field currentEditor] == nil) {
+      [field setStringValue:[GWLabels nameOfLabel:(GWLabel)[field tag]]];
+    }
+  }
+  [_restoreLabels setEnabled:[GWLabels isChanged]];
+}
+
+- (void)labelColorChanged:(NSColorWell *)well
+{
+  if (_updating) {
+    return;
+  }
+  NSColor *color = [[well color] colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+  /* A pattern has no color of its own; the label keeps the one it has. */
+  if (color != nil) {
+    [GWLabels
+        setColor:@[ @([color redComponent]), @([color greenComponent]), @([color blueComponent]) ]
+         ofLabel:(GWLabel)[well tag]];
+  }
+  [self refreshValues];
+}
+
+- (void)labelNameChanged:(NSTextField *)field
+{
+  if (_updating) {
+    return;
+  }
+  [GWLabels setName:[field stringValue] ofLabel:(GWLabel)[field tag]];
+  [self refreshValues];
+}
+
+- (void)restoreLabels:(id)sender
+{
+  /* A name still being typed is dropped with the others. */
+  [[self window] makeFirstResponder:nil];
+  [GWLabels restoreStandard];
+  [self refreshValues];
+}
+
 #pragma mark - Values
 
 - (BOOL)dependencyHolds:(NSString *)dependsOn
@@ -1216,6 +1316,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   if (_colorWell != nil) {
     [self refreshBackground];
   }
+  [self refreshLabels];
   _updating = NO;
 }
 
@@ -1291,7 +1392,10 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 
 - (void)controlTextDidEndEditing:(NSNotification *)note
 {
-  if ([[note object] isKindOfClass:[NSTextField class]]) {
+  if ([_labelFields containsObject:[note object]]) {
+    [self labelNameChanged:[note object]];
+  }
+  else if ([[note object] isKindOfClass:[NSTextField class]]) {
     [self textChanged:[note object]];
   }
 }

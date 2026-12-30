@@ -5,10 +5,12 @@
 
 #import "GWInspectorViews.h"
 #import "GWCustomIcons.h"
+#import "GWLabelDot.h"
 #import "GWLayoutHost.h"
 #import "GWLocalization.h"
 #import "GWNativeImage.h"
 #import "GWVolumePictures.h"
+#import <GWCore/GWLabels.h>
 
 /* The measures of the Info window: captions end 10 before the values, which
  * start at 104 and run to the right margin. */
@@ -438,29 +440,12 @@ NSPopUpButton *GWInspectorLabelPopUp(NSInteger label)
     [popUp addItemWithTitle:GWLocalized(@"Mixed", @"label of several items that differ")];
     [[popUp lastItem] setTag:-1];
   }
-  /* The order and names of the Label menu (S-CORE-028). */
-  NSArray *names = @[
-    GWLocalizedNoop(@"None", @"label color"), GWLocalizedNoop(@"Gray", @"label color"),
-    GWLocalizedNoop(@"Green", @"label color"), GWLocalizedNoop(@"Purple", @"label color"),
-    GWLocalizedNoop(@"Blue", @"label color"), GWLocalizedNoop(@"Yellow", @"label color"),
-    GWLocalizedNoop(@"Red", @"label color"), GWLocalizedNoop(@"Orange", @"label color")
-  ];
-  NSArray *colors = @[
-    [NSNull null], [NSColor colorWithCalibratedRed:0.66 green:0.66 blue:0.66 alpha:1],
-    [NSColor colorWithCalibratedRed:0.70 green:0.86 blue:0.30 alpha:1],
-    [NSColor colorWithCalibratedRed:0.76 green:0.56 blue:0.85 alpha:1],
-    [NSColor colorWithCalibratedRed:0.37 green:0.66 blue:1.00 alpha:1],
-    [NSColor colorWithCalibratedRed:0.99 green:0.89 blue:0.30 alpha:1],
-    [NSColor colorWithCalibratedRed:0.99 green:0.40 blue:0.38 alpha:1],
-    [NSColor colorWithCalibratedRed:0.99 green:0.69 blue:0.27 alpha:1]
-  ];
-  for (NSUInteger i = 0; i < [names count]; i++) {
-    [popUp addItemWithTitle:GWLocalizedKey([names objectAtIndex:i])];
-    id color = [colors objectAtIndex:i];
-    [[popUp lastItem] setTag:(NSInteger)i];
+  for (NSInteger i = GWLabelNone; i <= GWLabelOrange; i++) {
+    [popUp addItemWithTitle:[GWLabels nameOfLabel:(GWLabel)i]];
+    [[popUp lastItem] setTag:i];
     /* None has no swatch: an image would also take the arrows off the pop-up. */
-    if ([color isKindOfClass:[NSColor class]]) {
-      [[popUp lastItem] setImage:Swatch(color)];
+    if (i != GWLabelNone) {
+      [[popUp lastItem] setImage:Swatch(GWLabelColor((GWLabel)i))];
     }
   }
   [popUp selectItemWithTag:label < 0 ? -1 : MIN(label, 7)];

@@ -2330,3 +2330,11 @@ add comments above this one
 /* File: GWPreferencesWindow.m */
 /* Comment: tab of the Advanced pane */
 "Hidden Folders" = "Hidden Folders";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences */
+"Labels:" = "Labels:";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences */
+"Restore Defaults" = "Restore Defaults";

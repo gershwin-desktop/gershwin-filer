@@ -10,6 +10,7 @@
 #import "GWLocalization.h"
 #import "GWOperations.h"
 #import <GNUstepGUI/GSTheme.h>
+#import <GWCore/GWLabels.h>
 #import <GWCore/GWStallGuard.h>
 
 static const CGFloat DragThreshold = 3;
@@ -99,17 +100,6 @@ static BOOL NaturalDirection(NSString *column, BOOL ascending)
 static BOOL IsDateColumn(NSString *column)
 {
   return [@[ @"dateModified", @"dateCreated", @"dateLastOpened" ] containsObject:column];
-}
-
-static NSString *LabelName(GWLabel label)
-{
-  NSArray *names = @[
-    @"--", GWLocalizedNoop(@"Gray", @"label color"), GWLocalizedNoop(@"Green", @"label color"),
-    GWLocalizedNoop(@"Purple", @"label color"), GWLocalizedNoop(@"Blue", @"label color"),
-    GWLocalizedNoop(@"Yellow", @"label color"), GWLocalizedNoop(@"Red", @"label color"),
-    GWLocalizedNoop(@"Orange", @"label color")
-  ];
-  return GWLocalizedKey([names objectAtIndex:label & 7]);
 }
 
 @interface GWListLayout ()
@@ -997,7 +987,7 @@ static NSString *CellTextFromFile(NSString *path, NSString * (^read)(void))
     return item.listedKindDescription ?: @"";
   }
   if ([column isEqualToString:@"label"]) {
-    return LabelName(item.label);
+    return item.label == GWLabelNone ? @"--" : [GWLabels nameOfLabel:item.label];
   }
   if ([column isEqualToString:@"comments"] || [column isEqualToString:@"description"]) {
     NSString *path = item.path;
@@ -1400,6 +1390,13 @@ static NSString *CellTextFromFile(NSString *path, NSString * (^read)(void))
 - (void)forgetRecords
 {
   [_records removeAllObjects];
+}
+
+- (void)labelsDidChange
+{
+  [self forgetRecords];
+  [self reloadItems];
+  [self setNeedsDisplay:YES];
 }
 
 - (NSUInteger)recordCount

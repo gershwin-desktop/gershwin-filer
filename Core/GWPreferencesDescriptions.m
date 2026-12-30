@@ -117,6 +117,7 @@ static NSString *const GroupCaptions[]
 {
   NSMutableArray *names = [NSMutableArray
       arrayWithObjects:GWLocalizedNoop(@"General", @"pane of the Preferences"),
+                       GWLocalizedNoop(@"Labels", @"pane of the Preferences"),
                        GWLocalizedNoop(@"Sidebar", @"pane of the Preferences"), nil];
   if (desktop) {
     [names addObject:GWLocalizedNoop(@"Desktop", @"pane of the Preferences")];

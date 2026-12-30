@@ -992,3 +992,7 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m */
 /* Comment: group of settings */
 "Terminal:" = "Terminal:";
+
+/* File: GWPreferencesDescriptions.m */
+/* Comment: pane of the Preferences */
+"Labels" = "Labels";

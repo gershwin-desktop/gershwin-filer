@@ -254,6 +254,9 @@ static const CGFloat CascadeStep = 22;
   if (key == nil || [key isEqualToString:GWLiveInspectorKey]) {
     [self applyLiveSetting];
   }
+  if ([GWLabels isToldBy:note]) {
+    [_windows makeObjectsPerformSelector:@selector(reread)];
+  }
 }
 
 /* The setting applies at once: off takes the command away and closes the
