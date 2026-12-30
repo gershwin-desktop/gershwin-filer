@@ -10,15 +10,17 @@
 
 NSString *const GWSystemPaneDock = @"Dock";
 NSString *const GWSystemPaneDesktop = @"DesktopBackground";
+NSString *const GWSystemPaneRewind = @"Rewind";
 
 static NSString *const OwnPane = @"Desktop";
 
 @implementation GWSystemPreferences
 
 /* Whether the Preferences window here has the settings of the pane. */
-+ (BOOL)hasOwnPane
++ (BOOL)hasOwnPane:(NSString *)pane
 {
-  return [[GWPreferencesDescriptions paneNames] containsObject:OwnPane];
+  return ![pane isEqualToString:GWSystemPaneRewind] &&
+         [[GWPreferencesDescriptions paneNames] containsObject:OwnPane];
 }
 
 + (NSString *)panesFolder
@@ -37,12 +39,12 @@ static NSString *const OwnPane = @"Desktop";
 
 + (BOOL)offersPane:(NSString *)pane
 {
-  return [self hasOwnPane] || [self pathOfPane:pane inFolder:[self panesFolder]] != nil;
+  return [self hasOwnPane:pane] || [self pathOfPane:pane inFolder:[self panesFolder]] != nil;
 }
 
 + (void)showPane:(NSString *)pane
 {
-  if ([self hasOwnPane]) {
+  if ([self hasOwnPane:pane]) {
     GWPreferencesWindow *preferences = [GWPreferencesWindow sharedWindow];
     [preferences showWindow:nil];
     [preferences showPane:OwnPane];

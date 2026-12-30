@@ -71,10 +71,12 @@ int main(void)
          "both panes are offered, as the window here has the settings");
     [Panes showPane:GWSystemPaneDock];
     PASS_EQUAL(Shown, @"Desktop", "and its Desktop pane is shown");
+    PASS(![Panes offersPane:GWSystemPaneRewind], "but it has none for the schedule of Rewind");
   }
   else {
     PASS([Panes offersPane:GWSystemPaneDock], "an installed pane is offered");
     PASS(![Panes offersPane:GWSystemPaneDesktop], "one that is not installed is not");
+    PASS(![Panes offersPane:GWSystemPaneRewind], "nor is the one of Rewind");
     [Panes showPane:GWSystemPaneDock];
     PASS_EQUAL(Opened, dock, "the pane is opened");
     PASS_EQUAL(OpenedWith, @"SystemPreferences", "by System Preferences");

@@ -35,6 +35,7 @@
 #import "GWSidebar.h"
 #import "GWSidebarSearches.h"
 #import "GWStallWatch.h"
+#import "GWSystemPreferences.h"
 #import "GWTerminationSignal.h"
 #import "GWTestProtocolServer.h"
 #import "GWTrashFlight.h"
@@ -867,7 +868,7 @@ static void GWTakeOffForReplacement(GWViewerWindowController *viewer)
 
 - (void)showRewindSchedule:(id)sender
 {
-  [[GWRewindWindow sharedWindow] showSchedule];
+  [GWSystemPreferences showPane:GWSystemPaneRewind];
 }
 
 - (NSArray *)selectedPathsForOpenWith

@@ -3,8 +3,8 @@
  * Copyright (c) 2026 Simon Peter
  */
 
-/* The Rewind window, its schedule sheet and the Go menu items that open
- * them (Views.md section 4.8, S-VIEW-352 to S-VIEW-362). */
+/* The Rewind window and the items of the Go menu for Rewind (Views.md
+ * section 4.8, S-VIEW-352 to S-VIEW-358). */
 
 #import <AppKit/AppKit.h>
 
@@ -17,15 +17,12 @@
 
 /* Rewind is available for folder: it has a snapshot root. */
 + (BOOL)isAvailableForFolder:(NSString *)folder;
-/* The schedule is available for the user's home folder. */
+/* System Preferences can show the schedule of the user's home folder. */
 + (BOOL)isScheduleAvailable;
 
 /* The one window, made on first use. */
 + (GWRewindWindow *)sharedWindow;
 /* Shows the past versions of folder, replacing whatever was shown. */
 - (void)showFolder:(NSString *)folder;
-/* Shows the window on the home folder unless it is on screen, then the
- * schedule sheet on it. */
-- (void)showSchedule;
 
 @end

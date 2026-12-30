@@ -1919,56 +1919,14 @@ add comments above this one
 
 
 /*** Strings from GWRewindWindow.m ***/
-/* File: GWRewindWindow.m:565 */
-/* Comment: Rewind: keep snapshots for */
-"1 Week" = "1 Week";
-/* File: GWRewindWindow.m:566 */
-/* Comment: Rewind: keep snapshots for */
-"2 Weeks" = "2 Weeks";
-/* File: GWRewindWindow.m:567 */
-/* Comment: Rewind: keep snapshots for */
-"30 Days" = "30 Days";
-/* File: GWRewindWindow.m:568 */
-/* Comment: Rewind: keep snapshots for */
-"90 Days" = "90 Days";
-/* File: GWRewindWindow.m:697 */
-/* Comment: status */
-"A snapshot will be taken within a minute." = "A snapshot will be taken within a minute.";
-/* File: GWRewindWindow.m:574 */
-/* Comment: checkbox */
-"After two days, keep one snapshot a day" = "After two days, keep one snapshot a day";
-/* File: GWRewindWindow.m:556 */
-/* Comment: label */
-"At:" = "At:";
-/* File: GWRewindWindow.m:549 */
-/* Comment: Rewind schedule */
-"Every 15 Minutes" = "Every 15 Minutes";
-/* File: GWRewindWindow.m:550 */
-/* Comment: Rewind schedule */
-"Every Day" = "Every Day";
-/* File: GWRewindWindow.m:550 */
-/* Comment: Rewind schedule */
-"Every Hour" = "Every Hour";
-/* File: GWRewindWindow.m:551 */
-/* Comment: Rewind schedule */
-"Every Week" = "Every Week";
-/* File: GWRewindWindow.m:563 */
-/* Comment: label */
-"Keep them for:" = "Keep them for:";
 /* File: GWRewindWindow.m:298 */
 /* Comment: Rewind: folder */
 "Past versions of %@" = "Past versions of %@";
-/* File: GWRewindWindow.m:584 */
-/* Comment: checkbox */
-"Remove the oldest when the disk is almost full" = "Remove the oldest when the disk is almost full";
 /* File: GWRewindWindow.m:66 */
 /* Comment: window and alert title */
 /* File: GWRewindWindow.m:238 */
 /* Comment: window and alert title */
 "Rewind" = "Rewind";
-/* File: GWRewindWindow.m:537 */
-/* Comment: window title */
-"Rewind Schedule" = "Rewind Schedule";
 /* File: GWRewindWindow.m:106 */
 /* Comment: Go menu item */
 "Rewind Schedule..." = "Rewind Schedule...";
@@ -1984,21 +1942,6 @@ add comments above this one
 /* File: GWRewindWindow.m:250 */
 /* Comment: Rewind column title */
 "Snapshot" = "Snapshot";
-/* File: GWRewindWindow.m:593 */
-/* Comment: button */
-"Snapshot Now" = "Snapshot Now";
-/* File: GWRewindWindow.m:579 */
-/* Comment: checkbox */
-"Take a snapshot before each system update" = "Take a snapshot before each system update";
-/* File: GWRewindWindow.m:547 */
-/* Comment: label */
-"Take one:" = "Take one:";
-/* File: GWRewindWindow.m:541 */
-/* Comment: checkbox */
-"Take snapshots of my home folder" = "Take snapshots of my home folder";
-/* File: GWRewindWindow.m:560 */
-/* Comment: tooltip */
-"The time of day, as HH:MM" = "The time of day, as HH:MM";
 
 
 /*** Strings from GWRunPanel.m ***/

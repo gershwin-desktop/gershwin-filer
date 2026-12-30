@@ -1498,7 +1498,7 @@ is persisted; everything else is shared.
   its last extension and ".EXT" is left out when the name has no extension
   (the word "restored" is localizable).  Availability is cheap because it
   runs on every menu validation.  The rest of Rewind is section 4.8
-  (S-VIEW-350 to S-VIEW-362).  Cards: Q-C-0059, Q-C-0063.  Test: unit `Tests/Core/t_Rewind.m`.
+  (S-VIEW-350 to S-VIEW-358).  Cards: Q-C-0059, Q-C-0063.  Test: unit `Tests/Core/t_Rewind.m`.
 
 ### 4.6 Scrollers and layout during resize
 
@@ -1775,8 +1775,8 @@ windows do not read, and its `get-view` reports the icon style after
 Purpose.  Let the user see the past versions of a folder that file system
 snapshots hold, open one read-only, and copy items from it back into the
 folder, without ever replacing anything.  The snapshots are taken by a
-system job outside Filer; Filer only reads them and edits the job's
-schedule file.
+system job outside Filer; Filer only reads them.  When the job takes them is
+set in the Rewind pane of System Preferences (gershwin-components, `Rewind/`).
 
 - **S-VIEW-350** Snapshot source.  Only ZFS snapshots are used, through the
   snapshot directory every ZFS file system exposes at its root as
@@ -1814,11 +1814,11 @@ schedule file.
   other window) has a snapshot root (S-VIEW-350); this does not list the
   snapshots.  The schedule is available when the user's home folder is
   itself a snapshot root and the snapshot job is installed (an executable
-  file at `/usr/libexec/nextbsd/rewind`).  Validation checks both again,
+  file at `/usr/libexec/nextbsd/rewind`), and the Rewind pane of System
+  Preferences is installed.  Validation checks both again,
   because the front window can change while the menu stays built.
   "Rewind..." opens the Rewind window on that folder; "Rewind Schedule..."
-  opens the Rewind window on the home folder if it is not already on
-  screen, then the schedule sheet on it.  Cards: Q-B-0096, Q-C-0063.  Test: unit `Tests/Core/t_Rewind.m` (partly).
+  opens that pane.  Cards: Q-B-0096, Q-C-0063.  Test: unit `Tests/Core/t_Rewind.m` (partly).
 - **S-VIEW-353** The Rewind window.  One shared, non-modal panel titled
   "Rewind", closable and resizable, 640 by 420 points of content when first
   made, centered on first show, and its frame saved and restored across
@@ -1849,8 +1849,8 @@ schedule file.
   selected and opens a folder window on the selected snapshot's copy of the
   folder (read-only; Rewind is not available there, S-VIEW-350).  "Restore"
   is enabled when a snapshot is selected, at least one item is selected and
-  no restore is running.  "Schedule..." opens the schedule sheet on the
-  window unless a sheet is already attached.  Cards: none.  Test: unit `Tests/Core/t_Rewind.m` (partly).
+  no restore is running.  "Schedule..." opens the Rewind pane of System
+  Preferences.  Cards: none.  Test: unit `Tests/Core/t_Rewind.m` (partly).
 - **S-VIEW-356** Spinner and status line.  Two activities can run at the same
   time: listing (looking for snapshots) and restoring.  The spinner turns
   while either runs and is hidden when both are idle.  The status line
@@ -1886,57 +1886,10 @@ schedule file.
   it; the earlier Workspace left it.  The folder window shows the restored items
   through the normal file system change notifications.  Cards: Q-C-0059.
   Test: unit `Tests/Core/t_Rewind.m` (partly).
-- **S-VIEW-359** Schedule sheet.  A sheet titled "Rewind Schedule", 460
-  points wide, on the Rewind window.  From top to bottom: the check box
-  "Take snapshots of my home folder"; the right-aligned label "Take one:"
-  with a pop-up of "Every 15 Minutes", "Every Hour", "Every Day", "Every
-  Week"; "At:" with a time field 60 points wide, tool tip "The time of day,
-  as HH:MM"; "Keep them for:" with a pop-up of "1 Week", "2 Weeks", "30
-  Days", "90 Days"; the check boxes "After two days, keep one snapshot a
-  day", "Take a snapshot before each system update" and "Remove the oldest
-  when the disk is almost full"; a status line in the small system font,
-  two lines high; and a button row with "Snapshot Now" (20 points wider than
-  the minimum) on the left and "Cancel" (Escape) and "Save" (Return) on the
-  right.  Labels are 120 points wide and pop-ups 180.  With the first check
-  box off, every other control is disabled; the time field is enabled only
-  for Every Day and Every Week.  The status line shows, when the job has
-  written a status: "C snapshots, the latest from DATE, using U." when the
-  latest snapshot name is dated (DATE in medium date and short time style),
-  else "C snapshots, using U.", with U the used bytes divided by 1,048,576,
-  one decimal, then " MB"; empty when there is no status.  Cards: none.
-  Test: unit `Tests/Core/t_Rewind.m` (partly).
-- **S-VIEW-360** Schedule file, reading.  The schedule is the text file
-  `Library/Rewind/Schedule` in the home folder, read the way the job reads
-  it: lines of KEY=VALUE, the key trimmed of blanks; for each key the last
-  line counts; the value is trimmed of blanks and cut at the first
-  character that is not a letter, a digit or a colon.  Keys and defaults
-  used when a key is missing or its value is not allowed: `enabled` (on only
-  for `1`), `freq` (`15m`, `hourly`, `daily`, `weekly`; default `hourly`),
-  `at` (exactly HH:MM with hours under 24 and minutes under 60; default
-  `02:00`), `keep` (7, 14, 30 or 90 written without leading zeros; default
-  14), `thin`, `before`, `low` (each off only for `0`).  The pop-ups map in
-  order: the four frequencies, and 7, 14, 30, 90 days to the four keep
-  choices.  Every other non-blank line is kept as it is.  Cards: Q-C-0061.
-  Test: unit `Tests/Core/t_Rewind.m`.
-- **S-VIEW-361** Schedule file, writing.  Save refuses a value the job does
-  not allow (in practice a badly typed time) with an alert titled "Rewind",
-  text "The schedule has a value Rewind does not accept." and button "OK",
-  and keeps the sheet up so it can be corrected.  Otherwise it writes, in
-  this order, `enabled`, `freq`, `at`, `keep`, `thin`, `before`, `low` as
-  KEY=VALUE lines (flags as 1 or 0), then the kept lines, each ending in a
-  newline, creating `Library/Rewind` when needed, atomically, because the
-  job reads the file every minute and must never see half of it; then the
-  sheet closes.  Cancel closes it without writing.  Cards: Q-C-0058.  Test: unit `Tests/Core/t_Rewind.m`.
-- **S-VIEW-362** Snapshot Now and status.  Snapshot Now writes an empty file
-  `Library/Rewind/SnapshotNow` in the home folder (atomically, creating the
-  folder when needed), which asks the job for a snapshot on its next run,
-  and sets the sheet's status line to "A snapshot will be taken within a
-  minute."; a failure shows the alert of S-VIEW-361 with the system's
-  description of the error.  The job reports in `Library/Rewind/Status`,
-  KEY=VALUE lines read with the value trimmed but not cut, of which `count`,
-  `latest` (a snapshot name) and `used` (bytes) are shown (S-VIEW-359).
-  Decision: "1 snapshot" for one (the earlier Workspace said "1 snapshots").  Cards:
-  Q-C-0058.  Test: unit `Tests/Core/t_Rewind.m`.
+- **S-VIEW-359** to **S-VIEW-362** Retired.  They described the schedule
+  sheet, the schedule file and the job's report, which are the Rewind pane's
+  in System Preferences now (gershwin-components, `Rewind/`, with its tests).
+  Cards: Q-C-0058, Q-C-0061 (moved with it).
 - **S-VIEW-363** Option goes to the other domain.  Holding Option when a Go
   menu item is chosen, or a sidebar place is clicked, opens the same place
   of the other domain, SYSTEM against USER.  The pairs are exactly two:
@@ -2212,9 +2165,8 @@ Open:
    (S-VIEW-066) lays the icons out without writing positions or labels
    (S-VIEW-036); (c) an active arrangement is turned off first (S-VIEW-064).
 5. Rewind is now specified in full (section 4.8, S-VIEW-341, S-VIEW-350 to
-   S-VIEW-362): ZFS `.zfs/snapshot` as the only snapshot source, the Go menu
-   items, the Rewind window, restore, threading, and the schedule sheet and
-   files.  Decided
+   S-VIEW-358): ZFS `.zfs/snapshot` as the only snapshot source, the Go menu
+   items, the Rewind window, restore and threading.  Decided
    on 2026-12-16: (a) a partial copy of a failed restore is removed
    (S-VIEW-358); (b) restoring stays a plain background copy, as in the old
    app; (c) ZFS is the only snapshot source until other schemes are asked
@@ -2229,7 +2181,7 @@ Open:
    (S-VIEW-053); with an arrangement active, Arrange Logically rewrote the
    stored positions while nothing moved (S-VIEW-064); the items of a
    snapshot were listed on the main thread (S-VIEW-357); "1 items
-   restored." and "1 snapshots" (S-VIEW-356, S-VIEW-362).  Dead logic that
+   restored." and "1 snapshots" (S-VIEW-356).  Dead logic that
    needs no rule: a per-role "user-facing" score and a ranking among several
    main artifacts were computed but never changed a position.
 3. Full screen (S-VIEW-335) and scroller fractional-scale autohide

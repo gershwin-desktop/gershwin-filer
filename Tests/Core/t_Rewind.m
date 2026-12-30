@@ -4,7 +4,7 @@
  */
 
 /* Rewind without ZFS: snapshot folders faked as plain .zfs/snapshot
- * directories (S-VIEW-341, S-VIEW-350 to S-VIEW-362). */
+ * directories (S-VIEW-341, S-VIEW-350 to S-VIEW-358). */
 
 #import "CoreTestSupport.h"
 #import "GWRewind.h"
@@ -137,68 +137,14 @@ int main(void)
 
     START_SET("schedule")
     NSString *home = MakeDir(root, @"home");
-    NSString *library = [home stringByAppendingPathComponent:@"Library/Rewind"];
-    GWRewindSchedule *fresh = [[GWRewindSchedule alloc] initWithHome:home];
-    PASS(!fresh.enabled && [fresh.frequency isEqual:@"hourly"] && [fresh.time isEqual:@"02:00"] &&
-             fresh.keepDays == 14 && fresh.thin && fresh.beforeUpdate && fresh.removeWhenLow,
-         "S-VIEW-360 the job's defaults without a file")
-    MakeDir(home, @"Library/Rewind");
-    WriteText([library stringByAppendingPathComponent:@"Schedule"],
-              @"# mine\nenabled = 1 \nfreq=daily\nat=07:30 sharp\nkeep=030\nthin=0\nlow=no\n"
-              @"\nextra=kept\nfreq=weekly\n");
-    GWRewindSchedule *read = [[GWRewindSchedule alloc] initWithHome:home];
-    PASS(read.enabled && [read.frequency isEqual:@"weekly"] && [read.time isEqual:@"07:30"],
-         "S-VIEW-360 keys trimmed, the last line counts, values cut at a blank")
-    PASS(read.keepDays == 14 && !read.thin && read.removeWhenLow && read.beforeUpdate,
-         "a leading zero is refused, flags are off only for 0")
-    read.time = @"7.30";
-    PASS(![read isValid] && ![read writeWithError:&error], "S-VIEW-361 a bad time is refused")
-    PASS([ReadText([library stringByAppendingPathComponent:@"Schedule"]) hasPrefix:@"# mine"],
-         "and nothing is written")
-    read.time = @"23:59";
-    read.keepDays = 90;
-    PASS([read writeWithError:&error], "a good schedule is written")
-    PASS_EQUAL(ReadText([library stringByAppendingPathComponent:@"Schedule"]),
-               @"enabled=1\nfreq=weekly\nat=23:59\nkeep=90\nthin=0\nbefore=1\nlow=1\n# mine\n"
-               @"extra=kept\n",
-               "S-VIEW-361 known keys first, then the kept lines")
-
-    NSString *other = MakeDir(root, @"home2");
-    GWRewindSchedule *created = [[GWRewindSchedule alloc] initWithHome:other];
-    PASS(
-        [created writeWithError:&error] &&
-            [files
-                fileExistsAtPath:[other stringByAppendingPathComponent:@"Library/Rewind/Schedule"]],
-        "the folder is created when needed")
-    PASS([created requestSnapshotNowWithError:&error] &&
-             [[NSData dataWithContentsOfFile:
-                          [other stringByAppendingPathComponent:@"Library/Rewind/SnapshotNow"]]
-                 length] == 0,
-         "S-VIEW-362 Snapshot Now leaves an empty file")
-
-    PASS([created status] == nil && [[GWRewindSchedule textForStatus:nil] isEqual:@""],
-         "no status, no text")
-    WriteText([library stringByAppendingPathComponent:@"Status"],
-              @"count = 3\nlatest= rewind-20261201-123456 \nused=1572864\n");
-    NSDictionary *status = [read status];
-    PASS_EQUAL([status objectForKey:@"latest"], @"rewind-20261201-123456", "values are trimmed")
-    PASS_EQUAL([GWRewindSchedule textForStatus:status],
-               ([NSString stringWithFormat:@"3 snapshots, the latest from %@, using 1.5 MB.",
-                                           Medium(date)]),
-               "S-VIEW-359 the status line")
-    PASS_EQUAL(
-        ([GWRewindSchedule textForStatus:@{ @"count" : @"1", @"latest" : @"x", @"used" : @"0" }]),
-        @"1 snapshot, using 0.0 MB.", "S-VIEW-362 one snapshot, undated")
-
     NSString *job = [root stringByAppendingPathComponent:@"rewind"];
     WriteText(job, @"#!/bin/sh\n");
-    PASS(![GWRewindSchedule isAvailableForHome:home jobPath:job], "the job must be executable")
+    PASS(!GWRewindHasSchedule(home, job), "the job must be executable")
     [files setAttributes:@{NSFilePosixPermissions : @0755} ofItemAtPath:job error:NULL];
-    PASS(![GWRewindSchedule isAvailableForHome:home jobPath:job], "and home a dataset")
+    PASS(!GWRewindHasSchedule(home, job), "and home a dataset")
     MakeDir(home, @".zfs/snapshot");
-    PASS([GWRewindSchedule isAvailableForHome:home jobPath:job], "S-VIEW-352 then it is available")
-    PASS(![GWRewindSchedule isAvailableForHome:folder jobPath:job],
-         "a folder below a dataset is not a home of its own")
+    PASS(GWRewindHasSchedule(home, job), "S-VIEW-352 then it is available")
+    PASS(!GWRewindHasSchedule(folder, job), "a folder below a dataset is not a home of its own")
     END_SET("schedule")
 
     START_SET("activity")

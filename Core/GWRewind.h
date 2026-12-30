@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Simon Peter
  */
 
-/* Rewind (Views.md section 4.8, S-VIEW-341, S-VIEW-350 to S-VIEW-362): the
+/* Rewind (Views.md section 4.8, S-VIEW-341, S-VIEW-350 to S-VIEW-358): the
  * past versions of a folder that ZFS snapshots hold, restoring from them
  * without replacing anything, and the schedule file of the system job that
  * takes them.  Foundation only, so it is tested on plain folders laid out
@@ -53,43 +53,10 @@ NSString *GWRewindRestorePath(NSString *name, NSString *folder);
 NSString *GWRewindRestoreItem(NSString *name, NSString *snapshotFolder, NSString *folder,
                               NSString **error);
 
-/* The schedule the job reads from Library/Rewind/Schedule in a home
- * folder (S-VIEW-359 to S-VIEW-362). */
-@interface GWRewindSchedule : NSObject
-
-/* The home folder is a snapshot root of its own and the job at jobPath is
- * installed (S-VIEW-352). */
-+ (BOOL)isAvailableForHome:(NSString *)home jobPath:(NSString *)jobPath;
-
-/* "15m", "hourly", "daily", "weekly": the order of the pop-up. */
-+ (NSArray *)frequencies;
-/* 7, 14, 30, 90: the order of the pop-up. */
-+ (NSArray *)keepChoices;
-
-/* The file as the job reads it, defaults where it says nothing. */
-- (instancetype)initWithHome:(NSString *)home;
-
-@property (nonatomic) BOOL enabled;
-@property (nonatomic, copy) NSString *frequency;
-@property (nonatomic, copy) NSString *time;
-@property (nonatomic) NSInteger keepDays;
-@property (nonatomic) BOOL thin;
-@property (nonatomic) BOOL beforeUpdate;
-@property (nonatomic) BOOL removeWhenLow;
-
-/* Every value is one the job accepts. */
-- (BOOL)isValid;
-/* Writes the file atomically, keeping the lines of other keys; refuses an
- * invalid schedule without writing (S-VIEW-361). */
-- (BOOL)writeWithError:(NSString **)error;
-/* Asks the job for a snapshot on its next run (S-VIEW-362). */
-- (BOOL)requestSnapshotNowWithError:(NSString **)error;
-/* What the job last reported, nil when nothing (S-VIEW-362). */
-- (NSDictionary *)status;
-/* The sheet's status line for status (S-VIEW-359); empty for nil. */
-+ (NSString *)textForStatus:(NSDictionary *)status;
-
-@end
+/* The system takes snapshots of the home folder by a schedule: the folder
+ * is a snapshot root of its own and the job at jobPath is installed
+ * (S-VIEW-352). */
+BOOL GWRewindHasSchedule(NSString *home, NSString *jobPath);
 
 /* The spinner and status line of the Rewind window, shared by a listing
  * and a restore that may overlap (S-VIEW-356). */
