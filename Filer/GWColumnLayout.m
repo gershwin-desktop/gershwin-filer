@@ -10,6 +10,7 @@
 #import "GWLocalization.h"
 #import "GWLookInsidePreview.h"
 #import "GWOperations.h"
+#import <GWCoreServices/GWPaths.h>
 
 /* Whether selecting item opens a column of what it holds.  A package is
  * one item, as a file is: it gets the preview column and no disclosure
@@ -395,7 +396,7 @@ static const CGFloat DragThreshold = 3;
   NSMutableArray *chain = [NSMutableArray array];
   for (NSString *p = _folderPath; p != nil;) {
     [chain insertObject:p atIndex:0];
-    if ([p isEqualToString:root] || [p isEqualToString:@"/"]) {
+    if ([p isEqualToString:root] || GWIsRootFolder(p)) {
       break;
     }
     p = [p stringByDeletingLastPathComponent];

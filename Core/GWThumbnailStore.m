@@ -4,6 +4,7 @@
  */
 
 #import "GWThumbnailStore.h"
+#import <GWCoreServices/GWPaths.h>
 
 #include <fcntl.h>
 #include <limits.h>
@@ -413,7 +414,7 @@ static NSString *FileNameForSource(NSString *source)
 /* Whether path or one of the folders above it is in paths. */
 static BOOL IsUnderOneOf(NSString *path, NSSet *paths)
 {
-  for (; [path length] > 1; path = [path stringByDeletingLastPathComponent]) {
+  for (; !GWIsRootFolder(path); path = [path stringByDeletingLastPathComponent]) {
     if ([paths containsObject:path]) {
       return YES;
     }

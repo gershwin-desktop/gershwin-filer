@@ -4,6 +4,7 @@
  */
 
 #import "GWMissingLibraries.h"
+#import <GWCoreServices/GWPaths.h>
 
 /* A name the loader could have looked for: a file name of a shared
  * library, which never names a folder and is never mistaken for an option
@@ -271,7 +272,7 @@ NSString *GWPackageRequestPath(NSString *directory, NSString *name)
 NSString *GWApplicationBundleOfProgram(NSString *path)
 {
   NSString *folder = [path stringByDeletingLastPathComponent];
-  while ([folder length] > 1) {
+  while (!GWIsRootFolder(folder)) {
     if ([[folder pathExtension] isEqualToString:@"app"]) {
       return folder;
     }

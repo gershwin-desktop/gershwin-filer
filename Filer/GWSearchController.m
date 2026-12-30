@@ -7,6 +7,7 @@
 #import "GWLocalization.h"
 #import "GWSavedSearchCommands.h"
 #import "GWSearchBarLayout.h"
+#import <GWCoreServices/GWPaths.h>
 
 /* Typing waits for this pause before a search starts (S-SRCH-201). */
 static const NSTimeInterval TypingPause = 0.4;
@@ -820,7 +821,7 @@ static NSString *Quoted(NSString *text)
   NSMutableArray *kept = [NSMutableArray array];
   for (GWItem *item in _items) {
     BOOL gone = NO;
-    for (NSString *path = item.path; [path length] > 1 && !gone;
+    for (NSString *path = item.path; !GWIsRootFolder(path) && !gone;
          path = [path stringByDeletingLastPathComponent]) {
       /* Attributes of the link itself, so a dangling link stays. */
       gone = [touched containsObject:path] &&

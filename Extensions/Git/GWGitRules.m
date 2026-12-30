@@ -5,6 +5,7 @@
 
 #import "GWGitRules.h"
 #import "GWLocalization.h"
+#import <GWCoreServices/GWPaths.h>
 
 NSString *GWGitFindExecutable(NSString *name, NSString *searchPath)
 {
@@ -43,7 +44,7 @@ NSString *GWGitWorkTreeRoot(NSString *path)
     if ([files fileExistsAtPath:[folder stringByAppendingPathComponent:@".git"]]) {
       return folder;
     }
-    if ([folder isEqualToString:@"/"]) {
+    if (GWIsRootFolder(folder)) {
       break;
     }
     folder = [folder stringByDeletingLastPathComponent];

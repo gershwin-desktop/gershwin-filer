@@ -13,6 +13,7 @@
 #import "GWOperationQueue.h"
 #import "GWPrivilegedChannel.h"
 #import "GWTrash.h"
+#import <GWCoreServices/GWPaths.h>
 
 #include <dlfcn.h>
 #include <errno.h>
@@ -103,7 +104,7 @@ static NSString *LockedFolderInTree(NSString *path, int depth, NSInteger *budget
 static unsigned long long DeviceOf(NSString *path)
 {
   unsigned long long device = 0;
-  while ([path length] > 1 && !GWDeviceOfPath(path, &device)) {
+  while (!GWIsRootFolder(path) && !GWDeviceOfPath(path, &device)) {
     path = [path stringByDeletingLastPathComponent];
   }
   return device;

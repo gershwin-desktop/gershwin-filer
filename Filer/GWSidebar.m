@@ -14,6 +14,7 @@
 #import "GWVolumePictures.h"
 #import <GNUstepGUI/GSTheme.h>
 #import <GWCore/GWStallGuard.h>
+#import <GWCoreServices/GWPaths.h>
 #import <GWPlatform/GWNetwork.h>
 #import <GWPlatform/GWVolumes.h>
 
@@ -836,8 +837,7 @@ static NSString *const ExtensionBadgesNotice = @"GWExtensionBadgesDidChangeNotif
    * folder lives (S-NET-110). */
   for (NSString *p = path;[p length] > 0;) {
     [chain insertObject:p atIndex:0];
-    if ([p isEqualToString:@"/"] || [p isEqualToString:volume.mountPoint] ||
-        GWPathIsNetworkPlace(p)) {
+    if (GWIsRootFolder(p) || [p isEqualToString:volume.mountPoint] || GWPathIsNetworkPlace(p)) {
       break;
     }
     p = [p stringByDeletingLastPathComponent];

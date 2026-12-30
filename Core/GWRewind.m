@@ -8,6 +8,7 @@
 #import "GWLocalization.h"
 #import "GWOperation.h"
 #import "GWStallGuard.h"
+#import <GWCoreServices/GWPaths.h>
 
 #include <sys/stat.h>
 
@@ -60,7 +61,7 @@ static NSString *SnapshotRootOfStandardPath(NSString *path)
   dev_t device = st.st_dev;
   /* Staying on the folder's own file system keeps a disk mounted inside a
    * dataset from borrowing that dataset's snapshots. */
-  while (![path isEqualToString:@"/"]) {
+  while (!GWIsRootFolder(path)) {
     if (stat([path fileSystemRepresentation], &st) != 0 || st.st_dev != device) {
       return nil;
     }

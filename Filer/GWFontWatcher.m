@@ -7,6 +7,7 @@
 #import "../CoreServices/GWEventStream.h"
 #import "GWExternalTool.h"
 #import <AppKit/AppKit.h>
+#import <GWCoreServices/GWPaths.h>
 
 const NSTimeInterval GWFontCacheDelay = 2.0;
 
@@ -147,7 +148,7 @@ static void GWFontEvents(ConstFSEventStreamRef stream, void *info, size_t count,
 {
   BOOL present = IsFolder(folder);
   NSString *target = folder;
-  while (!IsFolder(target) && ![target isEqual:@"/"] && [target length] > 0) {
+  while (!IsFolder(target) && !GWIsRootFolder(target)) {
     target = [target stringByDeletingLastPathComponent];
   }
   if (!IsFolder(target)) {

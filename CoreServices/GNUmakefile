@@ -20,7 +20,8 @@ GWCoreServices_HEADER_FILES = \
 	FSEvents.h \
 	GWEventStream.h \
 	GWTaskLaunch.h \
-	GWMissingProgram.h
+	GWMissingProgram.h \
+	GWPaths.h
 
 GWCoreServices_OBJC_FILES = \
 	FSEvents.m \
@@ -28,7 +29,8 @@ GWCoreServices_OBJC_FILES = \
 	GWKqueueBackend.m \
 	GWStubBackend.m \
 	GWTaskLaunch.m \
-	GWMissingProgram.m
+	GWMissingProgram.m \
+	GWPaths.m
 
 # The Unix calls Filer is written with (see ../LocalHeaders.make); here
 # because everything else links this framework.

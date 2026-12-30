@@ -15,6 +15,7 @@
 #import "GWSettings.h"
 #import "GWSort.h"
 #import "GWStallGuard.h"
+#import <GWCoreServices/GWPaths.h>
 
 #include <dirent.h>
 #include <limits.h>
@@ -463,7 +464,7 @@ static NSString *MountPointOfPath(NSString *path)
   }
   dev_t device = st.st_dev;
   NSString *mount = path;
-  while (![mount isEqualToString:@"/"]) {
+  while (!GWIsRootFolder(mount)) {
     NSString *parent = [mount stringByDeletingLastPathComponent];
     if (stat([parent fileSystemRepresentation], &st) != 0 || st.st_dev != device) {
       break;

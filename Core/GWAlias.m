@@ -16,6 +16,7 @@
 #import "GWExtendedAttributes.h"
 #import "GWFileCopier.h"
 #import "GWItemInfo.h"
+#import <GWCoreServices/GWPaths.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -152,7 +153,7 @@ NSString *GWAliasName(NSString *name, BOOL folder, BOOL (^isTaken)(NSString *can
 static NSString *MountPointOf(NSString *path, dev_t device)
 {
   NSString *current = path;
-  while (![current isEqualToString:@"/"]) {
+  while (!GWIsRootFolder(current)) {
     NSString *parent = [current stringByDeletingLastPathComponent];
     struct stat st;
     if (stat([parent fileSystemRepresentation], &st) != 0 || st.st_dev != device) {
@@ -160,7 +161,7 @@ static NSString *MountPointOf(NSString *path, dev_t device)
     }
     current = parent;
   }
-  return @"/";
+  return current;
 }
 
 /* A path below mount as tag 18 holds it (S-ALIAS-006): without a leading
@@ -339,7 +340,7 @@ NSString *GWAliasFindMovedItem(NSString *path, NSString *mountPoint, uint32_t in
 {
   NSString *folder = [path stringByDeletingLastPathComponent];
   BOOL isDir = NO;
-  while ([folder length] > 1 &&
+  while (!GWIsRootFolder(folder) &&
          !([[NSFileManager defaultManager] fileExistsAtPath:folder isDirectory:&isDir] && isDir)) {
     folder = [folder stringByDeletingLastPathComponent];
   }
@@ -347,7 +348,7 @@ NSString *GWAliasFindMovedItem(NSString *path, NSString *mountPoint, uint32_t in
   NSString *searched = nil;
   /* Each folder up the path is searched once, without the subtree the
    * search before it already covered. */
-  while ([folder length] > 1 && budget > 0) {
+  while (!GWIsRootFolder(folder) && budget > 0) {
     NSString *found = GWAliasFindItem(folder, searched, inode, isFolder, &budget);
     if (found != nil) {
       return found;

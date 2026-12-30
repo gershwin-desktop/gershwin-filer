@@ -36,6 +36,7 @@
 #import "GWViewerWindowRules.h"
 #import "GWWindowPlace.h"
 #import <GWCore/GWStallGuard.h>
+#import <GWCoreServices/GWPaths.h>
 #import <GWPlatform/GWGeometry.h>
 #import <GWPlatform/GWIdleHeapTrim.h>
 #import <GWPlatform/GWMonitors.h>
@@ -2674,7 +2675,7 @@ static BOOL ItemFlowBuiltIn(void)
     [item setImage:GWIconForItem(folder, 16)];
     [item setRepresentedObject:path];
     [item setTarget:self];
-    if ([path isEqualToString:@"/"]) {
+    if (GWIsRootFolder(path)) {
       break;
     }
   }
