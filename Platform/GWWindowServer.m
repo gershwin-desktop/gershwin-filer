@@ -1696,7 +1696,12 @@ static const long sourceApplication = 1;
 
 - (BOOL)hasCompositingManager
 {
+#if defined(_WIN32)
+  /* Windows always blends the clear parts of a window over what is below. */
+  return YES;
+#else
   return NO;
+#endif
 }
 
 - (BOOL)setType:(GWWindowType)type forWindow:(GWWindowID)window

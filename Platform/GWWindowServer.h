@@ -131,7 +131,8 @@ typedef struct {
 - (void)watchPropertiesOfWindow:(GWWindowID)window
                         handler:(void (^)(GWWindowID window, NSString *property))handler;
 
-/* S-PLAT-006: whether a compositing manager owns the screen's selection. */
+/* S-PLAT-006: whether a compositing manager owns the screen's selection;
+ * on Windows, which always composites, YES. */
 - (BOOL)hasCompositingManager;
 
 /* S-PLAT-101, S-PLAT-102, S-PLAT-105: type, initial states (state names

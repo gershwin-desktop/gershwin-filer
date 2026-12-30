@@ -1437,7 +1437,9 @@ hiding, animations, 4xx pointer, 5xx client list and application windows,
   compositing manager is running (the window-system back end has no
   background for it); a compositing manager is detected through the EWMH
   selection owner for the screen.  The window device is an X display only on
-  the X11 back end.  Cards: Q-A-0149.  Test: unit `Tests/Platform/t_WindowServer.m`.
+  the X11 back end.  Windows always composites, so the Dock has its clear
+  parts, magnification and glass there as well.  Cards: Q-A-0149.  Test:
+  unit `Tests/Platform/t_WindowServer.m`.
 
 ## 3.2 Window types and properties (1xx)
 
