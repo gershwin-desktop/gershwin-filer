@@ -6,7 +6,7 @@
   ApplicationName = "Filer";
   ApplicationDescription = "The Gershwin Desktop Experience";
   ApplicationRelease = 20261221;
-  Authors = ("Simon Peter");
+  Authors = ("Simon Peter", "Joe Maloney");
   /* The defaults domain.  It keeps the name the earlier Workspace gave it:
    * the user's settings are in it, the window manager reads the desktop
    * picture from it, and the system's global defaults fill it. */
