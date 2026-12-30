@@ -22,7 +22,6 @@ ADDITIONAL_INCLUDE_DIRS += -I../../Filer
 Cloud_BUNDLE_LIBS += -lgnustep-gui -lgnustep-base
 
 # File events tell when the Sharing preferences turn Cloud Storage on or off.
-CORESERVICES_DIR = $(CURDIR)/../../CoreServices/GWCoreServices.framework/Versions/1
 Cloud_BUNDLE_LIBS += -L$(CORESERVICES_DIR) -lGWCoreServices
 
 # The strings the user reads, in each language (S-SHELL-400); looked up

@@ -131,8 +131,7 @@ GWPlatform_LIBRARIES_DEPEND_UPON += -lgnustep-gui -lgnustep-base
 
 # Tools are launched through GWCoreServices (S-OPS-708), built before this
 # framework; installed, both live in the system library folder.
-GWPlatform_LIBRARIES_DEPEND_UPON += \
-  -L$(CURDIR)/../CoreServices/GWCoreServices.framework/Versions/1 -lGWCoreServices
+GWPlatform_LIBRARIES_DEPEND_UPON += -L$(CORESERVICES_DIR) -lGWCoreServices
 
 # The strings the user reads, in each language (S-SHELL-400); looked up
 # in this framework's bundle, which GWVolumes names.

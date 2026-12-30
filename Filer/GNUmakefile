@@ -131,22 +131,19 @@ GS_WITH_ARC = 1
 ADDITIONAL_OBJCFLAGS += -Wall
 # WTP.h is the shared test protocol; the application implements it.
 ADDITIONAL_INCLUDE_DIRS += -I.. -I../Tests/Contract
-ADDITIONAL_LIB_DIRS += -L../Core/GWCore.framework/Versions/Current \
-	-L../CoreServices/GWCoreServices.framework/Versions/Current
+ADDITIONAL_LIB_DIRS += -L$(CORE_DIR) -L$(CORESERVICES_DIR)
 ADDITIONAL_GUI_LIBS += -lGWCore -lGWCoreServices
 # A JPEG is decoded at a reduced size for its thumbnail where libjpeg is
 # installed; libpng comes from the same fragment.
 include ../Jpeg.make
 ADDITIONAL_GUI_LIBS += $(GW_PNG_LIBS) $(GW_JPEG_LIBS)
 # The desktop and the Dock reach the window system through GWPlatform.
-ADDITIONAL_LIB_DIRS += -L../Platform/GWPlatform.framework/Versions/Current
+ADDITIONAL_LIB_DIRS += -L$(PLATFORM_DIR)
 ADDITIONAL_GUI_LIBS += -lGWPlatform
 # The tree's frameworks must win over installed ones, whose directory
 # gnustep-make puts on the link line before ADDITIONAL_LIB_DIRS: a symbol
 # the tree added would not be found in an older install.
-ADDITIONAL_LDFLAGS += -L../Core/GWCore.framework/Versions/Current \
-	-L../CoreServices/GWCoreServices.framework/Versions/Current \
-	-L../Platform/GWPlatform.framework/Versions/Current
+ADDITIONAL_LDFLAGS += -L$(CORE_DIR) -L$(CORESERVICES_DIR) -L$(PLATFORM_DIR)
 
 include $(GNUSTEP_MAKEFILES)/application.make
 

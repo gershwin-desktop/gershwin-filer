@@ -24,6 +24,17 @@ ADDITIONAL_INCLUDE_DIRS += -I$(LOCAL_HEADERS_ROOT)/CoreServices/derived_src \
 # (S-SHELL-400), is private to the tree and shared by every part of it.
 ADDITIONAL_INCLUDE_DIRS += -I$(LOCAL_HEADERS_ROOT)/Localization
 
+# Where the built frameworks keep their libraries; frameworks have no
+# versions on Windows.
+ifeq ($(GNUSTEP_TARGET_OS),mingw32)
+FRAMEWORK_LIBRARIES =
+else
+FRAMEWORK_LIBRARIES = /Versions/1
+endif
+CORESERVICES_DIR = $(LOCAL_HEADERS_ROOT)/CoreServices/GWCoreServices.framework$(FRAMEWORK_LIBRARIES)
+CORE_DIR = $(LOCAL_HEADERS_ROOT)/Core/GWCore.framework$(FRAMEWORK_LIBRARIES)
+PLATFORM_DIR = $(LOCAL_HEADERS_ROOT)/Platform/GWPlatform.framework$(FRAMEWORK_LIBRARIES)
+
 # Windows lacks the Unix calls Filer is written with; this header, included
 # before every source, declares them for it.
 ifeq ($(GNUSTEP_TARGET_OS),mingw32)

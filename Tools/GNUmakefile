@@ -24,8 +24,7 @@ wopen_OBJC_FILES = wopen.m GWOpenCommand.m
 dsutil_OBJC_FILES = dsutil.m GWStoreCommand.m
 dsutil_TOOL_LIBS += -lGWCore -lGWCoreServices
 # The tree's frameworks win over installed ones (see ../Filer/GNUmakefile).
-ADDITIONAL_LDFLAGS += -L../Core/GWCore.framework/Versions/Current \
-	-L../CoreServices/GWCoreServices.framework/Versions/Current
+ADDITIONAL_LDFLAGS += -L$(CORE_DIR) -L$(CORESERVICES_DIR)
 GS_WITH_ARC = 1
 ADDITIONAL_OBJCFLAGS += -Wall
 

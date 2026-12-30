@@ -22,7 +22,6 @@ ADDITIONAL_INCLUDE_DIRS += -I../../Filer
 Git_BUNDLE_LIBS += -lgnustep-gui -lgnustep-base
 
 # The change events stream follows a counted tree (S-EXT-107).
-CORESERVICES_DIR = $(CURDIR)/../../CoreServices/GWCoreServices.framework/Versions/1
 Git_BUNDLE_LIBS += -L$(CORESERVICES_DIR) -lGWCoreServices
 
 # The strings the user reads, in each language (S-SHELL-400); looked up
