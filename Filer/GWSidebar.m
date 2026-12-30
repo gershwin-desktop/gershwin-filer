@@ -13,6 +13,8 @@
 #import "GWSidebarSearches.h"
 #import "GWVolumePictures.h"
 #import <GNUstepGUI/GSTheme.h>
+#import <GWCore/GWPreferencesDescriptions.h>
+#import <GWCore/GWSettings.h>
 #import <GWCore/GWStallGuard.h>
 #import <GWCoreServices/GWPaths.h>
 #import <GWPlatform/GWNetwork.h>
@@ -288,17 +290,33 @@ NSArray *GWSidebarVolumeRows(NSArray *volumes)
   return rows;
 }
 
+/* Whether the user wants this part of the sidebar (S-PREF-112). */
+static BOOL Shows(NSString *part)
+{
+  GWSettingDescription *setting = [GWPreferencesDescriptions
+      descriptionForKey:[GWSidebarShowsKeyPrefix stringByAppendingString:part]];
+  return [[GWPreferencesDescriptions valueOf:setting
+                                          in:[NSUserDefaults standardUserDefaults]] boolValue];
+}
+
+static NSDictionary *SectionOfRows(NSString *title, NSArray *rows)
+{
+  return @{ @"title" : title, @"rows" : rows };
+}
+
 NSArray *GWSidebarSections(void)
 {
   NSString *home = NSHomeDirectory();
   NSMutableArray *user = [NSMutableArray array];
   for (NSString *name in @[
-         @"Desktop", @"", @"Applications", @"Documents", @"Downloads", @"Music", @"Pictures",
+         @"Desktop", @"Home", @"Applications", @"Documents", @"Downloads", @"Music", @"Pictures",
          @"Videos"
        ]) {
-    NSString *path = [name length] > 0 ? [home stringByAppendingPathComponent:name] : home;
-    /* The home folder is always listed (S-VIEW-312). */
-    if ([name length] == 0) {
+    if (!Shows(name)) {
+      continue;
+    }
+    NSString *path = [home stringByAppendingPathComponent:name];
+    if ([name isEqualToString:@"Home"]) {
       /* The home folder goes by the user's name (S-VIEW-345). */
       [user addObject:@{ @"title" : NSUserName(), @"path" : home }];
     }
@@ -327,16 +345,25 @@ NSArray *GWSidebarSections(void)
       @"saved" : @YES
     }];
   }
-  return @[
-    @{ @"title" : GWLocalized(@"LOCAL USER", @"sidebar section"), @"rows" : user },
-    @{ @"title" : GWLocalized(@"DOMAINS", @"sidebar section"), @"rows" : domains },
-    @{ @"title" : GWLocalized(@"VOLUMES", @"sidebar section"), @"rows" : volumes }, @{
-      @"title" : GWLocalized(@"SHARED", @"sidebar section"),
-      @"rows" : GWSidebarSharedRows([[GWNetworkFolder sharedFolder] hostEntries],
-                                    [[GWVolumes systemVolumes] currentVolumes])
-    },
-    @{ @"title" : GWLocalized(@"SEARCH FOR", @"sidebar section"), @"rows" : searches }
-  ];
+  NSMutableArray *sections = [NSMutableArray array];
+  if ([user count] > 0) {
+    [sections addObject:SectionOfRows(GWLocalized(@"LOCAL USER", @"sidebar section"), user)];
+  }
+  if (Shows(@"Domains")) {
+    [sections addObject:SectionOfRows(GWLocalized(@"DOMAINS", @"sidebar section"), domains)];
+  }
+  if (Shows(@"Volumes")) {
+    [sections addObject:SectionOfRows(GWLocalized(@"VOLUMES", @"sidebar section"), volumes)];
+  }
+  if (Shows(@"Shared")) {
+    NSArray *shared = GWSidebarSharedRows([[GWNetworkFolder sharedFolder] hostEntries],
+                                          [[GWVolumes systemVolumes] currentVolumes]);
+    [sections addObject:SectionOfRows(GWLocalized(@"SHARED", @"sidebar section"), shared)];
+  }
+  if (Shows(@"Searches")) {
+    [sections addObject:SectionOfRows(GWLocalized(@"SEARCH FOR", @"sidebar section"), searches)];
+  }
+  return sections;
 }
 
 BOOL GWSidebarRowShows(NSString *rowPath, NSString *shownPath)
@@ -411,6 +438,11 @@ static NSMutableSet *FoldedSections(void)
                                              selector:@selector(rebuildFromNotification:)
                                                  name:GWNetworkHostsDidChangeNotification
                                                object:nil];
+    /* S-PREF-112: what it shows is chosen in the Preferences. */
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(settingsDidChange:)
+                                                 name:GWSettingsDidChangeNotification
+                                               object:nil];
     /* Its pictures are the theme's, fetched once per row (Q-A-0285). */
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(themeDidActivate:)
@@ -433,6 +465,13 @@ static NSMutableSet *FoldedSections(void)
 - (void)rebuildFromNotification:(NSNotification *)notification
 {
   [self rebuild];
+}
+
+- (void)settingsDidChange:(NSNotification *)notification
+{
+  if ([[[notification userInfo] objectForKey:GWSettingsGroupKey] isEqual:@"Sidebar"]) {
+    [self rebuild];
+  }
 }
 
 /* On the next turn of the loop, once the icon caches, which observe the

@@ -45,6 +45,7 @@
 @end
 
 NSString *const GWLiveInspectorKey = @"LiveInspector";
+NSString *const GWSidebarShowsKeyPrefix = @"SidebarShows";
 
 static GWSettingDescription *Describe(NSString *pane, NSString *key, GWSettingType type,
                                       id defaultValue, NSString *label)
@@ -90,7 +91,9 @@ static double Snapped(double value, GWSettingDescription *s)
 /* A group is shown as its name and a colon, looked up whole (S-PREF-201). */
 static NSString *const GroupCaptions[]
     __attribute__((unused)) = { GWLocalizedNoop(@"Dock:", @"group of settings"),
-                                GWLocalizedNoop(@"Confirmation:", @"group of settings") };
+                                GWLocalizedNoop(@"Confirmation:", @"group of settings"),
+                                GWLocalizedNoop(@"Local User:", @"group of settings"),
+                                GWLocalizedNoop(@"Sections:", @"group of settings") };
 
 @implementation GWPreferencesDescriptions
 
@@ -101,6 +104,7 @@ static NSString *const GroupCaptions[]
     GWLocalizedNoop(@"Terminal", @"pane of the Preferences"),
     GWLocalizedNoop(@"Sorting Order", @"pane of the Preferences"),
     GWLocalizedNoop(@"Icons", @"pane of the Preferences"),
+    GWLocalizedNoop(@"Sidebar", @"pane of the Preferences"),
     GWLocalizedNoop(@"Spring-loading", @"pane of the Preferences"),
     GWLocalizedNoop(@"Hidden Files", @"pane of the Preferences"),
     GWLocalizedNoop(@"Desktop", @"pane of the Preferences"),
@@ -175,6 +179,34 @@ static NSString *const GroupCaptions[]
     GWLocalizedNoop(@"Large", @"choice of a setting")
   ];
   [t addObject:d];
+
+  /* S-PREF-112: a switch for each place of the user and for each of the
+   * other sections, in the sidebar's order. */
+  NSArray *places = @[
+    @[ @"Desktop", GWLocalizedNoop(@"Desktop", @"setting: part of the sidebar") ],
+    @[ @"Home", GWLocalizedNoop(@"Home Folder", @"setting: part of the sidebar") ],
+    @[ @"Applications", GWLocalizedNoop(@"Applications", @"setting: part of the sidebar") ],
+    @[ @"Documents", GWLocalizedNoop(@"Documents", @"setting: part of the sidebar") ],
+    @[ @"Downloads", GWLocalizedNoop(@"Downloads", @"setting: part of the sidebar") ],
+    @[ @"Music", GWLocalizedNoop(@"Music", @"setting: part of the sidebar") ],
+    @[ @"Pictures", GWLocalizedNoop(@"Pictures", @"setting: part of the sidebar") ],
+    @[ @"Videos", GWLocalizedNoop(@"Videos", @"setting: part of the sidebar") ]
+  ];
+  NSArray *sections = @[
+    @[ @"Domains", GWLocalizedNoop(@"Domains", @"setting: part of the sidebar") ],
+    @[ @"Volumes", GWLocalizedNoop(@"Volumes", @"setting: part of the sidebar") ],
+    @[ @"Shared", GWLocalizedNoop(@"Shared", @"setting: part of the sidebar") ],
+    @[ @"Searches", GWLocalizedNoop(@"Searches", @"setting: part of the sidebar") ]
+  ];
+  for (NSArray *row in [places arrayByAddingObjectsFromArray:sections]) {
+    NSString *part = [row objectAtIndex:0];
+    /* Most users never need the domains: they are on the system disk too. */
+    d = Describe(@"Sidebar", [GWSidebarShowsKeyPrefix stringByAppendingString:part], GWSettingBool,
+                 @(![part isEqual:@"Domains"]), [row objectAtIndex:1]);
+    d.group = [places containsObject:row] ? GWLocalizedNoop(@"Local User", @"group of settings")
+                                          : GWLocalizedNoop(@"Sections", @"group of settings");
+    [t addObject:d];
+  }
 
   /* S-PREF-105 */
   [t addObject:Describe(@"Spring-loading", @"SpringLoadedFolders", GWSettingBool, @YES,

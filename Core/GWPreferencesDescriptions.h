@@ -34,6 +34,10 @@ typedef NS_ENUM(NSInteger, GWSettingStorage) {
 /* The switch of the live Inspector (S-INSP-501), off by default. */
 extern NSString *const GWLiveInspectorKey;
 
+/* What the keys of the sidebar's switches start with (S-PREF-112); the name
+ * of the part follows: Desktop, Home, Domains and so on. */
+extern NSString *const GWSidebarShowsKeyPrefix;
+
 @interface GWSettingDescription : NSObject
 @property (nonatomic, readonly, copy) NSString *key;
 @property (nonatomic, readonly) GWSettingType type;

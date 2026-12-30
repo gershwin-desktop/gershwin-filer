@@ -127,10 +127,10 @@ int main(void)
 
   NSArray *sections = GWSidebarSections();
   NSArray *titles = [sections valueForKey:@"title"];
-  NSArray *want = [NSArray
-      arrayWithObjects:@"LOCAL USER", @"DOMAINS", @"VOLUMES", @"SHARED", @"SEARCH FOR", nil];
+  NSArray *want =
+      [NSArray arrayWithObjects:@"LOCAL USER", @"VOLUMES", @"SHARED", @"SEARCH FOR", nil];
   BOOL sameTitles = [titles isEqual:want];
-  PASS(sameTitles, "S-VIEW-345 the sections in order");
+  PASS(sameTitles, "S-VIEW-345 the sections in order, the domains only when chosen");
 
   NSArray *user = [Section(sections, @"LOCAL USER") objectForKey:@"rows"];
   NSDictionary *home = [NSDictionary

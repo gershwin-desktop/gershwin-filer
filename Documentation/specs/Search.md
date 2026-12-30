@@ -1096,7 +1096,7 @@ Options panel, 4xx history and default applications.
   judged from the X stacking order).
 - **S-PREF-002** The window chooses its pane by a toolbar of pictured items
   with their labels, one per pane, in this order: Editor, Terminal, Sorting
-  Order, Icons, Spring-loading, Hidden Files, Desktop, File Operations,
+  Order, Icons, Sidebar, Spring-loading, Hidden Files, Desktop, File Operations,
   History.  The item of the pane shown is drawn selected, and the toolbar
   cannot be customized.  The window is as wide as every item needs, as the
   theme lays the items out, so none is moved to the toolbar's overflow menu, as far as the screen allows: on
@@ -1330,6 +1330,17 @@ and types are those in Core 3.3 unless stated.
   settings file of S-EXT-201; Filer follows that file as it changes,
   without a restart (S-EXT-209).  Cards: none.  Test: white-box
   `Tests/Core/t_PreferencesDescriptions.m` (the pane list).
+
+- **S-PREF-112** Sidebar.  A switch for each place of the group "Local User"
+  (Desktop, Home Folder, Applications, Documents, Downloads, Music, Pictures,
+  Videos) and for each of the other sections (Domains, Volumes, Shared,
+  Searches): `SidebarShows` and the name of the part, such as
+  `SidebarShowsHome`.  All are on but Domains, whose folders are on the
+  system disk as well.  The sidebar of every open window follows at once.
+  LOCAL USER is not shown when none of its places is.  A deliberate
+  difference: the earlier Workspace's sidebar is fixed.  Cards: none.  Test:
+  unit `Tests/Core/t_PreferencesDescriptions.m` (the defaults) and
+  `Tests/Filer/t_SidebarPlaces.m`.
 
 ### 3.3 Generation from setting descriptions
 

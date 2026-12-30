@@ -1129,7 +1129,7 @@ is persisted; everything else is shared.
   Cards: Q-C-0125, Q-C-0126.  Test: Viewers/t_NeedsWTP.m; unit
   Filer/t_ActionMenu.m (the list and titles).
 - **S-VIEW-312** Sidebar.  Sections list places (Desktop, then the home folder,
-  then the standard folders that exist; the home folder is always listed),
+  then the standard folders that exist), as far as chosen (S-PREF-112),
   disks and disc images (S-VIEW-372) and network services.  A mount point
   on the same device as its parent is an empty stub and is not listed.  A network mount made outside
   the app is recognized through the system mount table.  Saved searches are
@@ -1247,7 +1247,7 @@ is persisted; everything else is shared.
   shows the earlier Workspace's foldable sections: LOCAL USER (Desktop, the home
   folder under the user's name, then Applications, Documents, Downloads,
   Music, Pictures and Videos that exist), DOMAINS (/Local, /Network,
-  /System that exist), VOLUMES (the System Disk, then the volumes a user
+  /System that exist; only when chosen, S-PREF-112), VOLUMES (the System Disk, then the volumes a user
   mounted), SHARED (the servers of the network and the shares mounted,
   S-NET-114) and SEARCH FOR.  Rows are 20 points, icons 16 points
   at 17 with the theme's picture of the folder's role or the hard disk,

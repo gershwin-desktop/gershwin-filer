@@ -23,8 +23,8 @@ int main(void)
     START_SET("table")
     PASS([[[GWPreferencesDescriptions paneNames] firstObject] isEqual:@"Editor"] &&
              [[[GWPreferencesDescriptions paneNames] lastObject] isEqual:@"History"] &&
-             [[GWPreferencesDescriptions paneNames] count] == 9,
-         "S-PREF-002 nine panes from Editor to History")
+             [[GWPreferencesDescriptions paneNames] count] == 10,
+         "S-PREF-002 ten panes from Editor to History")
     /* Column views keep their own width, as in the old application, which
      * leaves its column views alone whatever the setting says (S-PREF-102). */
     PASS(![[GWPreferencesDescriptions paneNames] containsObject:@"Browser"] &&
@@ -34,6 +34,15 @@ int main(void)
      * preferences, which Filer follows (S-PREF-111). */
     PASS(![[GWPreferencesDescriptions paneNames] containsObject:@"Sharing"],
          "S-PREF-111 there is no Sharing pane")
+    /* Domains is the one part of the sidebar that has to be asked for. */
+    NSMutableArray *off = [NSMutableArray array];
+    for (GWSettingDescription *d in [GWPreferencesDescriptions descriptionsForPane:@"Sidebar"]) {
+      if (![[GWPreferencesDescriptions valueOf:d in:defaults] boolValue]) {
+        [off addObject:d.key];
+      }
+    }
+    PASS([off isEqual:@[ @"SidebarShowsDomains" ]],
+         "S-PREF-112 the sidebar shows everything but the domains")
     for (GWSettingDescription *d in [GWPreferencesDescriptions allDescriptions]) {
       PASS([[GWPreferencesDescriptions paneNames] containsObject:d.pane],
            "S-PREF-204 %s belongs to a listed pane", [d.key UTF8String])

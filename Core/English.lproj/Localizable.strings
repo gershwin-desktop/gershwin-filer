@@ -595,6 +595,51 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m:102 */
 /* Comment: pane of the Preferences */
 "Spring-loading" = "Spring-loading";
+/* File: GWPreferencesDescriptions.m:206 */
+/* Comment: group of settings */
+"Local User" = "Local User";
+/* File: GWPreferencesDescriptions.m:95 */
+/* Comment: group of settings */
+"Local User:" = "Local User:";
+/* File: GWPreferencesDescriptions.m:207 */
+/* Comment: group of settings */
+"Sections" = "Sections";
+/* File: GWPreferencesDescriptions.m:96 */
+/* Comment: group of settings */
+"Sections:" = "Sections:";
+/* File: GWPreferencesDescriptions.m:107 */
+/* Comment: pane of the Preferences */
+"Sidebar" = "Sidebar";
+/* File: GWPreferencesDescriptions.m:187 */
+/* Comment: setting: part of the sidebar */
+"Home Folder" = "Home Folder";
+/* File: GWPreferencesDescriptions.m:188 */
+/* Comment: setting: part of the sidebar */
+"Applications" = "Applications";
+/* File: GWPreferencesDescriptions.m:189 */
+/* Comment: setting: part of the sidebar */
+"Documents" = "Documents";
+/* File: GWPreferencesDescriptions.m:190 */
+/* Comment: setting: part of the sidebar */
+"Downloads" = "Downloads";
+/* File: GWPreferencesDescriptions.m:192 */
+/* Comment: setting: part of the sidebar */
+"Pictures" = "Pictures";
+/* File: GWPreferencesDescriptions.m:193 */
+/* Comment: setting: part of the sidebar */
+"Videos" = "Videos";
+/* File: GWPreferencesDescriptions.m:196 */
+/* Comment: setting: part of the sidebar */
+"Domains" = "Domains";
+/* File: GWPreferencesDescriptions.m:197 */
+/* Comment: setting: part of the sidebar */
+"Volumes" = "Volumes";
+/* File: GWPreferencesDescriptions.m:198 */
+/* Comment: setting: part of the sidebar */
+"Shared" = "Shared";
+/* File: GWPreferencesDescriptions.m:199 */
+/* Comment: setting: part of the sidebar */
+"Searches" = "Searches";
 /* File: GWPreferencesDescriptions.m:214 */
 /* Comment: setting */
 "Style:" = "Style:";
