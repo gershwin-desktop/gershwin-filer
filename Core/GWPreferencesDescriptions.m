@@ -210,13 +210,14 @@ static NSString *const GroupCaptions[]
                GWLocalizedNoop(@"Magnification", @"setting"));
   d.group = GWLocalizedNoop(@"Dock", @"group of settings");
   [t addObject:d];
-  /* The edge of the largest icon; the Dock reads it as a number. */
+  /* What the icon under the pointer grows to; the Dock reads it as a
+   * number. */
   d = Describe(@"Desktop", @"docklargesize", GWSettingInteger, @96,
-               GWLocalizedNoop(@"Size:", @"setting"));
+               GWLocalizedNoop(@"Magnified size:", @"setting"));
   d.group = GWLocalizedNoop(@"Dock", @"group of settings");
-  /* Chosen by marks, not continuously: the standard icon sizes in the
-   * Dock's range, each drawn sharply. */
-  SetStops(d, @[ @32, @48, @64, @96, @128 ]);
+  /* Chosen by marks, not continuously: the standard icon sizes above the
+   * 48 of an icon at rest, each drawn sharply. */
+  SetStops(d, @[ @64, @96, @128 ]);
   d.rangeTitles = @[
     GWLocalizedNoop(@"Small", @"choice of a setting"),
     GWLocalizedNoop(@"Large", @"choice of a setting")

@@ -83,15 +83,15 @@ int main(void)
          "S-PREF-105 the spring delay is clamped and kept as text")
     GWSettingDescription *dock = [GWPreferencesDescriptions descriptionForKey:@"docklargesize"];
     [GWPreferencesDescriptions setValue:@16 of:dock in:defaults];
-    PASS([[defaults objectForKey:@"docklargesize"] isEqual:@32],
-         "S-PREF-107 the Dock's size snaps to its smallest standard size, 32")
+    PASS([[defaults objectForKey:@"docklargesize"] isEqual:@64],
+         "S-PREF-107 the Dock's magnified size snaps to its smallest, 64")
     [GWPreferencesDescriptions setValue:@85 of:dock in:defaults];
     PASS([[defaults objectForKey:@"docklargesize"] isEqual:@96],
          "S-PREF-107 and between two to the nearer")
-    /* 52 is what an earlier slider in steps of 4 could store. */
-    [defaults setObject:@52 forKey:@"docklargesize"];
-    PASS([[GWPreferencesDescriptions valueOf:dock in:defaults] isEqual:@48] &&
-             [[defaults objectForKey:@"docklargesize"] isEqual:@52],
+    /* 76 is what an earlier slider in steps of 4 could store. */
+    [defaults setObject:@76 forKey:@"docklargesize"];
+    PASS([[GWPreferencesDescriptions valueOf:dock in:defaults] isEqual:@64] &&
+             [[defaults objectForKey:@"docklargesize"] isEqual:@76],
          "S-PREF-107 a stored size between two reads as the nearer and is not rewritten")
     END_SET("writing")
 

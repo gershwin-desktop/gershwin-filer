@@ -39,16 +39,6 @@ add comments above this one
 /* Comment: size of an empty file */
 "Zero bytes" = "Null Byte";
 
-/* File: GWItemInfo.m:718 */
-/* Comment: caption in the Info window */
-/* File: GWItemInfo.m:722 */
-/* Comment: caption in the Info window */
-/* File: GWItemInfo.m:755 */
-/* Comment: caption in the Info window */
-/* File: GWPreferencesDescriptions.m:228 */
-/* Comment: setting */
-"Size:" = "Größe:";
-
 /* File: GWItem.m:280 */
 /* Comment: kind of a file */
 /* File: GWSearchCriteria.m:219 */
@@ -996,3 +986,11 @@ add comments above this one
 /* File: GWPreferencesDescriptions.m */
 /* Comment: pane of the Preferences */
 "Labels" = "Etiketten";
+
+/* File: GWPreferencesDescriptions.m */
+/* Comment: setting */
+"Magnified size:" = "Vergrößerte Größe:";
+
+/* File: GWItemInfo.m */
+/* Comment: caption in the Info window */
+"Size:" = "Größe:";

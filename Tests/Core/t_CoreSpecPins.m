@@ -177,8 +177,8 @@ int main(void)
        "a panel write announces its group after storing the value, once");
   [GWPreferencesDescriptions setValue:@64 of:size in:store];
   PASS([panel.seen count] == 1, "writing the value that is already there announces nothing");
-  [GWPreferencesDescriptions setValue:@32 of:size in:store];
-  PASS([panel.seen count] == 2 && [[panel.seen lastObject] isEqual:@32],
+  [GWPreferencesDescriptions setValue:@128 of:size in:store];
+  PASS([panel.seen count] == 2 && [[panel.seen lastObject] isEqual:@128],
        "each real change announces once");
   [[NSNotificationCenter defaultCenter] removeObserver:panel];
   END_SET("S-CORE-110 Q-B-0208 a notice follows the stored values, once per change")

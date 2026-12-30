@@ -285,13 +285,13 @@ int main(void)
   [defaults removeObjectForKey:@"docklargesize"];
   [prefs showPane:@"Desktop"];
   NSSlider *magnified = [FieldOf(prefs, "_controlsByKey") objectForKey:@"docklargesize"];
-  NSArray *dockSizes = @[ @32, @48, @64, @96, @128 ];
-  PASS([magnified isKindOfClass:[NSSlider class]] && [magnified numberOfTickMarks] == 5 &&
+  NSArray *dockSizes = @[ @64, @96, @128 ];
+  PASS([magnified isKindOfClass:[NSSlider class]] && [magnified numberOfTickMarks] == 3 &&
            [magnified allowsTickMarkValuesOnly] && StopsEvenlySpaced(magnified),
-       "five evenly spaced marks, the standard sizes from 32 to 128, and only they can be chosen "
+       "three evenly spaced marks, the standard sizes from 64 to 128, and only they can be chosen "
        "(%ld)",
        (long)[magnified numberOfTickMarks]);
-  PASS([magnified doubleValue] == [magnified tickMarkValueAtIndex:3],
+  PASS([magnified doubleValue] == [magnified tickMarkValueAtIndex:1],
        "it shows the default 96 (%g)", [magnified doubleValue]);
   PASS(StopsWrite(magnified, dockSizes, @"docklargesize"), "each mark writes its size exactly");
   END_SET("S-PREF-107 the Dock magnification slider snaps to its marks")
