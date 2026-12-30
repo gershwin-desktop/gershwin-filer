@@ -17,6 +17,9 @@ tests.sum
 tests.sum.tmp
 oldtests.log
 oldtests.sum
+# What a running test writes for its suite.
+/Tests/**/test_*.err
+/Tests/**/test_*.out
 
 # Editors and desktops
 *~
