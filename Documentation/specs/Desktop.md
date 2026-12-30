@@ -839,7 +839,9 @@ not a separate process.
   While an operation with a progress row runs, the tile carries a progress
   bar with the mean of their progress.  Test: unit
   `Tests/Filer/t_DockController.m`.
-- **S-DOCK-012** Filer's own application never gets a second tile, and an
+- **S-DOCK-012** Filer's own application never gets a second tile, also
+  when its windows name no process (the toolkit leaves it out when it
+  started before the window manager; test: `Tests/Filer/t_DockPrograms.m`), and an
   application that asks for none gets none: `GSSuppressAppIcon` set in its
   bundle's information (the window manager declares it there) or in its
   defaults domain, which is named by the bundle identifier or, without one,

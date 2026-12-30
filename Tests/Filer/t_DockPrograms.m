@@ -52,6 +52,10 @@ int main(void)
              "two windows of a class share one group");
   PASS_EQUAL([[groups objectAtIndex:0] objectForKey:GWProgramPids],
              ([NSSet setWithObjects:@10, @11, nil]), "with both processes");
+  NSString *own = [[NSProcessInfo processInfo] processName];
+  PASS([GWDockReadPrograms(nil, @[ Window(20, own, own, 0) ], @{}, @[], [NSSet set], @[]) count] ==
+           0,
+       "the Dock's own window gets no tile, also when it publishes no process (S-DOCK-012)");
   PASS([[[groups objectAtIndex:0] objectForKey:GWProgramHasMainWindow] boolValue],
        "it has a window of its own");
   PASS(![[[groups objectAtIndex:2] objectForKey:GWProgramHasMainWindow] boolValue],

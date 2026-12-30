@@ -223,7 +223,11 @@ static NSSet *OwnedProcesses(NSArray *windows, NSDictionary *tilePids, NSArray *
 NSArray *GWDockReadPrograms(GWWindowServer *server, NSArray *windows, NSDictionary *tilePids,
                             NSArray *adoptions, NSSet *known, NSArray *keptFiles)
 {
-  NSMutableSet *classes = [NSMutableSet set];
+  /* This application has its tile already (S-DOCK-012).  Its windows are
+   * known by class too: the toolkit gives them no process when it started
+   * before the window manager. */
+  NSMutableSet *classes =
+      [NSMutableSet setWithObject:GWFoldedWindowClass([[NSProcessInfo processInfo] processName])];
   NSMutableArray *bundles = [NSMutableArray arrayWithArray:[tilePids allKeys]];
   [bundles addObjectsFromArray:[adoptions valueForKey:@"path"]];
   for (NSString *path in bundles) {
