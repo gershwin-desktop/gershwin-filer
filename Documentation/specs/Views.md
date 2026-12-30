@@ -1752,9 +1752,15 @@ windows do not read, and its `get-view` reports the icon style after
   `cmmt` string), `fields <store> <name>` (codes and types), `get <store>
   <name> <code>`, `set <store> <name> <code> <type> <value>` (types bool,
   long, shor, comp, dutc, type, ustr, and blob given as hex digits) and
-  `remove <store> <name> <code>`.  Decision: the shipping tool's label
-  commands are left out: labels are kept with the item (S-CORE-026), not
-  in the store.  Cards: none.  Test: unit `Tests/Tools/t_StoreCommand.m`.
+  `remove <store> <name> <code>`.  Cards: none.  Test: unit
+  `Tests/Tools/t_StoreCommand.m`.
+- **S-VIEW-398** The label of an item: `get-label <path>` and `set-label
+  <path> none|gray|green|purple|blue|yellow|red|orange` (any case).  They
+  take the file or folder itself, not a store, as labels are kept with the
+  item (S-CORE-026).  An unknown color or an item that is not there fails
+  with status 1.  This is how other programs label an item (Build marks a
+  project by its result).  Cards: none.  Test: unit
+  `Tests/Tools/t_StoreCommand.m`.
 
 ### 4.8 Rewind
 

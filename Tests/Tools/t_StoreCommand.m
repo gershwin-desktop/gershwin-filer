@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Simon Peter
  */
 
-/* The dsutil command (S-VIEW-390 to S-VIEW-397): its commands, what they
+/* The dsutil command (S-VIEW-390 to S-VIEW-398): its commands, what they
  * print, their exit status, and that what it writes is what the folder
  * windows read (GWDSStore, GWFolderViewState). */
 
@@ -11,6 +11,7 @@
 #import "Testing.h"
 #import <GWCore/GWDSStore.h>
 #import <GWCore/GWFolderViewState.h>
+#import <GWCore/GWItemInfo.h>
 #include <unistd.h>
 
 static NSString *Out, *Err;
@@ -201,6 +202,30 @@ int main(void)
   PASS(Run(root, @[ @"remove", store, @"a.txt", @"zzzz" ]) == 1,
        "removing what is not there fails");
   END_SET("S-VIEW-395 records of a name")
+
+  START_SET("S-VIEW-398 the label of an item")
+  NSString *sub = [folder stringByAppendingPathComponent:@"Project"];
+  [fm createDirectoryAtPath:sub withIntermediateDirectories:YES attributes:nil error:NULL];
+  PASS(Run(root, @[ @"get-label", @"Folder/Project" ]) == 0 &&
+           [Out isEqualToString:@"Label of Folder/Project: none\n"],
+       "an item starts without a label");
+  PASS(Run(root, @[ @"set-label", @"Folder/Project", @"green" ]) == 0 &&
+           [Out isEqualToString:@"Label of Folder/Project: green\n"] &&
+           [[GWItemInfo infoForPath:sub] label] == GWLabelGreen,
+       "a folder labelled by set-label shows the label in the windows");
+  PASS(Run(folder, @[ @"set-label", @"a.txt", @"Red" ]) == 0 &&
+           Run(folder, @[ @"get-label", @"a.txt" ]) == 0 &&
+           [Out isEqualToString:@"Label of a.txt: red\n"],
+       "a file takes one too, whatever the case of the color");
+  PASS(Run(root, @[ @"set-label", sub, @"none" ]) == 0 &&
+           [[GWItemInfo infoForPath:sub] label] == GWLabelNone,
+       "none removes it");
+  PASS(Run(root, @[ @"set-label", sub, @"mauve" ]) == 1 && Has(Err, @"mauve is no label"),
+       "an unknown color fails");
+  PASS(Run(root, @[ @"set-label", @"Folder/gone", @"red" ]) == 1 && Has(Err, @"No such file") &&
+           ![fm fileExistsAtPath:[folder stringByAppendingPathComponent:@"gone"]],
+       "an item that is not there fails");
+  END_SET("S-VIEW-398 the label of an item")
 
   [fm removeItemAtPath:root error:NULL];
   [pool release];

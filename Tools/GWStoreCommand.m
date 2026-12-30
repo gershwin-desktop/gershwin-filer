@@ -7,6 +7,7 @@
 #import <GWCore/GWAlias.h>
 #import <GWCore/GWDSStore.h>
 #import <GWCore/GWFolderViewState.h>
+#import <GWCore/GWItemInfo.h>
 
 /* The folder's own records are kept under this name in its store. */
 static NSString *const Self = @".";
@@ -44,7 +45,17 @@ static NSString *const Usage =
     @"  get <store> <name> <code>\n"
     @"  set <store> <name> <code> <type> <value>  types: bool long shor comp dutc type\n"
     @"                                            ustr blob (blob as hex digits)\n"
-    @"  remove <store> <name> <code>\n";
+    @"  remove <store> <name> <code>\n"
+    @"\n"
+    @"Labels are kept with the file or folder itself, not in a store.\n"
+    @"  get-label <path>\n"
+    @"  set-label <path> none|gray|green|purple|blue|yellow|red|orange\n";
+
+/* The words for the labels, at the place of their number (GWLabel). */
+static NSArray *LabelNames(void)
+{
+  return @[ @"none", @"gray", @"green", @"purple", @"blue", @"yellow", @"red", @"orange" ];
+}
 
 /* The view style codes and the words for them. */
 static NSDictionary *ViewStyles(void)
@@ -837,6 +848,38 @@ static BOOL ParseNumber(NSString *text, double *value)
   return [self write:store to:path said:[NSString stringWithFormat:@"Removed %@ %@", a[1], a[2]]];
 }
 
+#pragma mark - The label of an item
+
+- (int)getLabel:(NSArray *)a
+{
+  GWItemInfo *info = [GWItemInfo infoForPath:[self absolute:a[0]]];
+  if (info == nil) {
+    return [self fail:[NSString stringWithFormat:@"%@: No such file or directory", a[0]]];
+  }
+  [_out appendFormat:@"Label of %@: %@\n", a[0], LabelNames()[(NSUInteger)[info label]]];
+  return 0;
+}
+
+- (int)setLabel:(NSArray *)a
+{
+  NSString *path = [self absolute:a[0]];
+  NSUInteger label = [LabelNames() indexOfObject:[a[1] lowercaseString]];
+  if (label == NSNotFound) {
+    return [self fail:[NSString stringWithFormat:@"%@ is no label", a[1]]];
+  }
+  /* Asked first: where a file system has no attributes the label would be
+   * written to a file beside an item that is not there. */
+  if ([GWItemInfo infoForPath:path] == nil) {
+    return [self fail:[NSString stringWithFormat:@"%@: No such file or directory", a[0]]];
+  }
+  NSString *problem = nil;
+  if (![GWItemInfo setLabel:(GWLabel)label ofPath:path error:&problem]) {
+    return [self fail:[NSString stringWithFormat:@"%@: %@", a[0], problem]];
+  }
+  [_out appendFormat:@"Label of %@: %@\n", a[0], LabelNames()[label]];
+  return 0;
+}
+
 @end
 
 /* Each command: its method and the fewest arguments it takes. */
@@ -867,7 +910,9 @@ static NSDictionary *Commands(void)
     @"fields" : @[ @"fields:", @2 ],
     @"get" : @[ @"get:", @3 ],
     @"set" : @[ @"set:", @5 ],
-    @"remove" : @[ @"remove:", @3 ]
+    @"remove" : @[ @"remove:", @3 ],
+    @"get-label" : @[ @"getLabel:", @1 ],
+    @"set-label" : @[ @"setLabel:", @2 ]
   };
 }
 
