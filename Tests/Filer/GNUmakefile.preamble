@@ -803,3 +803,7 @@ t_StallWatch_OBJC_FILES += GWStallWatch.m
 # Whatever opens files asks GWClassicOpen which of them are Blue's.
 $(foreach t,$(filter t_%_OBJC_FILES,$(.VARIABLES)),$(if $(filter GWLauncher.m GWOpenWith.m GWDiskImageOpen.m,$($(t))),$(eval $(t) := $(sort $($(t)) GWClassicOpen.m))))
 ../../Filer/GWClassicOpen.m_FILE_FLAGS += -fobjc-arc
+
+# S-PREF-107: the menus that lead to System Preferences.
+t_SystemPreferences_OBJC_FILES += GWSystemPreferences.m
+../../Filer/GWSystemPreferences.m_FILE_FLAGS += -fobjc-arc

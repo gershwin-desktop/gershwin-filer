@@ -24,7 +24,7 @@ Filer_OBJC_FILES += GWInspector.m GWInspectorWindowController.m GWInspectorViews
 	GWInspectorSummary.m
 # Search, Look Inside, thumbnails and preferences.
 Filer_OBJC_FILES += GWSearchController.m GWSearchBarLayout.m GWThumbnails.m GWLookInsidePanel.m \
-	GWLookInsidePreview.m GWPreferencesWindow.m GWPreviewPlugIns.m GWImageAtlas.m
+	GWLookInsidePreview.m GWPreferencesWindow.m GWSystemPreferences.m GWPreviewPlugIns.m GWImageAtlas.m
 # Make Alias, Show Original and the alias badge.
 Filer_OBJC_FILES += GWAliasCommands.m GWLinkArrow.m
 # Go to Folder, Open in Terminal, the file manager bus and volume watch.

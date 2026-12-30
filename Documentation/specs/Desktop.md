@@ -389,11 +389,12 @@ Dock and the menu bar.
   is missing).
 - **S-DESK-030** The context menu of empty desktop space is the empty-space
   menu of a folder window (it has the Clean Up and Label submenus, S-VIEW-020)
-  plus, after a separator, "Change Desktop Background..." when a System
-  Preferences pane for it is installed (it opens that pane) and "Filer
-  Preferences".  A click on empty space first clears the selection.  Cards:
-  Q-B-0089.  Test: Shell/t_Desktop.m (the empty-space menu has the clean-up
-  submenus).
+  plus, after a separator, "Change Desktop Background..." when the System
+  Preferences pane for it is installed (it opens that pane; on Windows, the
+  Desktop pane of S-PREF-107) and "Filer Preferences".  A click on empty
+  space first clears the selection.  Cards: Q-B-0089.  Test:
+  Shell/t_Desktop.m (the empty-space menu has the clean-up submenus),
+  `Tests/Filer/t_SystemPreferences.m` (the pane).
 - **S-DESK-031** A new or changed icon image (an application icon found
   late, a label colour) reaches the desktop like every other presentation of
   the item; no view keeps a generic icon for the rest of the session.  Cards:
@@ -1132,10 +1133,11 @@ not a separate process.
   with Classic, Modern and 3D (the current one checked; stored as
   `dockstyle` 0, 1, 2 and applied live; the old Dock's menu has no such
   choice, it is an addition at the user's request), "Turn
-  Magnification On" or "Off", and "Dock Preferences...".  A choice is applied
-  through the same settings path as Filer Preferences, so the menu, the
-  preferences panel and the Dock cannot disagree, and the preferences panel
-  that is open follows (S-CORE-105).  The check marks come from the settings,
+  Magnification On" or "Off", and "Dock Preferences...", which opens the
+  Dock pane of System Preferences, or on Windows the Desktop pane of
+  S-PREF-107, and is left out where neither is there.  A choice is written
+  to the settings those panes write, so the menu, the pane and the Dock
+  cannot disagree, and a pane that is open follows (S-CORE-105).  The check marks come from the settings,
   not from validation.  Cards: Q-B-0179, Q-C-0237.  Test: unit `Tests/Filer/t_DockController.m`.
 - **S-DOCK-035** A context menu of the Dock opens beside the bar, towards the
   middle of the screen and clear of the pointer, not at the pointer: against

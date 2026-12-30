@@ -27,7 +27,7 @@
 #import "GWOpenWith.h"
 #import "GWOperations.h"
 #import "GWPanelMetrics.h"
-#import "GWPreferencesWindow.h"
+#import "GWSystemPreferences.h"
 #import "GWVolumePictures.h"
 #import <GNUstepGUI/GSDisplayServer.h>
 #import <GNUstepGUI/GSTheme.h>
@@ -3581,20 +3581,18 @@ static BOOL IsPlainFolder(NSString *path)
            tile:nil
              to:menu];
   [menu addItem:(NSMenuItem *)[NSMenuItem separatorItem]];
-  [self addItem:GWLocalized(@"Dock Preferences...", @"Dock menu item")
-         action:@selector(showDockPreferences:)
-           tile:nil
-             to:menu];
+  if ([GWSystemPreferences offersPane:GWSystemPaneDock]) {
+    [self addItem:GWLocalized(@"Dock Preferences...", @"Dock menu item")
+           action:@selector(showDockPreferences:)
+             tile:nil
+               to:menu];
+  }
   return menu;
 }
 
 - (void)showDockPreferences:(NSMenuItem *)sender
 {
-  GWPreferencesWindow *preferences = [GWPreferencesWindow sharedWindow];
-  [preferences showWindow:nil];
-  /* The pane that holds the Dock settings (S-PREF-107). */
-  [preferences showPane:@"Desktop"];
-  [NSApp activateIgnoringOtherApps:YES];
+  [GWSystemPreferences showPane:GWSystemPaneDock];
 }
 
 /* The menu's top left corner, beside the bar on the side that faces the

@@ -11,7 +11,7 @@
 #import "GWDesktopWindowController.h"
 #import "GWOpenWith.h"
 #import "GWOperations.h"
-#import "GWPreferencesWindow.h"
+#import "GWSystemPreferences.h"
 
 NSString *const GWDockReservationDidChangeNotification = @"GWDockReservationDidChange";
 NSString *const GWDockEdgeKey = @"edge";
@@ -202,22 +202,15 @@ NSMutableArray *GWStubNotedApplications(void)
 }
 @end
 
-@implementation GWPreferencesWindow
-+ (instancetype)sharedWindow
+NSString *const GWSystemPaneDock = @"Dock";
+
+@implementation GWSystemPreferences
++ (BOOL)offersPane:(NSString *)pane
 {
-  static GWPreferencesWindow *shared;
-  if (shared == nil) {
-    shared = [[self alloc] initWithWindow:nil];
-  }
-  return shared;
+  return YES;
 }
 
-- (void)showPane:(NSString *)pane
++ (void)showPane:(NSString *)pane
 {
-}
-
-- (BOOL)useBackgroundPicture:(NSString *)path
-{
-  return NO;
 }
 @end

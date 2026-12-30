@@ -23,6 +23,7 @@
 #import "GWOperationsQuestion.h"
 #import "GWSavedSearchCommands.h"
 #import "GWSidebar.h"
+#import "GWSystemPreferences.h"
 #import "GWViewerEffects.h"
 #import "GWViewerWindowController.h"
 #import "GWViewerWindowRules.h"
@@ -784,7 +785,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   }
   if (items == nil) {
     [menu addItem:(NSMenuItem *)[NSMenuItem separatorItem]];
-    if ([self backgroundPreferencesPath] != nil) {
+    if ([GWSystemPreferences offersPane:GWSystemPaneDesktop]) {
       NSMenuItem *background = [[NSMenuItem alloc]
           initWithTitle:GWLocalized(@"Change Desktop Background...", @"desktop menu item")
                  action:@selector(changeDesktopBackground:)
@@ -1263,26 +1264,9 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
                              text:[result objectForKey:@"message"]];
 }
 
-- (NSString *)backgroundPreferencesPath
-{
-  NSArray *candidates = @[
-    @"/System/Library/Bundles/SystemPreferences/Desktop.prefPane",
-    @"/System/Applications/SystemPreferences.app"
-  ];
-  for (NSString *path in candidates) {
-    if ([[NSFileManager defaultManager] fileExistsAtPath:path]) {
-      return path;
-    }
-  }
-  return nil;
-}
-
 - (void)changeDesktopBackground:(id)sender
 {
-  NSString *path = [self backgroundPreferencesPath];
-  if (path != nil) {
-    [GWLauncher openFile:path];
-  }
+  [GWSystemPreferences showPane:GWSystemPaneDesktop];
 }
 
 #pragma mark - Window delegate
