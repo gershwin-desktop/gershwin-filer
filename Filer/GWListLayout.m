@@ -138,6 +138,13 @@ static NSString *LabelName(GWLabel label)
   return YES;
 }
 
+/* The native Windows theme asks the view it draws a column title in for its
+ * table.  These columns belong to none. */
+- (NSTableView *)tableView
+{
+  return nil;
+}
+
 - (void)drawRect:(NSRect)dirty
 {
   [_list drawHeaderInView:self dirty:dirty];

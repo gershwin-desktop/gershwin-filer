@@ -1,0 +1,19 @@
+Testing t_FontWatcher.m...
+Running Filer/t_FontWatcher.m...
+Start set:       t_FontWatcher.m:46 ... font watcher
+Passed test:     (2026-12-30 17:00:15.341 GMT)   t_FontWatcher.m:50 ... nothing pending, nothing to wait for
+Passed test:     (2026-12-30 17:00:15.341 GMT)   t_FontWatcher.m:52 ... a change waits two seconds
+Passed test:     (2026-12-30 17:00:15.341 GMT)   t_FontWatcher.m:54 ... a further change starts the wait over
+Passed test:     (2026-12-30 17:00:15.341 GMT)   t_FontWatcher.m:55 ... no run before the quiet time has passed
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:57 ... the run scans the changed folders, sorted
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:58 ... the folders are taken by the run
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:62 ... no second run while one is active
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:64 ... after the run, the debounce of the later change counts
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:65 ... exactly one more run for the changes meanwhile
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:67 ... and nothing after that
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:68 ... the delay is two seconds
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:73 ... HOME is the user's home
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:75 ... the font configuration comes from the system preferences
+Passed test:     (2026-12-30 17:00:15.342 GMT)   t_FontWatcher.m:76 ... the rest is kept
+Passed test:     (2026-12-30 17:00:15.343 GMT)   t_FontWatcher.m:101 ... the folder that exists is watched, the absent one waited for
+Passed test:     (2026-12-30 17:00:15.645 GMT)   t_FontWatcher.m:109 ... no run during the burst

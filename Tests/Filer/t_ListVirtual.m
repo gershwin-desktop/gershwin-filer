@@ -321,6 +321,13 @@ int main(void)
   [window release];
   END_SET("S-VIEW-128 a folder is shown without a look at its rows")
 
+  START_SET("the column titles draw with a theme that asks for their table")
+  NSView *header =
+      [[[NSClassFromString(@"GWListHeaderView") alloc] initWithFrame:NSZeroRect] autorelease];
+  PASS([header respondsToSelector:@selector(tableView)] && [(id)header tableView] == nil,
+       "the header answers that it belongs to no table")
+  END_SET("the column titles draw with a theme that asks for their table")
+
   START_SET("S-VIEW-128 the rows keep their order through changes")
   if (!StartApplicationServer()) {
     SKIP("no Xvfb could start")
