@@ -162,13 +162,21 @@ NSString *GWRunCompletionSuffix(NSString *typed, BOOL explicitTab, NSArray *appl
 @implementation GWRunTarget
 @end
 
+static BOOL IsFolder(NSString *path)
+{
+  BOOL directory = NO;
+  return [[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&directory] && directory;
+}
+
+/* The application a name or the full path of its bundle stands for. */
 static NSString *ApplicationNamed(NSString *name, NSArray *folders)
 {
+  if ([name isAbsolutePath] && [[name pathExtension] isEqualToString:@"app"]) {
+    return IsFolder(name) ? name : nil;
+  }
   for (NSString *folder in folders) {
     NSString *bundle = [folder stringByAppendingPathComponent:[name stringByAppendingString:@".app"]];
-    BOOL directory = NO;
-    if ([[NSFileManager defaultManager] fileExistsAtPath:bundle isDirectory:&directory] &&
-        directory) {
+    if (IsFolder(bundle)) {
       return bundle;
     }
   }

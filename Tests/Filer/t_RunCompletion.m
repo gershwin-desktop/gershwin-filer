@@ -93,6 +93,12 @@ int main(void)
   GWRunTarget *program = GWRunTargetForLine(@"/bin/sh -c true", appFolders);
   PASS(program != nil && program.kind == GWRunTargetExecutable, "a path to a program");
   PASS_EQUAL(program.arguments, (@[ @"-c", @"true" ]), "its arguments follow");
+  NSString *zebra = [apps stringByAppendingPathComponent:@"Zebra Draw.app"];
+  GWRunTarget *bundle = GWRunTargetForLine([zebra stringByAppendingString:@" one"], @[]);
+  PASS(bundle != nil && bundle.kind == GWRunTargetApplication, "a path to an application");
+  PASS_EQUAL(bundle.location, zebra, "it needs no application folder to be found in");
+  PASS_EQUAL(bundle.arguments, @[ @"one" ], "and takes arguments too");
+  PASS(GWRunTargetForLine(apps, appFolders) == nil, "a path to a plain folder is none");
   PASS(GWRunTargetForLine(@"no-such-program-q0012 x", appFolders) == nil, "an unknown name is none");
   END_SET("Q-C-0011 Q-C-0012 targets")
 
