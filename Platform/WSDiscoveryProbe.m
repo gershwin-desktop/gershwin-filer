@@ -301,6 +301,7 @@ static NSRange elementTextRange(NSString *xml, NSString *localName,
         nil];
 }
 
+#ifndef _WIN32
 /* First IPv4 xaddr of the space-separated XAddrs list.  Returns the
    network address and sets wsPort out, or nil. */
 static NSString *firstIPv4FromXAddrs(NSString *xaddrs, int *outPort)
@@ -332,9 +333,6 @@ static NSString *httpPOST(NSString *ipString,
                           NSString *httpPath,
                           NSString *body)
 {
-#ifdef _WIN32
-  return nil;
-#else
   struct sockaddr_in addr;
   memset(&addr, 0, sizeof(addr));
   addr.sin_family = AF_INET;
@@ -431,8 +429,8 @@ static NSString *httpPOST(NSString *ipString,
     return nil;
   }
   return [text substringFromIndex:NSMaxRange(headerEnd)];
-#endif
 }
+#endif
 
 #pragma mark - Probe round
 

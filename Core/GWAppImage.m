@@ -537,7 +537,7 @@ static BOOL ReadBlock(Image *image, uint64_t start, uint32_t word, size_t *lengt
 
 /* The contents of a regular file of at most limit bytes; nil when larger
  * or damaged. */
-static NSData *ReadFile(Image *image, const Inode *file, NSUInteger limit)
+static NSData *Contents(Image *image, const Inode *file, NSUInteger limit)
 {
   if (file->size > limit) {
     return nil;
@@ -589,7 +589,7 @@ static NSData *FileAtPath(Image *image, NSString *path, NSUInteger limit)
   if (!Resolve(image, path, &inode) || !IsFile(&inode)) {
     return nil;
   }
-  return ReadFile(image, &inode, limit);
+  return Contents(image, &inode, limit);
 }
 
 static BOOL IsUsablePNG(NSData *data)

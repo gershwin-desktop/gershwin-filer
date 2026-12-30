@@ -61,12 +61,12 @@ static NSDictionary *DragOffsets;
  * can clear it. */
 static __weak GWItemCollectionController *Highlighting;
 
-BOOL GWOpenAnimated(GWItemCollectionController *collection, NSArray *paths, BOOL (^open)(void))
+BOOL GWOpenAnimated(GWItemCollectionController *collection, NSArray *paths, BOOL (^openThem)(void))
 {
   if (collection == nil) {
-    return open();
+    return openThem();
   }
-  return [collection openItems:[collection shownItemsAtPaths:paths] by:open];
+  return [collection openItems:[collection shownItemsAtPaths:paths] by:openThem];
 }
 
 @implementation GWItemCollectionController {
@@ -689,7 +689,7 @@ BOOL GWOpenAnimated(GWItemCollectionController *collection, NSArray *paths, BOOL
   return found;
 }
 
-- (BOOL)openItems:(NSArray *)items by:(BOOL (^)(void))open
+- (BOOL)openItems:(NSArray *)items by:(BOOL (^)(void))openThem
 {
   /* Each item opened grows from its own icon (S-PLAT-311), however
    * the open was asked for.  The pictures and places are taken now, before
@@ -705,7 +705,7 @@ BOOL GWOpenAnimated(GWItemCollectionController *collection, NSArray *paths, BOOL
       [plays addObject:@[ @(folder), icon, [NSValue valueWithRect:rect] ]];
     }
   }
-  BOOL committed = open();
+  BOOL committed = openThem();
   for (NSArray *play in plays) {
     if (GWOpenAnimationPlays([[play objectAtIndex:0] boolValue], committed)) {
       GWAnimateOpening([play objectAtIndex:1], [[play objectAtIndex:2] rectValue],

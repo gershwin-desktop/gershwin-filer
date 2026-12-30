@@ -15,12 +15,6 @@ const unsigned GWFileChooserPortalVersion = 4;
 static NSString *const FileChooserInterface = @"org.freedesktop.portal.FileChooser";
 static NSString *const RequestInterface = @"org.freedesktop.portal.Request";
 
-/* The standard error names, spelled out: minibus's headers name only the
- * errors its library itself raises. */
-static const char *const UnknownInterfaceError = "org.freedesktop.DBus.Error.UnknownInterface";
-static const char *const UnknownPropertyError = "org.freedesktop.DBus.Error.UnknownProperty";
-static const char *const PropertyReadOnlyError = "org.freedesktop.DBus.Error.PropertyReadOnly";
-
 NSString *GWFileURIFromPath(NSString *path)
 {
   const char *bytes = [path fileSystemRepresentation];
@@ -286,6 +280,12 @@ NSDictionary *GWPortalResultsFromReply(NSDictionary *reply, NSString *method, NS
 @end
 
 #if defined(GW_HAVE_DBUS)
+
+/* The standard error names, spelled out: minibus's headers name only the
+ * errors its library itself raises. */
+static const char *const UnknownInterfaceError = "org.freedesktop.DBus.Error.UnknownInterface";
+static const char *const UnknownPropertyError = "org.freedesktop.DBus.Error.UnknownProperty";
+static const char *const PropertyReadOnlyError = "org.freedesktop.DBus.Error.PropertyReadOnly";
 
 static NSArray *RunLoopModes(void)
 {

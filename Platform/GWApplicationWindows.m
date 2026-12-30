@@ -216,9 +216,8 @@ static NSMutableDictionary *activeWatches; /* pid -> watch, main thread only */
 
 - (void)start
 {
-  int handle = -1;
-
 #if !defined(_WIN32)
+  int handle = -1;
   if (pipe(_wakeup) == 0) {
     handle = [self kernelHandle];
   }

@@ -16,4 +16,4 @@
  * therefore posted on that thread; whoever needs it on its own thread
  * launches the task there instead (the main thread, which outlives every
  * task).  Returns NO and sets reason when the task did not start. */
-FOUNDATION_EXPORT BOOL GWLaunchTask(NSTask *task, NSString **reason);
+extern BOOL GWLaunchTask(NSTask *task, NSString **reason);

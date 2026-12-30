@@ -38,10 +38,10 @@ extern NSString *const GWItemCollectionSelectionDidChangeNotification;
 - (BOOL)collectionRefusesDrops;
 @end
 
-/* Runs open and plays the open animation from the icons the collection
- * shows of paths, once open answered YES; with no collection (nil) it only
- * runs open.  What open answered. */
-BOOL GWOpenAnimated(GWItemCollectionController *collection, NSArray *paths, BOOL (^open)(void));
+/* Runs openThem and plays the open animation from the icons the collection
+ * shows of paths, once openThem answered YES; with no collection (nil) it
+ * only runs openThem.  What openThem answered. */
+BOOL GWOpenAnimated(GWItemCollectionController *collection, NSArray *paths, BOOL (^openThem)(void));
 
 /* An item renamed in a way of its own instead of as a file: a disk takes a
  * new label (S-DESK-053).  Its name field opens unless it is nameLocked, and
@@ -86,9 +86,9 @@ BOOL GWOpenAnimated(GWItemCollectionController *collection, NSArray *paths, BOOL
  * icon once the open is committed (S-PLAT-311).  Whether it was. */
 - (BOOL)openItems:(NSArray *)items;
 /* The same for an open of another kind (Open With, Look Inside, a drop on
- * an application): open runs it and says whether it was committed; the
+ * an application): openThem runs it and says whether it was committed; the
  * items are the shown ones that grow. */
-- (BOOL)openItems:(NSArray *)items by:(BOOL (^)(void))open;
+- (BOOL)openItems:(NSArray *)items by:(BOOL (^)(void))openThem;
 /* The shown items at paths, in display order. */
 - (NSArray *)shownItemsAtPaths:(NSArray *)paths;
 /* The first selected items in display order, at most limit of them. */
