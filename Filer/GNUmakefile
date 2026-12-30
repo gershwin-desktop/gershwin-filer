@@ -17,6 +17,8 @@ Filer_OBJC_FILES = main.m GWAppDelegate.m GWCommandTable.m GWDesktopWindowContro
 	GWDesktopLayout.m GWDockTile.m GWDockWindowController.m
 # The label dot every presentation's icon picture carries (S-VIEW-011).
 Filer_OBJC_FILES += GWLabelDot.m
+# The single icons of the views and the Dock, for assistive tools and tests.
+Filer_OBJC_FILES += GWAccessibleItem.m GWLayoutAccessibility.m GWDockAccessibility.m
 # The Info and Summary Info windows.
 Filer_OBJC_FILES += GWInspector.m GWInspectorWindowController.m GWInspectorViews.m \
 	GWInspectorSummary.m

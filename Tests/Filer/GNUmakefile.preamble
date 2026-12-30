@@ -793,6 +793,13 @@ t_DiskNameEdit_OBJC_FILES += GWDesktopVolumeItem.m GWItemCollectionController.m 
   GWDragEscape.m GWInteractionRules.m Support/ItemCollectionStubs.m
 ../../Filer/GWDesktopVolumeItem.m_FILE_FLAGS += -fobjc-arc
 
+# (S-SHELL-420) The single icons of the views and the Dock.
+t_ListColumnLayout_OBJC_FILES += GWAccessibleItem.m GWLayoutAccessibility.m
+t_DockController_OBJC_FILES += GWAccessibleItem.m GWDockAccessibility.m
+../../Filer/GWAccessibleItem.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWLayoutAccessibility.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockAccessibility.m_FILE_FLAGS += -fobjc-arc
+
 # (S-SHELL-350) The stall watch, with ARC like the application.
 t_StallWatch_OBJC_FILES += GWStallWatch.m
 ../../Filer/GWStallWatch.m_FILE_FLAGS += -fobjc-arc

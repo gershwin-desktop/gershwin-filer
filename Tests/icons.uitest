@@ -1,0 +1,42 @@
+#!/usr/bin/env run_uitest
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+# Single icons of the Dock and of a folder window can be addressed by name
+# (S-SHELL-420): their state is read, they are clicked, and their own context
+# menu is used.
+#
+# Run with: run_uitest Tests/icons.uitest
+activate application "Filer"
+
+# The Dock: Filer and the Trash are always there and always kept.
+assert icon "Trash" exists
+assert icon "Trash" docked
+assert icon "Filer" docked
+
+# A folder window with two folders, one of them holding a file.
+shell "rm -rf /tmp/uitest-icons-${home} && mkdir -p '/tmp/uitest-icons-${home}/Icon Folder/Inner' '/tmp/uitest-icons-${home}/Other' && touch '/tmp/uitest-icons-${home}/Icon Folder/Inside'"
+shell "/System/Library/Tools/wopen /tmp/uitest-icons-${home}"
+wait until exists window "uitest-icons-${home}" timeout 20s
+wait until exists icon "Icon Folder" in window "uitest-icons-${home}" timeout 20s
+assert not icon "Inside"
+
+# One click selects that icon alone.
+click icon "Other" in window "uitest-icons-${home}"
+wait 500ms
+assert icon "Other" checked
+click icon "Icon Folder" in window "uitest-icons-${home}"
+wait 500ms
+assert icon "Icon Folder" checked
+
+# The icon's own menu, not the window's.
+context menu icon "Other" "Move to Trash"
+wait until not exists icon "Other" in window "uitest-icons-${home}" timeout 20s
+
+# A double click opens the folder.
+doubleclick icon "Icon Folder" in window "uitest-icons-${home}"
+wait until exists icon "Inside" timeout 20s
+
+press "Cmd+W"
+shell "rm -rf /tmp/uitest-icons-${home}"

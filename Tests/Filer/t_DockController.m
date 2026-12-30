@@ -9,6 +9,7 @@
  * else outside the temporary folder is touched. */
 
 #import "../Platform/ApplicationTestSupport.h"
+#import "GWAccessibleItem.h"
 #import "GWDesktopWindowController.h"
 #import "GWDockBounce.h"
 #import "GWDockHiddenWindows.h"
@@ -20,11 +21,11 @@
 #import <GNUstepGUI/GSTheme.h>
 #import <GWCore/GWCore.h>
 #import <GWPlatform/GWPlatform.h>
+#include <X11/Xlib.h>
+#include <X11/extensions/shape.h>
 #import <objc/runtime.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include <X11/Xlib.h>
-#include <X11/extensions/shape.h>
 
 extern BOOL ShimIsApplicationPath(NSString *path);
 extern BOOL ShimIsPlainFolder(NSString *path);
@@ -561,6 +562,44 @@ static GWClientWindow *ClientWindow(unsigned long number, int pid, BOOL mapped, 
                                       hidden:minimized
                                 skipsTaskbar:NO
                                       mapped:mapped] autorelease];
+}
+
+@interface NSView (AccessibleItems)
+- (NSArray *)accessibilityChildren;
+@end
+
+/* (S-SHELL-420) Each tile is an element of its own, and a click or a menu in
+ * the middle of its frame is that tile's. */
+static void CheckAccessibleTiles(GWDockWindowController *dock, NSString *edge)
+{
+  NSWindow *window = [dock window];
+  NSView *view = [dock valueForKey:@"_view"];
+  NSArray *tiles = [dock protocolTiles];
+  NSArray *elements = [view accessibilityChildren];
+  PASS_EQUAL([elements valueForKey:@"accessibilityLabel"], [tiles valueForKey:@"name"],
+             "%s: one element per tile, in order", [edge UTF8String]);
+  BOOL docked = [elements count] > 0;
+  BOOL menus = docked;
+  for (GWAccessibleItem *element in elements) {
+    NSDictionary *tile = [tiles objectAtIndex:[elements indexOfObject:element]];
+    NSRect frame = [element accessibilityFrame];
+    NSPoint middle =
+        [window convertRectFromScreen:NSMakeRect(NSMidX(frame), NSMidY(frame), 0, 0)].origin;
+    NSEvent *event = [NSEvent mouseEventWithType:NSRightMouseDown
+                                        location:middle
+                                   modifierFlags:0
+                                       timestamp:0
+                                    windowNumber:[window windowNumber]
+                                         context:nil
+                                     eventNumber:0
+                                      clickCount:1
+                                        pressure:1];
+    GWDockTile *meant = [[[[view menuForEvent:event] itemArray] lastObject] representedObject];
+    menus = menus && [meant.name isEqual:[tile objectForKey:@"name"]];
+    docked = docked && [[element valueForKey:@"docked"] isEqual:[tile objectForKey:@"kept"]];
+  }
+  PASS(menus, "%s: the menu in the middle of an element is its tile's", [edge UTF8String]);
+  PASS(docked, "%s: the element says whether the tile is kept", [edge UTF8String]);
 }
 
 int main(void)
@@ -2102,6 +2141,7 @@ int main(void)
     }
     PASS(onScreen, "%s: every tile is on the screen inside the window (%s)",
          [names[position] UTF8String], [[[tiles lastObject] objectForKey:@"frame"] UTF8String]);
+    CheckAccessibleTiles(dock, names[position]);
   }
   END_SET("S-PLAT-206 Q-B-0199 the Dock at a scale of 1.5")
 

@@ -282,10 +282,6 @@ static BOOL IsPlainFolder(NSString *path)
 
 @end
 
-@interface GWDockView : NSView
-@property (nonatomic, weak) GWDockWindowController *controller;
-@end
-
 @implementation GWDockView {
   /* The desktop's view while a drag beside the bar is handed to it. */
   NSView *_relayTarget;
@@ -335,12 +331,17 @@ static BOOL IsPlainFolder(NSString *path)
   [_controller releaseAt:[self localPoint:event] clicks:[event clickCount]];
 }
 
+- (NSMenu *)menuForEvent:(NSEvent *)event
+{
+  return [_controller menuAt:[self localPoint:event]];
+}
+
 /* Beside the bar, not at the pointer: against the screen edge the menu
  * would be pushed back under the pointer (S-DOCK-035). */
 - (void)rightMouseDown:(NSEvent *)event
 {
   NSPoint point = [self localPoint:event];
-  NSMenu *menu = [_controller menuAt:point];
+  NSMenu *menu = [self menuForEvent:event];
   if (menu != nil) {
     [_controller setMenuOpen:YES];
     GWDockPopUpMenu(menu, [_controller menuLocationFor:menu at:point], self);
@@ -4720,6 +4721,8 @@ static NSDragOperation DiscardOperation(id<NSDraggingInfo> info)
       @"name" : tile.name ?: @"",
       @"path" : tile.path ?: @"",
       @"running" : @(tile.running),
+      @"kept" : @(tile.pinned || tile.kind == GWDockTileFiler || tile.kind == GWDockTileFolder ||
+                  tile.kind == GWDockTileTrash),
       @"frame" : NSStringFromRect(frame),
       @"badge" : tile.indicators.badgeText ?: @"",
       @"progress" : @(tile.indicators.progressVisible ? tile.indicators.progress : -2),

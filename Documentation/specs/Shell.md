@@ -1212,3 +1212,13 @@ Decision of 2026-12-21 (user): quit cleanly on SIGTERM and SIGINT
   and the kind of a foreign program; a message never ends in a fragment
   added to it ("erased%@"), each case is a whole sentence.  Test: unit
   `Tests/Filer/t_GermanStrings.m`.
+- **S-SHELL-420** The icon, list and column views, the desktop and the Dock
+  draw their icons themselves and so have no view per icon.  Each answers
+  `accessibilityChildren` with one element per item in sight (every tile for
+  the Dock): its name as shown, its path as the identifier, its icon's
+  frame on the screen (the part in sight), the image role, and whether it is
+  selected; a Dock tile also says whether it is kept in the Dock.  The
+  middle of the frame can be clicked, and the view's `menuForEvent:` there
+  gives the item's menu.  UI tests address single icons this way.  Cards:
+  none.  Test: unit `Tests/Filer/t_ListColumnLayout.m`,
+  `Tests/Filer/t_DockController.m`.

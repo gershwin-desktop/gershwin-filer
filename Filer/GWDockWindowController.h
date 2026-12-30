@@ -20,6 +20,13 @@
 - (void)dockEjectPaths:(NSArray *)paths;
 @end
 
+@class GWDockWindowController;
+
+/* Draws the tiles and hands every event to its controller. */
+@interface GWDockView : NSView
+@property (nonatomic, weak) GWDockWindowController *controller;
+@end
+
 @interface GWDockWindowController : NSWindowController
 /* Vends the icon service under GWDockIconServiceName. */
 - (instancetype)init;
@@ -44,8 +51,9 @@
  * protocol; nil when there is none. */
 - (NSMenu *)protocolMenuAtScreenPoint:(NSPoint)point;
 
-/* The tiles in order for the test protocol: name, path, running, frame,
- * and the badge text, progress (-2 when hidden) and urgency. */
+/* The tiles in order for the test protocol and assistive tools: name, path,
+ * running, kept (S-DOCK-016), frame (screen coordinates), and the badge
+ * text, progress (-2 when hidden) and urgency. */
 - (NSArray *)protocolTiles;
 
 /* The Trash tile in screen coordinates, or NSZeroRect when it is

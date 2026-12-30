@@ -8,11 +8,14 @@
  * row heights (S-VIEW-114), what the cells say (S-VIEW-115) and the width
  * of a column (S-VIEW-202), hidden columns (S-VIEW-103), stored options
  * (S-VIEW-104), sorting once settled (S-VIEW-113) and the preview column
- * (S-VIEW-214). */
+ * (S-VIEW-214), and the icon, list and
+ * column views' single items for assistive tools (S-SHELL-420). */
 
 #import "../Platform/ApplicationTestSupport.h"
+#import "GWAccessibleItem.h"
 #import "GWColumnLayout.h"
 #import "GWExtensionsManager.h"
+#import "GWIconLayout.h"
 #import "GWItemCollectionController.h"
 #import "GWListLayout.h"
 #import "GWLookInsidePreview.h"
@@ -70,6 +73,51 @@ static NSArray *PreviewViews(NSView *view)
     }
   }
   return found;
+}
+
+@interface NSView (AccessibleItems)
+- (NSArray *)accessibilityChildren;
+@end
+
+/* Whether view, in a window, gives one element per item in sight, named as
+ * shown, and the middle of its frame is where the view finds the item. */
+static void CheckAccessibleItems(NSView<GWLayoutView> *view, NSArray *items, const char *kind)
+{
+  PASS([[view accessibilityChildren] count] == 0, "%s: nothing to point at without a window", kind);
+  NSWindow *window = [[NSWindow alloc] initWithContentRect:[view frame]
+                                                 styleMask:NSBorderlessWindowMask
+                                                   backing:NSBackingStoreBuffered
+                                                     defer:NO];
+  [window setContentView:view];
+  [window setFrameOrigin:NSMakePoint(30, 40)];
+  [window orderFront:nil];
+  GWStubShownSelection = @[ [items firstObject] ];
+  NSArray *elements = [view accessibilityChildren];
+  PASS_EQUAL([NSSet setWithArray:[elements valueForKey:@"accessibilityLabel"]],
+             [NSSet setWithArray:[items valueForKey:@"displayName"]],
+             "%s: one element per item, named as shown", kind);
+  BOOL found = [elements count] == [items count];
+  BOOL chosen = found;
+  for (GWAccessibleItem *element in elements) {
+    NSRect frame = [element accessibilityFrame];
+    NSPoint middle =
+        [window convertRectFromScreen:NSMakeRect(NSMidX(frame), NSMidY(frame), 0, 0)].origin;
+    GWItem *item = [view itemAtPoint:[view convertPoint:middle fromView:nil]];
+    found = found && [item.path isEqual:[element accessibilityIdentifier]] &&
+            [element accessibilityParent] == view;
+    chosen = chosen && [element isAccessibilitySelected] == [view.collection isSelected:item];
+  }
+  PASS(found, "%s: a click in the middle of an element meets its item", kind);
+  PASS(chosen &&
+           [[elements
+               filteredArrayUsingPredicate:[NSPredicate
+                                               predicateWithFormat:@"accessibilitySelected == YES"]]
+               count] == 1,
+       "%s: the element says whether the item is selected", kind);
+  GWStubShownSelection = nil;
+  [window orderOut:nil];
+  [window setContentView:nil];
+  [window release];
 }
 
 /* Draws a view once in a window, as the toolkit does on its own. */
@@ -661,6 +709,37 @@ int main(void)
   PASS([list disclosureTargetForKey:GWDirectionLeft onItem:plain plain:YES] == nil,
        "Left on a top level file does nothing");
   END_SET("S-CORE-067 Left and Right in a list open, close and move between rows")
+
+  START_SET("S-SHELL-420 every item in sight can be addressed alone")
+  NSString *many = [root stringByAppendingPathComponent:@"many"];
+  [files createDirectoryAtPath:many withIntermediateDirectories:YES attributes:nil error:NULL];
+  for (NSString *name in @[ @"one.txt", @"two.txt", @"three" ]) {
+    [files createFileAtPath:[many stringByAppendingPathComponent:name] contents:nil attributes:nil];
+  }
+  NSMutableArray *three = [NSMutableArray array];
+  for (NSString *name in @[ @"one.txt", @"three", @"two.txt" ]) {
+    [three addObject:[GWItem itemAtPath:[many stringByAppendingPathComponent:name]]];
+  }
+  GWItemCollectionController *collection = [[[GWItemCollectionController alloc] init] autorelease];
+  collection.items = three;
+  GWIconLayout *icons =
+      [[[GWIconLayout alloc] initWithFrame:NSMakeRect(0, 0, 400, 400)] autorelease];
+  icons.collection = collection;
+  [icons tileForVisibleSize:NSMakeSize(400, 400)];
+  CheckAccessibleItems(icons, three, "icon view");
+  list = ListOf(three);
+  [list reloadItems];
+  CheckAccessibleItems(list, three, "list view");
+  GWItemCollectionController *inColumn = [[[GWItemCollectionController alloc] init] autorelease];
+  inColumn.items = three;
+  GWColumnLayout *columns =
+      [[[GWColumnLayout alloc] initWithFrame:NSMakeRect(0, 0, 800, 400)] autorelease];
+  columns.collection = inColumn;
+  columns.rootPath = many;
+  columns.folderPath = many;
+  [columns reloadItems];
+  CheckAccessibleItems(columns, three, "column view");
+  END_SET("S-SHELL-420 every item in sight can be addressed alone")
 
   [files removeItemAtPath:root error:NULL];
   [pool release];
