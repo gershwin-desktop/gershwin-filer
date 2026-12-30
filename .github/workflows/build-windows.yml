@@ -364,9 +364,44 @@ jobs:
           $g = [System.Drawing.Graphics]::FromImage($bmp)
           $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
           $bmp.Save("$out\filer-windows.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          # A Filer that hangs while it starts is alive too, so staying alive
+          # proves little: its desktop or another window has to be on screen.
+          Add-Type -TypeDefinition @'
+            using System;
+            using System.Collections.Generic;
+            using System.Runtime.InteropServices;
+            public static class VisibleWindows {
+              delegate bool Visitor(IntPtr window, IntPtr context);
+              struct Rect { public int Left, Top, Right, Bottom; }
+              [DllImport("user32.dll")] static extern bool EnumWindows(Visitor visitor, IntPtr context);
+              [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+              [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Rect rect);
+              [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+              public static List<string> OfProcess(uint wanted) {
+                var found = new List<string>();
+                EnumWindows((window, context) => {
+                  uint process; Rect r;
+                  GetWindowThreadProcessId(window, out process);
+                  if (process == wanted && IsWindowVisible(window) && GetWindowRect(window, out r)
+                      && r.Right - r.Left > 32 && r.Bottom - r.Top > 32) {
+                    found.Add((r.Right - r.Left) + "x" + (r.Bottom - r.Top) + " at " + r.Left + "," + r.Top);
+                  }
+                  return true;
+                }, IntPtr.Zero);
+                return found;
+              }
+            }
+          '@
+          $windows = @([VisibleWindows]::OfProcess($p.Id))
+          Write-Host "Filer's visible windows: $($windows.Count)"
+          $windows | ForEach-Object { Write-Host "  $_" }
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           Get-Process Filer -ErrorAction SilentlyContinue | Stop-Process -Force
           Get-Content "$out\stdout.log","$out\stderr.log" -ErrorAction SilentlyContinue | Select-Object -First 200
+          if ($windows.Count -eq 0) {
+            Write-Host "Filer is running but shows no window"
+            exit 1
+          }
           if ($foreign.Count -gt 0) {
             Write-Host "DLLs loaded from outside the tree and Windows:"
             $foreign | ForEach-Object { Write-Host "  $_" }
@@ -420,6 +455,14 @@ jobs:
           chmod +x filer-wine-test.sh
           sudo env "PATH=/usr/lib/x86_64-linux-gnu/wine:$PATH" HOME=/root ./filer-wine-test.sh dist/Gershwin-Filer-Windows-*.zip 45 "$PWD/run-log-wine/filer-wine.png"
           sudo chown -R "$(id -u):$(id -g)" run-log-wine
+
+      # Nothing but Filer draws on this display: a picture of one color means
+      # that it runs without showing anything.
+      - name: Check that Filer shows something
+        run: |
+          colors=$(convert run-log-wine/filer-wine.png -format %k info:)
+          echo "Colors on the screen: $colors"
+          [ "$colors" -gt 1 ]
 
       - name: Upload Wine run log and screenshot
         if: always()
