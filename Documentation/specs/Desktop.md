@@ -379,7 +379,10 @@ Dock and the menu bar.
   from the stored dictionary so keys written elsewhere stay.  A change made
   by another tool (the System Preferences pane, the `defaults` tool) while
   Filer runs is followed at once.  An image that cannot be read shows no
-  picture; the chosen style is still saved.  A removed `backcolor` brings
+  picture; the chosen style is still saved.  A picture stored below
+  `/System/Library` is one the system came with and is looked for in the
+  system's Library, which on Windows is wherever the system was unpacked
+  (Core/t_PrefsDesktopBackground.m).  A removed `backcolor` brings
   back the one default colour (GWPreferencesDescriptions), which the layout,
   the desktop and the Preferences well all take through one conversion.
   Cards: Q-B-0208.  Test: Filer/t_BackgroundColor.m (the picture half

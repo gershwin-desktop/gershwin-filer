@@ -418,12 +418,28 @@ static NSString *const GroupCaptions[]
   return @{ @"red" : @0.37, @"green" : @0.40, @"blue" : @0.44, @"alpha" : @1.0 };
 }
 
++ (NSString *)picturePathForStoredPath:(NSString *)path systemLibrary:(NSString *)library
+{
+  NSString *prefix = @"/System/Library/";
+  if (![path hasPrefix:prefix]) {
+    return path;
+  }
+  return [library stringByAppendingPathComponent:[path substringFromIndex:[prefix length]]];
+}
+
 + (NSDictionary *)desktopBackgroundIn:(NSUserDefaults *)defaults
 {
   NSMutableDictionary *info = [NSMutableDictionary
       dictionaryWithObjectsAndKeys:@NO, @"usebackimage", @0, @"imagestyle",
                                    [self defaultDesktopBackgroundColor], @"backcolor", nil];
   [info addEntriesFromDictionary:[defaults dictionaryForKey:@"desktopinfo"]];
+  NSString *picture = [info objectForKey:@"imagepath"];
+  if ([picture isKindOfClass:[NSString class]]) {
+    NSString *library = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSSystemDomainMask,
+                                                             YES) firstObject];
+    [info setObject:[self picturePathForStoredPath:picture systemLibrary:library]
+             forKey:@"imagepath"];
+  }
   return info;
 }
 

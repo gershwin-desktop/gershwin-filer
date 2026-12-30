@@ -44,6 +44,15 @@ int main(void)
          "nothing stored reads as no picture, centered");
     PASS([[defaults dictionaryForKey:@"desktopinfo"] count] == 0, "reading writes nothing");
 
+    PASS_EQUAL([GWPreferencesDescriptions
+                   picturePathForStoredPath:@"/System/Library/Desktop Pictures/Blue.png"
+                              systemLibrary:@"D:/Filer/Library"],
+               @"D:/Filer/Library/Desktop Pictures/Blue.png",
+               "a picture of the system is found where the system is unpacked");
+    PASS_EQUAL([GWPreferencesDescriptions picturePathForStoredPath:@"/home/me/System/Library/a.png"
+                                                     systemLibrary:@"D:/Filer/Library"],
+               @"/home/me/System/Library/a.png", "any other picture stays where it is");
+
     [defaults setObject:@{@"iconsize" : @64, @"imagepath" : @"/old.png"} forKey:@"desktopinfo"];
     BackgroundCounter *counter = [BackgroundCounter new];
     [[NSNotificationCenter defaultCenter] addObserver:counter

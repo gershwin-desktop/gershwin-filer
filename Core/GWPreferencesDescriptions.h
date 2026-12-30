@@ -82,8 +82,13 @@ extern NSString *const GWLiveInspectorKey;
 /* The Desktop pane's Background tab (S-PREF-107): the keys of `desktopinfo`
  * the desktop follows (S-DESK-029), `usebackimage`, `imagepath`,
  * `imagestyle` and `backcolor` (red, green, blue, alpha).  Reading
- * defaults the missing ones and writes nothing. */
+ * defaults the missing ones, gives the picture where it is on this machine,
+ * and writes nothing. */
 + (NSDictionary *)desktopBackgroundIn:(NSUserDefaults *)defaults;
+/* A stored picture below /System/Library is one the system came with, and
+ * is looked for in the system's Library: on Windows the system is unpacked
+ * anywhere.  Any other path is given back as it is. */
++ (NSString *)picturePathForStoredPath:(NSString *)path systemLibrary:(NSString *)library;
 /* The one default `backcolor` record, for the desktop, its layout and the
  * Preferences window alike. */
 + (NSDictionary *)defaultDesktopBackgroundColor;
