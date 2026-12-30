@@ -215,7 +215,11 @@ int main(void)
                                                                 labelDirectories:@[]] autorelease];
     GWVolumes *volumes = [[[GWVolumes alloc] initWithSystem:GWSystemLinux
                                                  classifier:classifier] autorelease];
+    /* Linux has every tool but NextBSD's disk arbitration helper. */
     volumes.toolLocator = [[^NSString *(NSString *name) {
+      if ([name isEqual:@"gw-diskarb"]) {
+        return nil;
+      }
       return [@"/usr/bin" stringByAppendingPathComponent:name];
     } copy] autorelease];
     volumes.runner = [[^int(NSString *tool, NSArray *arguments, NSString **output) {
