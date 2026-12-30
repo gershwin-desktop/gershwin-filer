@@ -16,7 +16,10 @@
 
 /* How often the folder was quiet for the 50 ms that end a burst while the
  * files trickle1 to trickle<count> came: on a busy machine a sleep of 20 ms
- * takes longer than that now and then, and a report is due after each. */
+ * takes longer than that now and then, where the clock ticks every 10 ms
+ * always, and a report may be due after each: the folder counts as quiet
+ * after 50 ms, and the system hands a change over up to 25 ms late, so a gap
+ * of 25 ms on the disk can be seen as one of 50. */
 static int PausesInTrickle(NSString *folder, int count)
 {
   int pauses = 0;
@@ -28,7 +31,7 @@ static int PausesInTrickle(NSString *folder, int count)
       continue;
     }
     double written = (double)st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9;
-    if (before > 0 && written - before >= 0.05) {
+    if (before > 0 && written - before >= 0.025) {
       pauses++;
     }
     before = written;
