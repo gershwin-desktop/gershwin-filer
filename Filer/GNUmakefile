@@ -160,7 +160,10 @@ searchtool_STANDARD_INSTALL = no
 include $(GNUSTEP_MAKEFILES)/tool.make
 
 after-all::
-	$(ECHO_NOTHING)cp $(GNUSTEP_OBJ_DIR)/searchtool Filer.app/Resources/searchtool$(END_ECHO)
+	$(ECHO_NOTHING)cp $(GNUSTEP_OBJ_DIR)/searchtool$(EXEEXT) Filer.app/Resources/$(END_ECHO)
+
+# Windows has no sudo, and its disks are not device files.
+ifneq ($(GNUSTEP_TARGET_OS),mingw32)
 
 # The image writer runs as root through sudo (S-ISO-201), so it is plain C
 # with no libraries to find; it lives in the bundle like searchtool.
@@ -173,3 +176,4 @@ after-all::
 after-all::
 	$(ECHO_NOTHING)$(CC) -Wall -O2 -o Filer.app/Resources/gwvolumelabel \
 		GWVolumeLabelHelper.c$(END_ECHO)
+endif

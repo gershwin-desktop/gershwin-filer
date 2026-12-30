@@ -198,7 +198,12 @@ static NSString *Quoted(NSString *text)
 {
   if (self == [GWSearchController class]) {
     /* The helper ships inside the application bundle. */
-    NSString *helper = [[NSBundle mainBundle] pathForResource:@"searchtool" ofType:nil];
+#if defined(_WIN32)
+    NSString *type = @"exe";
+#else
+    NSString *type = nil;
+#endif
+    NSString *helper = [[NSBundle mainBundle] pathForResource:@"searchtool" ofType:type];
     if (helper != nil) {
       [GWMetadataQuery setHelperPath:helper];
     }
