@@ -7,5 +7,6 @@
 
 BOOL GWIsRootFolder(NSString *path)
 {
-  return [[path stringByDeletingLastPathComponent] isEqualToString:path];
+  /* No path at all is asked about too, and nil equals nothing. */
+  return path == nil || [[path stringByDeletingLastPathComponent] isEqualToString:path];
 }
