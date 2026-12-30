@@ -603,7 +603,11 @@ static NSSet *LaunchedBundlePaths(void)
   if (![list isKindOfClass:[NSArray class]]) {
     return paths;
   }
-  for (id info in list) {
+  /* By index: another workspace may answer with a remote list, which a
+   * for-in loop cannot walk. */
+  NSUInteger count = [list count];
+  for (NSUInteger i = 0; i < count; i++) {
+    id info = [list objectAtIndex:i];
     id path =
         [info isKindOfClass:[NSDictionary class]] ? [info objectForKey:@"NSApplicationPath"] : nil;
     if ([path isKindOfClass:[NSString class]]) {
