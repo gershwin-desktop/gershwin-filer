@@ -12,6 +12,29 @@
 #import "GWStallGuard.h"
 #import "Testing.h"
 #import <Foundation/Foundation.h>
+#include <sys/stat.h>
+
+/* How often the folder was quiet for the 50 ms that end a burst while the
+ * files trickle1 to trickle<count> came: on a busy machine a sleep of 20 ms
+ * takes longer than that now and then, and a report is due after each. */
+static int PausesInTrickle(NSString *folder, int count)
+{
+  int pauses = 0;
+  double before = 0;
+  for (int i = 1; i <= count; i++) {
+    struct stat st;
+    NSString *name = [NSString stringWithFormat:@"trickle%d", i];
+    if (stat([[folder stringByAppendingPathComponent:name] fileSystemRepresentation], &st) != 0) {
+      continue;
+    }
+    double written = (double)st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9;
+    if (before > 0 && written - before >= 0.05) {
+      pauses++;
+    }
+    before = written;
+  }
+  return pauses;
+}
 
 /* Runs the main loop until the test's condition holds or time is up. */
 static void SpinUntil(NSTimeInterval limit, BOOL (^done)(void))
@@ -172,9 +195,10 @@ int main(void)
     SpinUntil(0.8, ^BOOL {
       return NO;
     });
-    printf("trickle: %lu reports while it lasted, %lu in all\n", (unsigned long)during,
-           (unsigned long)[times count]);
-    PASS(during >= 2 && [times count] <= 12,
+    int pauses = PausesInTrickle(folder, 60);
+    printf("trickle: %lu reports while it lasted, %lu in all, %d pauses\n", (unsigned long)during,
+           (unsigned long)[times count], pauses);
+    PASS(during >= 2 && [times count] <= 12 + (NSUInteger)pauses,
          "a steady trickle of 60 changes shows progress in a few reports")
     [slow unwatch:token];
     [slow release];
