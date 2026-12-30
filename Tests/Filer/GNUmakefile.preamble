@@ -296,10 +296,6 @@ Support/SpringLoaderStubs.m_FILE_FLAGS += -fobjc-arc
 t_PreferencesWindow_OBJC_FILES += GWPreferencesWindow.m
 ../../Filer/GWPreferencesWindow.m_FILE_FLAGS += -fobjc-arc
 
-# (S-LOOK-400) The thumbnail setting is read by the thumbnail reader, built in
-# as it is, with ARC like the application.
-t_ThumbnailSetting_OBJC_FILES += GWThumbnails.m
-
 # (S-CORE-085) The drag picture is built in as it is, with ARC like the
 # application; the test stands in for the layout and the pictures.
 t_DragPicture_OBJC_FILES += GWDragPicture.m \
@@ -637,10 +633,10 @@ t_ThumbnailCache_OBJC_FILES += GWThumbnails.m
 # (S-LOOK-406) What a thumbnail costs, built in as it is.
 t_ThumbnailCosts_OBJC_FILES += GWThumbnails.m
 # The squares of thumbnails sit on shared offscreen pages, in every tool that builds them.
-$(foreach tool,t_ThumbnailOpenQuirks t_ThumbnailSetting t_ThumbnailAudio t_ThumbnailQuirksA4 \
+$(foreach tool,t_ThumbnailOpenQuirks t_ThumbnailAudio t_ThumbnailQuirksA4 \
   t_ThumbnailPieces t_ThumbnailPlugIn t_ThumbnailCache t_ThumbnailCosts,$(eval $(tool)_OBJC_FILES += GWImageAtlas.m))
 ../../Filer/GWImageAtlas.m_FILE_FLAGS += -fobjc-arc
-$(foreach tool,t_ThumbnailOpenQuirks t_ThumbnailSetting t_ThumbnailAudio t_ThumbnailQuirksA4 \
+$(foreach tool,t_ThumbnailOpenQuirks t_ThumbnailAudio t_ThumbnailQuirksA4 \
   t_ThumbnailPieces t_ThumbnailPlugIn t_ThumbnailCache t_ThumbnailCosts t_LookInsideFacts t_LookInsidePreviews t_LookInsidePanel \
   t_LookInsidePlugIn t_LookInsideSelection t_LookInsideZoom,$(eval $(tool)_OBJC_FILES += GWPreviewPlugIns.m))
 ../../Filer/GWPreviewPlugIns.m_FILE_FLAGS += -fobjc-arc

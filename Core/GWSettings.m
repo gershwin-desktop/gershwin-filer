@@ -29,6 +29,7 @@ static NSString *const ExtensionModeKey = @"GSFilenameExtensionDisplayMode";
 static NSString *const SpringDelayKey = @"SpringLoadedFoldersDelay";
 static NSString *const ScaleFactorKey = @"GSScaleFactor";
 static NSString *const IconSizeKey = @"iconsize";
+static NSString *const ThumbnailsKey = @"use_thumbnails";
 static NSString *const WrapsIconLabelsKey = @"FSNWrapsIconLabels";
 static NSString *const HistoryLimitKey = @"history_cache";
 static NSString *const MountNamesKey = @"GSReservedMountNames";
@@ -44,6 +45,9 @@ static const NSTimeInterval SpringDelayMaximum = 2.0;
    * draws, and reading a default is dear, so it is kept until the defaults
    * change (S-CORE-106).  -1: not read yet. */
   NSInteger _extensionMode;
+  /* Whether pictures show their content, asked for as often and kept the
+   * same way. */
+  NSInteger _thumbnails;
 }
 
 + (instancetype)sharedSettings
@@ -60,7 +64,7 @@ static const NSTimeInterval SpringDelayMaximum = 2.0;
   self = [super init];
   if (self != nil) {
     _defaults = defaults;
-    _extensionMode = -1;
+    [self forgetKept];
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(defaultsDidChange:)
                                                  name:NSUserDefaultsDidChangeNotification
@@ -78,7 +82,13 @@ static const NSTimeInterval SpringDelayMaximum = 2.0;
  * was kept. */
 - (void)defaultsDidChange:(NSNotification *)note
 {
+  [self forgetKept];
+}
+
+- (void)forgetKept
+{
   _extensionMode = -1;
+  _thumbnails = -1;
 }
 
 #pragma mark - Typed reads and the one write path
@@ -91,7 +101,7 @@ static const NSTimeInterval SpringDelayMaximum = 2.0;
   for (NSString *key in values) {
     [_defaults setObject:[values objectForKey:key] forKey:key];
   }
-  _extensionMode = -1;
+  [self forgetKept];
   [self announceGroup:group key:[values count] == 1 ? [[values allKeys] firstObject] : nil];
 }
 
@@ -135,7 +145,7 @@ static NSString *const MountNamesNotice = @"GSReservedMountNamesDidChangeNotific
   if ([[info objectForKey:GWSettingsSenderKey] intValue] == getpid()) {
     return;
   }
-  _extensionMode = -1;
+  [self forgetKept];
   if ([[notice name] isEqualToString:MountNamesNotice]) {
     /* The other tool already wrote the names; they carry no payload, so
      * re-read the file and tell the views as for a user change. */
@@ -231,6 +241,30 @@ static NSString *const MountNamesNotice = @"GSReservedMountNamesDidChangeNotific
     return 48;
   }
   return MIN(MAX([stored doubleValue], 16), 512);
+}
+
+- (void)setIconSize:(double)iconSize
+{
+  [self store:@(iconSize) forKey:IconSizeKey group:GWSettingsGroupViews];
+}
+
+- (BOOL)usesThumbnails
+{
+  if (_thumbnails < 0) {
+    id stored = [_defaults objectForKey:ThumbnailsKey];
+    _thumbnails = ![stored respondsToSelector:@selector(boolValue)] || [stored boolValue] ? 1 : 0;
+  }
+  return _thumbnails > 0;
+}
+
+- (void)setUsesThumbnails:(BOOL)usesThumbnails
+{
+  [self store:@(usesThumbnails) forKey:ThumbnailsKey group:GWSettingsGroupViews];
+}
+
+- (void)setWrapsIconLabels:(BOOL)wrapsIconLabels
+{
+  [self store:@(wrapsIconLabels) forKey:WrapsIconLabelsKey group:GWSettingsGroupViews];
 }
 
 - (BOOL)wrapsIconLabels

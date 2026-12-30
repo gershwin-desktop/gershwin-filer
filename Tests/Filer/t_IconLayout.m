@@ -306,7 +306,7 @@ int main(void)
   PASS(!tooMany && !stuck, "never more than two lines, and the first always advances");
   END_SET("S-VIEW-024 titles are shortened to two lines")
 
-  START_SET("S-PREF-104 with long names on one line a name loses its middle, at once")
+  START_SET("S-PREF-308 with long names on one line a name loses its middle, at once")
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
   NSDictionary *attributes = @{ NSFontAttributeName : [NSFont systemFontOfSize:12] };
   NSString *alphabet = @"abcdefghijklmnopqrstuvwxyz";
@@ -324,7 +324,7 @@ int main(void)
            [[lines lastObject] sizeWithAttributes:attributes].width <= room,
        "a name too long for a line keeps its start and end around an ellipsis, on one line");
   CGFloat oneLine = layout.grid.cellHeight;
-  /* As the Preferences window writes it. */
+  /* As View Options writes it. */
   [defaults setBool:YES forKey:@"FSNWrapsIconLabels"];
   [[NSNotificationCenter defaultCenter] postNotificationName:GWSettingsDidChangeNotification
                                                       object:nil
@@ -335,7 +335,7 @@ int main(void)
   PASS([LinesOf(layout, root, name) count] == 2 && layout.grid.cellHeight > oneLine,
        "switched back on, a shown view breaks it onto two lines again and its rows grow");
   [defaults removeObjectForKey:@"FSNWrapsIconLabels"];
-  END_SET("S-PREF-104 with long names on one line a name loses its middle, at once")
+  END_SET("S-PREF-308 with long names on one line a name loses its middle, at once")
 
   START_SET("S-VIEW-026 a title is measured once")
   layout = LayoutOf(@[ file ]);

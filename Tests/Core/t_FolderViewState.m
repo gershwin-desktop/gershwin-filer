@@ -11,6 +11,7 @@
 #import "GWDSStore.h"
 #import "GWFolderViewState.h"
 #import "GWItemInfo.h"
+#import "GWSettings.h"
 #import "Testing.h"
 #include <sys/stat.h>
 #include <unistd.h>
@@ -530,6 +531,55 @@ int main(void)
          "without it shares keep stores as other folders do")
     [quiet removeObjectForKey:@"DSDontWriteNetworkStores"];
     END_SET("S-VIEW-326 DSDontWriteNetworkStores keeps stores off network volumes")
+
+    START_SET("S-PREF-307 Use as Defaults shows a folder's options in every folder without its own")
+    for (NSString *name in @[ @"model", @"plain", @"own" ]) {
+      [fm createDirectoryAtPath:[root stringByAppendingPathComponent:name]
+          withIntermediateDirectories:YES
+                           attributes:nil
+                                error:NULL];
+    }
+    GWFolderViewState * (^stateOf)(NSString *) = ^(NSString *name) {
+      return [[GWFolderViewState alloc] initWithFolder:[root stringByAppendingPathComponent:name]
+                                               spatial:NO
+                                              defaults:defaults];
+    };
+    GWFolderViewState *own = stateOf(@"own");
+    [own setOption:@72 forKey:@"gridSpacing" ofRecord:GWViewRecordIcons];
+    [own saveWithBarSnapshot:nil];
+    PASS([own hasStoredOption:@"gridSpacing" ofRecord:GWViewRecordIcons],
+         "a saved option stays the folder's own")
+    GWFolderViewState *open = stateOf(@"plain");
+    GWFolderViewState *model = stateOf(@"model");
+    [model setOption:@96 forKey:@"iconSize" ofRecord:GWViewRecordIcons];
+    [model setOption:@"kind" forKey:@"arrangeBy" ofRecord:GWViewRecordIcons];
+    [model setOption:@NO forKey:@"showIconPreview" ofRecord:GWViewRecordIcons];
+    [model setOption:@140 forKey:@"scrollPositionY" ofRecord:GWViewRecordIcons];
+    [model useOptionsAsDefaultsOfRecord:GWViewRecordIcons];
+    PASS([[GWSettings sharedSettings] iconSize] == 96, "the icon size is the application's")
+    [open followDefaultOptions];
+    for (GWFolderViewState *state in @[ open, stateOf(@"plain") ]) {
+      PASS_EQUAL([state option:@"arrangeBy" ofRecord:GWViewRecordIcons], @"kind",
+                 "a folder with nothing stored, open or opened later, takes the arrangement")
+      PASS([[state option:@"showIconPreview" ofRecord:GWViewRecordIcons] boolValue] == NO,
+           "and the previews")
+      PASS([state option:@"scrollPositionY" ofRecord:GWViewRecordIcons] == nil,
+           "but not where the other is scrolled to")
+      PASS([state hasChosenOption:@"arrangeBy" ofRecord:GWViewRecordIcons] &&
+               ![state hasStoredOption:@"arrangeBy" ofRecord:GWViewRecordIcons],
+           "which makes it chosen, not stored")
+    }
+    PASS_EQUAL([stateOf(@"own") option:@"arrangeBy" ofRecord:GWViewRecordIcons], @"none",
+               "a folder with options of its own keeps them")
+    [open setOption:@14 forKey:@"textSize" ofRecord:GWViewRecordIcons];
+    [open saveWithBarSnapshot:nil];
+    [defaults removeObjectForKey:@"GWDefaultViewOptions"];
+    PASS_EQUAL([stateOf(@"plain") option:@"arrangeBy" ofRecord:GWViewRecordIcons], @"kind",
+               "the first change of such a folder stores the look it had")
+    for (NSString *key in @[ @"iconsize", @"use_thumbnails" ]) {
+      [defaults removeObjectForKey:key];
+    }
+    END_SET("S-PREF-307 Use as Defaults shows a folder's options in every folder without its own")
 
     RemoveFolder(root);
   }

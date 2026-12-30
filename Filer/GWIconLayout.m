@@ -55,7 +55,7 @@ NSColor *GWSelectionTextColor(BOOL active)
 
 NSImage *GWIconForItem(GWItem *item, CGFloat size)
 {
-  return GWIconForItemShowingPreview(item, size, YES);
+  return GWIconForItemShowingPreview(item, size, [[GWSettings sharedSettings] usesThumbnails]);
 }
 
 /* What -iconForFile: gives an item of the kind, without reading the item:
@@ -264,7 +264,7 @@ static NSString *MiddleShortened(NSString *text, NSDictionary *attributes, CGFlo
  * hyphen or underscore that keeps the first line within width, else as
  * many characters as fit; a second line that is too long loses its middle
  * to an ellipsis, so the end of the name still shows.  With wraps off the
- * name keeps to one line and loses its middle instead (S-PREF-104). */
+ * name keeps to one line and loses its middle instead (S-PREF-308). */
 static NSArray *PlateLines(NSString *name, NSDictionary *attributes, CGFloat width, BOOL wraps,
                            CGFloat *widest)
 {
@@ -548,7 +548,7 @@ static const NSUInteger WalkedLookups = 8;
 }
 
 /* Long names on one or two lines show at once in every shown view, the
- * desktop's included (S-PREF-104). */
+ * desktop's included (S-PREF-308). */
 - (void)settingDidChange:(NSNotification *)note
 {
   _wrapsKnown = NO;
@@ -747,8 +747,8 @@ static const NSUInteger WalkedLookups = 8;
   return room - 2 * GWPlateTitleMargin;
 }
 
-/* Whether a long name may take a second line: below the icon as the
- * Preferences say (S-PREF-104), always beside it. */
+/* Whether a long name may take a second line: below the icon as
+ * View Options say (S-PREF-308), always beside it. */
 - (BOOL)wrapsNames
 {
   if (!_wrapsKnown) {

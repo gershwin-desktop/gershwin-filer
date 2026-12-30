@@ -99,6 +99,9 @@ extern NSString *const GWViewTypeFlow;
 /* View options, as the panel and the test protocol set them. */
 - (id)viewOption:(NSString *)key ofRecord:(NSString *)code;
 - (void)setViewOption:(id)value forKey:(NSString *)key ofRecord:(NSString *)code;
+/* "Use as Defaults": the options shown become those of every folder that has
+ * none of its own (S-PREF-307). */
+- (void)useViewOptionsAsDefaults;
 - (NSArray *)visibleListColumns;
 - (void)setVisibleListColumns:(NSArray *)names;
 - (void)setBackgroundPicture:(NSString *)path;

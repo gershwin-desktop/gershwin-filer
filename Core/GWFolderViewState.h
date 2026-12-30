@@ -20,6 +20,10 @@ extern NSString *const GWViewRecordWindow; /* bwsp */
 extern NSString *const GWViewRecordIcons;  /* icvp */
 extern NSString *const GWViewRecordList;   /* lsvp */
 
+/* The defaults key of what "Use as Defaults" stored (S-PREF-307): per
+ * record code, the options of a folder with no such record of its own. */
+extern NSString *const GWDefaultViewOptionsKey;
+
 /* How often stored positions went to the file system, for the tests that
  * pin what making a state may read (S-VIEW-420). */
 typedef struct {
@@ -140,6 +144,17 @@ extern GWPositionReadCounts GWPositionReads;
 /* Whether the value of key came from a store or was set, not from the
  * default record Finder writes. */
 - (BOOL)hasStoredOption:(NSString *)key ofRecord:(NSString *)code;
+/* The same, or among the user's defaults for a folder with no record of its
+ * own (S-PREF-307). */
+- (BOOL)hasChosenOption:(NSString *)key ofRecord:(NSString *)code;
+
+/* "Use as Defaults" (S-PREF-307): what the folder shows under code, icvp or
+ * lsvp, is from now on shown by every folder that has no such record of its
+ * own.  The settings notice follows. */
+- (void)useOptionsAsDefaultsOfRecord:(NSString *)code;
+/* Takes the user's defaults again after they changed, for the records the
+ * folder does not have. */
+- (void)followDefaultOptions;
 /* The icon size a window of the folder draws, and the options panel shows: the stored one (16 at
  * least), else the application's appSize (S-VIEW-349). */
 - (double)iconSizeWithDefault:(double)appSize;

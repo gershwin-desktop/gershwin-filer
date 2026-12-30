@@ -2323,3 +2323,11 @@ add comments above this one
 /* File: GWClassicOpen.m */
 /* Comment: button */
 "Open in Blue" = "In Blue öffnen";
+
+/* File: GWViewOptionsPanel.m */
+/* Comment: view options */
+"Use as Defaults" = "Als Standard verwenden";
+
+/* File: GWViewOptionsPanel.m */
+/* Comment: view options */
+"Show long names on two lines" = "Lange Namen in zwei Zeilen anzeigen";

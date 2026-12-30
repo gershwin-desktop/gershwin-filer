@@ -480,6 +480,7 @@ static BOOL ItemsAreSorted(NSArray *items, GWSortKey key, BOOL natural)
   if (self != nil) {
     _textSize = 12;
     _iconSize = 16;
+    _showsIconPreview = YES;
     _rows = @[];
     _lastRow = 0;
     _records = [NSMapTable mapTableWithKeyOptions:NSPointerFunctionsStrongMemory |
@@ -629,6 +630,14 @@ static BOOL ItemsAreSorted(NSArray *items, GWSortKey key, BOOL natural)
 {
   return _sizeRoom > _sizeRoomLaidOut && _sizeRoom > [self storedWidthOf:@"size"] &&
          [_shownColumns containsObject:@"size"];
+}
+
+- (void)setShowsIconPreview:(BOOL)preview
+{
+  if (preview != _showsIconPreview) {
+    _showsIconPreview = preview;
+    [self setNeedsDisplay:YES];
+  }
 }
 
 - (void)setTextSize:(CGFloat)textSize
@@ -1938,7 +1947,7 @@ static NSString *CellTextFromFile(NSString *path, NSString * (^read)(void))
                       inRect:[self triangleRectOfRow:row]
                     selected:selected && active];
     }
-    GWDrawImageUpright(GWIconForItemInLayout(self, item, _iconSize, YES), icon,
+    GWDrawImageUpright(GWIconForItemInLayout(self, item, _iconSize, _showsIconPreview), icon,
                        dimmed ? GWDimmedFraction : 1.0);
     [[GWExtensionsManager sharedManager] drawBadgesForPath:item.path
                                                 inIconRect:icon

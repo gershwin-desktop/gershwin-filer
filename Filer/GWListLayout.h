@@ -33,6 +33,8 @@ static inline CGFloat GWListTextSize(CGFloat size)
 @property (nonatomic) CGFloat textSize;
 @property (nonatomic) CGFloat iconSize;
 @property (nonatomic) BOOL useRelativeDates;
+/* Whether a picture shows its content as its icon (S-LOOK-400). */
+@property (nonatomic) BOOL showsIconPreview;
 /* The lsvp "columns" dictionary: name -> {index, width, visible, ascending}. */
 @property (nonatomic, copy) NSDictionary *columns;
 @property (nonatomic, copy) NSString *sortColumn;

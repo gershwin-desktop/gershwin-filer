@@ -847,10 +847,13 @@ pictures settles in well under a second of CPU (measured on the earlier Workspac
 about 0.35 s for 35 ticks; Misc/t_Thumbnails.m uses a generous bound).
 
 - **S-LOOK-400** Thumbnails are used for picture files (and audio with cover
-  art) in the icon and list layouts when the setting `use_thumbnails` is on
-  and "Show icon preview" is on for the folder.  With either off the type icon
-  shows (S-VIEW-009).  Turning the setting on or off changes all open windows
-  at once.  Cards: none.  Test: unit `Tests/Filer/t_ThumbnailSetting.m` (the setting; the folder option and the windows refresh are not covered).
+  art) in the icon and list layouts when "Show icon preview" is on for the
+  folder; with it off the type icon shows (S-VIEW-009).  A folder that does
+  not say, and what is no folder window (Look Inside, Get Info, the desktop),
+  follow the setting `use_thumbnails`, on by default (S-PREF-307); changing
+  it changes all open windows at once.  Cards: none.  Test: unit
+  `Tests/Core/t_Settings.m` (the setting) and `t_FolderViewState.m` (the
+  folder's own option).
 - **S-LOOK-401** The store is one folder, `Thumbnails` in the user's Library
   folder, with PNG files of one pixel size (512 points at the desktop's scale
   factor, the largest an icon is ever drawn) and an index property list named
@@ -1418,7 +1421,8 @@ behaviour as a window is S-VIEW-308; its content is here.
 - **S-PREF-301** Icon view pane: Icon size slider 16 to 512 (the size the
   window draws, 48 by default, shown in its label: "Icon size: 48 x 48"),
   Grid spacing slider 54 to 100, Text size pop-up 10 to 16, Label position
-  pop-up (Bottom or Right), Show item info, Show icon preview, Arrange By
+  pop-up (Bottom or Right), Show item info, Show icon preview, Show long
+  names on two lines (S-PREF-308), Arrange By
   (None, Snap to Grid, Name, Kind, Date Modified, Date Created, Size, Label),
   Background pop-up (White, Color, Picture; the color well, or the picture
   well and its chooser, appear below it once the background is not white).  Ranges are clamped to
@@ -1434,11 +1438,12 @@ behaviour as a window is S-VIEW-308; its content is here.
 - **S-PREF-302** List view pane: Text size pop-up 10 to 16, Icon size (Small
   16, Large 32), the columns that can be ticked in Finder's order (Date
   Modified, Date Created, Date Last Opened, Size, Kind, Label, Version,
-  Comments; the Name column is always shown), Use relative dates, Calculate
-  all sizes.  Cards: none.  Test: Misc/t_ViewOptionsPanel.m,
+  Comments; the Name column is always shown), Show icon preview, Use relative
+  dates, Calculate all sizes.  Cards: none.  Test: Misc/t_ViewOptionsPanel.m,
   Viewers/t_ListView.m (Calculate all sizes).
 - **S-PREF-303** Column view pane: Text size 10 to 16 (default 12), Show icons,
-  Show icon preview (no effect while icons are off), Show preview column,
+  Show icon preview (no effect while icons are off; `use_thumbnails` until
+  chosen), Show preview column,
   Arrange By (None, Name, Kind, Date Modified, Date Created, Size, Label).
   These are one set for every folder, kept once in the application's defaults
   and shared by every column view, which follow a change at once; they are not
@@ -1480,6 +1485,31 @@ behaviour as a window is S-VIEW-308; its content is here.
   Q-C-0246, Q-C-0251 (isolate-external, libs-gui drafts G7 and G1).  Test:
   Viewers/t_FrontWindow.m (Q-C-0251), Misc/t_ViewOptionsPanel.m (the place
   survives closing).
+
+- **S-PREF-307** "Use as Defaults", at the bottom right of the icon and the
+  list pane, makes what the window shows under that view the look of every
+  folder that has no such options of its own; open windows of such folders
+  follow at once, and a folder with its own keeps them.  What is stored:
+  `iconsize` (icon view) and `use_thumbnails` (Show icon preview, both
+  views), which the desktop follows as well (S-DESK-024),
+  `default_sortorder` when the view is arranged or sorted by a key, and
+  everything else under the record's code in the dictionary
+  `GWDefaultViewOptions`, but not where the one folder is scrolled to.  The
+  first change to a folder that shows the defaults stores them with it, so
+  its look is kept when the defaults change later (S-VIEW-349).  The column
+  view has no button: its options are every folder's (S-PREF-303).  The rest
+  of the desktop's look does not follow, as its icons' places depend on it.
+  Decided (user): these settings were panes of the Preferences before.
+  Cards: none.  Test: unit `Tests/Core/t_FolderViewState.m` and
+  `Tests/Filer/t_ViewOptionsPanel.m`.
+- **S-PREF-308** "Show long names on two lines" (`FSNWrapsIconLabels`,
+  default on) is one setting for every icon view and the desktop, shown in
+  the icon pane, as a folder's record has no place for it; dimmed while the
+  label is beside the icon, where a name always has two lines.  Off, a long
+  name keeps to one line and loses its middle to an ellipsis, and the rows
+  of icons are a line lower, as in the earlier Workspace; every shown view
+  follows at once.  Cards: none.  Test: unit `Tests/Filer/t_IconLayout.m`,
+  `Tests/Filer/t_ViewOptionsPanel.m`.
 
 ### 3.5 History and default applications
 

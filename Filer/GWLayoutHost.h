@@ -90,7 +90,9 @@ NSColor *GWSelectionTextColor(BOOL active);
 @end
 
 /* The picture of an item at a square size; cached by kind and extension
- * so a folder of thousands of files asks the system a handful of times. */
+ * so a folder of thousands of files asks the system a handful of times.  A
+ * picture shows its content unless the user turned thumbnails off
+ * (S-LOOK-400). */
 NSImage *GWIconForItem(GWItem *item, CGFloat size);
 /* The picture of an item a layout draws.  An item whose decoration (label,
  * alias flag, own icon) is not read yet shows its plain type picture and is

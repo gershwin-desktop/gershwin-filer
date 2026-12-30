@@ -110,7 +110,8 @@ NSDictionary *GWColumnViewOptions(void)
   return @{
     @"textSize" : @(MIN(16, MAX(10, textSize))),
     @"showsIcons" : DefaultValue(ColumnShowIconsKey, @YES),
-    @"showsIconPreview" : DefaultValue(ColumnShowIconPreviewKey, @YES),
+    @"showsIconPreview" :
+        DefaultValue(ColumnShowIconPreviewKey, @([[GWSettings sharedSettings] usesThumbnails])),
     @"showsPreviewColumn" : DefaultValue(ColumnShowPreviewKey, @YES),
     @"columnWidth" : DefaultValue(ColumnWidthKey, @205),
     @"arrangement" : arrangement,
@@ -451,6 +452,11 @@ void GWSetColumnViewDefault(NSString *key, id value)
   else {
     [self buildListPane];
   }
+  /* The column view's options are every folder's already (S-PREF-303). */
+  if (![type isEqualToString:@"column"]) {
+    [self separator];
+    [self addDefaultsButton];
+  }
   _y += 12;
   [self fitHeight:_y];
   [_content setFrame:[[self contentView] bounds]];
@@ -485,6 +491,11 @@ void GWSetColumnViewDefault(NSString *key, id value)
   [self checkbox:GWLocalizedNoop(@"Show icon preview", @"view options")
           action:@selector(iconPreviewChanged:)
             name:@"iconPreview"];
+  /* One setting for every icon view, as a folder's record has no place for
+   * it (S-PREF-308). */
+  [self checkbox:GWLocalizedNoop(@"Show long names on two lines", @"view options")
+          action:@selector(wrapNamesChanged:)
+            name:@"wrapNames"];
   [self popUp:Column(Arrangements(YES), 1)
         label:GWLocalizedNoop(@"Arrange by:", @"view options")
        action:@selector(arrangeChanged:)
@@ -521,6 +532,22 @@ void GWSetColumnViewDefault(NSString *key, id value)
   _y += 48;
 }
 
+/* At the right edge under the options, as wide as its title (S-PREF-307). */
+- (void)addDefaultsButton
+{
+  NSButton *button = [self button:GWLocalizedNoop(@"Use as Defaults", @"view options")
+                             type:NSMomentaryPushInButton
+                               at:Margin
+                            width:100
+                           action:@selector(useAsDefaults:)
+                             name:@"defaults"];
+  [button setBezelStyle:NSRoundedBezelStyle];
+  [button sizeToFit];
+  [button setFrameOrigin:NSMakePoint([self contentWidth] - Margin - NSWidth([button frame]), _y)];
+  [button setAutoresizingMask:NSViewMinXMargin];
+  _y += NSHeight([button frame]);
+}
+
 - (void)buildListPane
 {
   [self popUp:[self textSizeTitles]
@@ -546,6 +573,9 @@ void GWSetColumnViewDefault(NSString *key, id value)
     [box setFrame:frame];
   }
   [self separator];
+  [self checkbox:GWLocalizedNoop(@"Show icon preview", @"view options")
+          action:@selector(iconPreviewChanged:)
+            name:@"iconPreview"];
   [self checkbox:GWLocalizedNoop(@"Use relative dates", @"view options")
           action:@selector(relativeDatesChanged:)
             name:@"relative"];
@@ -631,6 +661,9 @@ void GWSetColumnViewDefault(NSString *key, id value)
     [[self control:@"label"] selectItemAtIndex:[[self icon:@"labelOnBottom"] boolValue] ? 0 : 1];
     [self setState:[[self icon:@"showItemInfo"] boolValue] of:@"itemInfo"];
     [self setState:[[self icon:@"showIconPreview"] boolValue] of:@"iconPreview"];
+    [self setState:[[GWSettings sharedSettings] wrapsIconLabels] of:@"wrapNames"];
+    /* Beside the icon a name always has two lines (S-PREF-308). */
+    [[self control:@"wrapNames"] setEnabled:[[self icon:@"labelOnBottom"] boolValue]];
     [self selectArrangement:[self icon:@"arrangeBy"] grid:YES];
     NSInteger background = [[self icon:@"backgroundType"] integerValue];
     [[self control:@"background"] selectItemAtIndex:background];
@@ -665,6 +698,7 @@ void GWSetColumnViewDefault(NSString *key, id value)
       [self setState:[shown containsObject:[column firstObject]]
                   of:[@"column." stringByAppendingString:[column firstObject]]];
     }
+    [self setState:[[self list:@"showIconPreview"] boolValue] of:@"iconPreview"];
     [self setState:[[self list:@"useRelativeDates"] boolValue] of:@"relative"];
     [self setState:[[self list:@"calculateAllSizes"] boolValue] of:@"sizes"];
   }
@@ -751,7 +785,23 @@ void GWSetColumnViewDefault(NSString *key, id value)
 
 - (void)iconPreviewChanged:(NSButton *)sender
 {
-  [self setIcon:@([sender state] == NSOnState) forKey:@"showIconPreview"];
+  NSNumber *shows = @([sender state] == NSOnState);
+  if ([_viewer.viewType isEqualToString:@"icon"]) {
+    [self setIcon:shows forKey:@"showIconPreview"];
+  }
+  else {
+    [self setList:shows forKey:@"showIconPreview"];
+  }
+}
+
+- (void)wrapNamesChanged:(NSButton *)sender
+{
+  [[GWSettings sharedSettings] setWrapsIconLabels:[sender state] == NSOnState];
+}
+
+- (void)useAsDefaults:(id)sender
+{
+  [_viewer useViewOptionsAsDefaults];
 }
 
 - (void)arrangeChanged:(NSPopUpButton *)sender

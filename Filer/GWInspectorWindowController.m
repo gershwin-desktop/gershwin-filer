@@ -246,7 +246,7 @@ static NSString *SectionTitle(NSUInteger index)
   [_well setImage:GWCustomIconForItem(item, 32)
                       ?: (_info.isVolumeRoot ? GWVolumePictureForPath(_path) ?: GWThemeHardDiskPicture()
                                              : nil)
-                      ?: GWIconForItemShowingPreview(item, 32, YES)
+                      ?: GWIconForItem(item, 32)
                       ?: [[NSWorkspace sharedWorkspace] iconForFile:_path]];
   [_well setPath:_path];
   [_well setEditable:GWCanChangeCustomIcon(_path)];

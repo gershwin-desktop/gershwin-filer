@@ -110,6 +110,18 @@ static NSDictionary *DefaultRecord(NSString *code)
   };
 }
 
+/* What "Use as Defaults" stored: per record code, the options a folder with
+ * no such record of its own shows (S-PREF-307). */
+NSString *const GWDefaultViewOptionsKey = @"GWDefaultViewOptions";
+
+/* The options that are no matter of taste for other folders: where one
+ * folder is scrolled to. */
+static BOOL IsOwnOption(NSString *key)
+{
+  return [key hasPrefix:@"scrollPosition"] || [key hasPrefix:@"gridOffset"] ||
+         [key isEqualToString:@"viewOptionsVersion"];
+}
+
 static NSArray *RecordCodes(void)
 {
   return @[ GWViewRecordWindow, GWViewRecordIcons, GWViewRecordList ];
@@ -590,11 +602,67 @@ static NSString *FileSystemTypeOfPath(NSString *path)
   _changedKeys = [NSMutableDictionary dictionary];
   _storedKeys = [NSMutableDictionary dictionary];
   for (NSString *code in RecordCodes()) {
-    [_values setObject:[DefaultRecord(code) mutableCopy] forKey:code];
+    [_values setObject:[self recordOfPlainFolder:code] forKey:code];
     [_changedKeys setObject:[NSMutableSet set] forKey:code];
     [_storedKeys setObject:[NSMutableSet set] forKey:code];
   }
   return self;
+}
+
+/* What a folder with no record of its own shows: the format's defaults
+ * under the user's (S-PREF-307). */
+- (NSMutableDictionary *)recordOfPlainFolder:(NSString *)code
+{
+  NSMutableDictionary *record = [DefaultRecord(code) mutableCopy];
+  if ([record objectForKey:@"showIconPreview"] != nil) {
+    [record setObject:@([[GWSettings sharedSettings] usesThumbnails]) forKey:@"showIconPreview"];
+  }
+  id chosen = [[_defaults dictionaryForKey:GWDefaultViewOptionsKey] objectForKey:code];
+  if ([chosen isKindOfClass:[NSDictionary class]]) {
+    [record addEntriesFromDictionary:chosen];
+  }
+  return record;
+}
+
+/* Whether the folder has options of its own under code, stored or changed
+ * and not yet saved. */
+- (BOOL)hasOwnRecord:(NSString *)code
+{
+  return
+      [[_storedKeys objectForKey:code] count] > 0 || [[_changedKeys objectForKey:code] count] > 0;
+}
+
+- (void)followDefaultOptions
+{
+  for (NSString *code in @[ GWViewRecordIcons, GWViewRecordList ]) {
+    if (![self hasOwnRecord:code]) {
+      [_values setObject:[self recordOfPlainFolder:code] forKey:code];
+    }
+  }
+}
+
+- (void)useOptionsAsDefaultsOfRecord:(NSString *)code
+{
+  NSMutableDictionary *options = [NSMutableDictionary dictionary];
+  NSDictionary *values = [_values objectForKey:code];
+  for (NSString *key in values) {
+    if (!IsOwnOption(key)) {
+      [options setObject:[values objectForKey:key] forKey:key];
+    }
+  }
+  GWSettings *settings = [GWSettings sharedSettings];
+  /* These two have settings of their own, which the desktop and the icons
+   * outside folder windows follow as well. */
+  settings.usesThumbnails = [[options objectForKey:@"showIconPreview"] boolValue];
+  [options removeObjectForKey:@"showIconPreview"];
+  if ([code isEqualToString:GWViewRecordIcons]) {
+    settings.iconSize = [self iconSizeWithDefault:settings.iconSize];
+    [options removeObjectForKey:@"iconSize"];
+  }
+  NSMutableDictionary *all = [[_defaults dictionaryForKey:GWDefaultViewOptionsKey] mutableCopy]
+                                 ?: [NSMutableDictionary dictionary];
+  [all setObject:options forKey:code];
+  [settings setValues:@{ GWDefaultViewOptionsKey : all } forGroup:GWSettingsGroupViews];
 }
 
 - (instancetype)initReadingFolder:(NSString *)path
@@ -676,6 +744,11 @@ static NSString *FileSystemTypeOfPath(NSString *path)
   for (NSString *code in RecordCodes()) {
     NSDictionary *stored = [store plistForName:name code:code];
     if (stored != nil) {
+      if ([[_storedKeys objectForKey:code] count] == 0) {
+        /* A folder with options of its own is not touched by the user's
+         * defaults, also where its record lacks a key (S-PREF-307). */
+        [_values setObject:[DefaultRecord(code) mutableCopy] forKey:code];
+      }
       [[_values objectForKey:code] addEntriesFromDictionary:stored];
       [[_storedKeys objectForKey:code] addObjectsFromArray:[stored allKeys]];
       _haveWindowRecord = _haveWindowRecord || [code isEqualToString:GWViewRecordWindow];
@@ -933,6 +1006,15 @@ static NSString *FileSystemTypeOfPath(NSString *path)
          [[_changedKeys objectForKey:code] containsObject:key];
 }
 
+- (BOOL)hasChosenOption:(NSString *)key ofRecord:(NSString *)code
+{
+  if ([self hasOwnRecord:code]) {
+    return [self hasStoredOption:key ofRecord:code];
+  }
+  id chosen = [[_defaults dictionaryForKey:GWDefaultViewOptionsKey] objectForKey:code];
+  return [chosen isKindOfClass:[NSDictionary class]] && [chosen objectForKey:key] != nil;
+}
+
 - (double)iconSizeWithDefault:(double)appSize
 {
   if (![self hasStoredOption:@"iconSize" ofRecord:GWViewRecordIcons]) {
@@ -1058,9 +1140,11 @@ static NSString *FileSystemTypeOfPath(NSString *path)
     if ([changed count] == 0) {
       continue;
     }
-    /* Defaults, then what is stored now, then ours (S-VIEW-328). */
-    NSMutableDictionary *record = [DefaultRecord(code) mutableCopy];
+    /* Defaults, then what is stored now, then ours (S-VIEW-328).  A first
+     * record takes the user's defaults the folder showed (S-PREF-307). */
     NSDictionary *stored = [store plistForName:name code:code];
+    NSMutableDictionary *record =
+        stored != nil ? [DefaultRecord(code) mutableCopy] : [self recordOfPlainFolder:code];
     if (stored != nil) {
       [record addEntriesFromDictionary:stored];
     }
@@ -1194,6 +1278,10 @@ static NSString *FileSystemTypeOfPath(NSString *path)
   BOOL folderReachable = !_folderUnread && ![GWStallGuard isStalledAtPath:_path];
   if (folderReachable && [self recordsChanged] && [self saveRecordsWithBars:bars ?: @{}]) {
     for (NSString *code in RecordCodes()) {
+      /* The record written is whole and the folder's own from now on. */
+      if ([[_changedKeys objectForKey:code] count] > 0) {
+        [[_storedKeys objectForKey:code] addObjectsFromArray:[[_values objectForKey:code] allKeys]];
+      }
       [[_changedKeys objectForKey:code] removeAllObjects];
     }
     _hadViewStyle = (_hadViewStyle || _viewStyleChanged) && !_dropViewStyle;

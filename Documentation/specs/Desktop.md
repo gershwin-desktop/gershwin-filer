@@ -287,7 +287,7 @@ Dock and the menu bar.
   fallback for the time before the folder has a store (keys `iconsize`,
   `labeltxtsize`, `iconposition`, `fsn_info_type`, `ext_info_type`) and
   holds the background alone (S-DESK-029).  With neither the icon size is
-  the app's (`iconsize`, set by the Icons preferences slider, S-PREF-104),
+  the app's (`iconsize`, set by "Use as Defaults" in View Options, S-PREF-307),
   as for every folder without a size of its own (S-VIEW-349), so a new
   account shows 48-point icons with 12-point names, never a folder
   window's 64-point default.  A change of the app's size shows on

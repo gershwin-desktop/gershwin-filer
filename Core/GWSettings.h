@@ -67,11 +67,15 @@ typedef NS_ENUM(NSInteger, GWExtensionDisplayMode) {
 
 /* iconsize: the icon size of a folder whose record has none, 16 to 512,
  * 48 when unset (Core.md 3.3, S-VIEW-349). */
-@property (nonatomic, readonly) double iconSize;
+@property (nonatomic) double iconSize;
+
+/* use_thumbnails: whether a picture shows its content as its icon where no
+ * folder says otherwise (S-LOOK-400); on when unset. */
+@property (nonatomic) BOOL usesThumbnails;
 
 /* FSNWrapsIconLabels: whether a name too long for a line below its icon
- * goes on to a second line; on when unset (S-PREF-104). */
-@property (nonatomic, readonly) BOOL wrapsIconLabels;
+ * goes on to a second line; on when unset (S-PREF-308). */
+@property (nonatomic) BOOL wrapsIconLabels;
 
 /* history_cache: how many folders a browsing window remembers for Back,
  * Forward and the History window; 20 when unset or under 4 (S-PREF-109). */

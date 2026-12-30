@@ -206,7 +206,7 @@ them.
   second line that is too long loses its middle to an ellipsis, with no space
   before it, so the end of the name still shows.  Below a desktop icon a line
   is at most 114 points wide, so a name keeps to its column.  With "Show
-  long names on two lines" off (S-PREF-104) a name below its icon keeps to
+  long names on two lines" off (S-PREF-308) a name below its icon keeps to
   one line, losing its middle to an ellipsis, and the cell holds one line.
   Cards: Q-A-0222, Q-A-0223.  Test: unit `Tests/Filer/t_IconLayout.m`
   and `t_DesktopHit.m`; contract `Shell/t_DesktopLook.m`.
@@ -217,7 +217,7 @@ them.
   (at least 120) less 7.  A longer name is broken and shortened as
   S-VIEW-024 says, never drawn into the next cell, at every icon and text
   size, grid spacing and scale.  A selected name shortened on one line
-  (long names on one line, S-PREF-104) shows whole on that line, centred
+  (long names on one line, S-PREF-308) shows whole on that line, centred
   where it was: its plate grows to the whole name, is drawn after every
   other name over the background put back under it, with its opaque
   selection pill, and a click or band there takes it, as the same plate

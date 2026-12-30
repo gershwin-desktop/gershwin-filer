@@ -15,7 +15,7 @@
 #import <GWCore/GWCore.h>
 
 /* The thumbnail of item drawn into a square of size, or nil: no picture
- * for this item, thumbnails are off, or the picture is still being made.
+ * for this item, or the picture is still being made.
  * Asking is the request: a view asks for the items it draws, so pictures
  * are made only for what is shown, and asking again for one that waits
  * puts it ahead of the others. */
@@ -29,8 +29,6 @@ extern NSString *const GWThumbnailsDidArriveNotification;
 extern NSString *const GWThumbnailPathsKey;
 
 @interface GWThumbnails : NSObject
-/* Whether picture files get thumbnails (`use_thumbnails`, S-LOOK-400). */
-+ (BOOL)enabled;
 /* Gives up the pictures still waiting for these items (GWItem): a view
  * calls it for items that left its viewport and margin, or when it closes.
  * A picture already being made still arrives; a given-up one is asked for

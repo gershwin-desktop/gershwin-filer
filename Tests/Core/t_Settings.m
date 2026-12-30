@@ -149,6 +149,15 @@ int main(void)
          "corrections are not written back")
     END_SET("values and corrections")
 
+    START_SET("S-LOOK-400 thumbnails are on unless turned off")
+    PASS(settings.usesThumbnails, "on by default")
+    [defaults setObject:@NO forKey:@"use_thumbnails"];
+    PASS(!settings.usesThumbnails, "another program's change is followed")
+    settings.usesThumbnails = YES;
+    PASS(settings.usesThumbnails && [[defaults objectForKey:@"use_thumbnails"] isEqual:@YES],
+         "and the user's stored")
+    END_SET("S-LOOK-400 thumbnails are on unless turned off")
+
     START_SET("S-CORE-106 the extension mode is kept until the defaults change")
     MemoryDefaults *counted = [[MemoryDefaults alloc] init];
     GWSettings *kept = [[GWSettings alloc] initWithDefaults:counted];

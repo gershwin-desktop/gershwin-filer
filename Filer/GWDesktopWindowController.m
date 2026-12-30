@@ -182,7 +182,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
              selector:@selector(defaultsChanged:)
                  name:NSUserDefaultsDidChangeNotification
                object:nil];
-  /* The Icons preferences announce the app's icon size here at once, the
+  /* "Use as Defaults" announces the app's icon size here at once, the
    * defaults notice follows only when the defaults are next saved. */
   [center addObserver:self
              selector:@selector(settingChanged:)
@@ -385,28 +385,43 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   return GWDesktopIconSize(own, info, [[GWSettings sharedSettings] iconSize]);
 }
 
+/* An option of the Desktop folder's own record.  The user's defaults for
+ * folder windows (S-PREF-307) are not the desktop's: other than its icon size
+ * and previews it keeps its look, on which its icons' places depend. */
+- (id)iconOption:(NSString *)key
+{
+  NSString *icons = GWViewRecordIcons;
+  if ([_state hasStoredOption:key ofRecord:icons]) {
+    return [_state option:key ofRecord:icons];
+  }
+  if ([key isEqualToString:@"showIconPreview"]) {
+    return @([[GWSettings sharedSettings] usesThumbnails]);
+  }
+  return [[GWFolderViewState defaultRecordForCode:icons] objectForKey:key];
+}
+
 /* The Desktop folder's own store first, the desktopinfo default for the
  * time before it has one (S-DESK-024). */
 - (void)applyIconOptions
 {
   NSDictionary *info = [[NSUserDefaults standardUserDefaults] dictionaryForKey:DesktopInfoKey];
-  NSString *icons = GWViewRecordIcons;
-  CGFloat textSize = [[_state option:@"textSize" ofRecord:icons] doubleValue];
+  CGFloat textSize = [[self iconOption:@"textSize"] doubleValue];
   if (!_state.hasStoredState && [info objectForKey:@"labeltxtsize"] != nil) {
     textSize = [[info objectForKey:@"labeltxtsize"] doubleValue];
   }
   _layout.iconSize = [self chosenIconSize];
   _layout.textSize = textSize >= 8 ? textSize : 12;
-  _layout.gridSpacing = [[_state option:@"gridSpacing" ofRecord:icons] doubleValue];
-  _layout.labelOnRight = ![[_state option:@"labelOnBottom" ofRecord:icons] boolValue];
+  _layout.gridSpacing = [[self iconOption:@"gridSpacing"] doubleValue];
+  _layout.labelOnRight = ![[self iconOption:@"labelOnBottom"] boolValue];
   if (!_state.hasStoredState) {
     _layout.labelOnRight = [[info objectForKey:@"iconposition"] integerValue] == 1;
   }
-  _layout.showItemInfo = [[_state option:@"showItemInfo" ofRecord:icons] boolValue];
+  _layout.showsIconPreview = [[self iconOption:@"showIconPreview"] boolValue];
+  _layout.showItemInfo = [[self iconOption:@"showItemInfo"] boolValue];
   [self applyStoredPlaces:_state.iconPositions];
 }
 
-/* The app's icon size, moved in the Icons preferences or written by
+/* The app's icon size, set by "Use as Defaults" or written by
  * another tool, shows at once.  Stored places keep their cells: each takes
  * the same cell of the new grid, so larger icons never overlap and a
  * column that no longer fits goes on in the next, in the same order; the
@@ -443,8 +458,12 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
 
 - (void)settingChanged:(NSNotification *)note
 {
-  if ([[[note userInfo] objectForKey:GWSettingsKeyKey] isEqual:@"iconsize"]) {
+  NSString *key = [[note userInfo] objectForKey:GWSettingsKeyKey];
+  if ([key isEqual:@"iconsize"]) {
     [self followIconSize];
+  }
+  else if ([key isEqual:@"use_thumbnails"]) {
+    _layout.showsIconPreview = [[self iconOption:@"showIconPreview"] boolValue];
   }
 }
 

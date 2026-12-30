@@ -553,9 +553,7 @@ NSImage *GWInspectorPreviewImage(GWItemInfo *info)
       return page;
     }
   }
-  NSImage *image = item != nil && item.kind != GWItemKindFolder
-                       ? GWIconForItemShowingPreview(item, 128, YES)
-                       : nil;
+  NSImage *image = item != nil && item.kind != GWItemKindFolder ? GWIconForItem(item, 128) : nil;
   /* The picture that fits 128 points best, so a folder or an application is
    * drawn from its large picture, not a small one stretched. */
   return GWImageAtNativeSize(image ?: [[NSWorkspace sharedWorkspace] iconForFile:path], 128,

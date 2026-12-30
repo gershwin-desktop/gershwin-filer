@@ -1006,10 +1006,11 @@ static NSDictionary *SortKeyNames(void)
   NSString *list = GWViewRecordList;
   _listLayout.textSize = GWListTextSize([[_state option:@"textSize" ofRecord:list] doubleValue]);
   _listLayout.iconSize = [[_state option:@"iconSize" ofRecord:list] doubleValue] >= 32 ? 32 : 16;
+  _listLayout.showsIconPreview = [[_state option:@"showIconPreview" ofRecord:list] boolValue];
   _listLayout.useRelativeDates = [[_state option:@"useRelativeDates" ofRecord:list] boolValue];
   /* Columns another application stored by default would bring its widths;
    * a folder with no columns of its own shows the list's (S-VIEW-105). */
-  _listLayout.columns = [_state hasStoredOption:@"columns" ofRecord:list]
+  _listLayout.columns = [_state hasChosenOption:@"columns" ofRecord:list]
                             ? ([_state option:@"columns" ofRecord:list] ?: @{})
                             : @{};
   _listLayout.sortColumn = [_state option:@"sortColumn" ofRecord:list] ?: @"name";
@@ -1074,6 +1075,36 @@ static NSDictionary *SortKeyNames(void)
   else {
     [self applyListOptions];
   }
+  [self tile];
+  [self refreshFolderSizes];
+  [self updateChrome];
+  [self touch];
+}
+
+/* What the window shows is the default of every folder without options of
+ * its own, open or not (S-PREF-307). */
+- (void)useViewOptionsAsDefaults
+{
+  BOOL icons = [_viewType isEqualToString:GWViewTypeIcon];
+  NSString *code = icons ? GWViewRecordIcons : GWViewRecordList;
+  if (!icons && ![_state hasChosenOption:@"columns" ofRecord:code]) {
+    [_state setOption:[_listLayout effectiveColumns] forKey:@"columns" ofRecord:code];
+  }
+  /* The order of what no folder arranges, as on the desktop. */
+  NSNumber *order = [SortKeyNames()
+      objectForKey:[_state option:icons ? @"arrangeBy" : @"sortColumn" ofRecord:code] ?: @""];
+  if (order != nil) {
+    [[GWSettings sharedSettings] setDefaultSortKey:(GWSortKey)[order integerValue]];
+  }
+  [_state useOptionsAsDefaultsOfRecord:code];
+}
+
+- (void)followDefaultViewOptions
+{
+  [_state followDefaultOptions];
+  [self applyIconOptions];
+  [self applyListOptions];
+  [self showModelItemsAfterChange:nil];
   [self tile];
   [self refreshFolderSizes];
   [self updateChrome];
@@ -1324,6 +1355,9 @@ static NSDictionary *SortKeyNames(void)
   }
   if ([key isEqual:@"iconsize"]) {
     [self followAppIconSize:nil];
+  }
+  else if ([key isEqual:GWDefaultViewOptionsKey]) {
+    [self followDefaultViewOptions];
   }
 }
 
