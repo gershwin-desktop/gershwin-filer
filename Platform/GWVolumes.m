@@ -200,8 +200,17 @@ static int runTool(NSString *tool, NSArray *arguments, NSString **output)
   return [task terminationStatus];
 }
 
+/* gw-diskarb, which only NextBSD has (S-PLAT-615). */
+static NSString *const DiskArbitrationTool = @"gw-diskarb";
+
 static NSString *systemTool(NSString *name)
 {
+  if ([name isEqual:DiskArbitrationTool]) {
+    /* Installed with Filer.  The others are not looked up there, where
+     * Filer's own umount and eject would be found. */
+    NSString *path = [@"/System/Library/Tools" stringByAppendingPathComponent:name];
+    return [[NSFileManager defaultManager] isExecutableFileAtPath:path] ? path : nil;
+  }
   /* Only the system's own directories: a tool run as root must not be
    * found through a search path someone else can write to. */
   NSArray *directories =
@@ -581,6 +590,18 @@ static BOOL outputSaysBusy(NSString *output)
   return steps;
 }
 
+/* Asks the disk arbitration daemon, which needs no password for the disks it
+ * manages.  Without the daemon it manages none. */
+- (GWUnmountStatus)askDiskArbitration:(NSArray *)arguments error:(NSString **)message
+{
+  NSString *tool = _toolLocator(DiskArbitrationTool);
+
+  if (tool == nil) {
+    return GWUnmountNotManaged;
+  }
+  return [self runSteps:@[ [@[ tool ] arrayByAddingObjectsFromArray:arguments] ] error:message];
+}
+
 - (GWUnmountStatus)unmountVolume:(GWVolume *)volume force:(BOOL)force error:(NSString **)message
 {
   NSArray *steps;
@@ -602,7 +623,15 @@ static BOOL outputSaysBusy(NSString *output)
   /* Recorded first: the watcher may see the removal before the tool
    * returns. */
   [_removals noteUserUnmountOfPath:[volume mountPoint] at:[NSDate date]];
-  status = [self runSteps:steps error:message];
+  status = GWUnmountNotManaged;
+  if (![volume isFUSE]) {
+    NSString *path = [volume mountPoint];
+    status = [self askDiskArbitration:force ? @[ @"unmount", @"-f", path ] : @[ @"unmount", path ]
+                                error:message];
+  }
+  if (status == GWUnmountNotManaged) {
+    status = [self runSteps:steps error:message];
+  }
   if (status != GWUnmountDone) {
     [_removals noteUnmountFailedForPath:[volume mountPoint]];
   }
@@ -672,6 +701,11 @@ static BOOL outputSaysBusy(NSString *output)
     if (status != GWUnmountDone) {
       return status;
     }
+  }
+  GWUnmountStatus arbitrated = [self askDiskArbitration:@[ @"eject", disk ] error:message];
+  if (arbitrated != GWUnmountNotManaged) {
+    /* Refused is only noted, as below. */
+    return arbitrated == GWUnmountBusy ? GWUnmountBusy : GWUnmountDone;
   }
   command = [self ejectCommandForDisk:disk];
   /* Most USB sticks have no medium to eject: once everything is

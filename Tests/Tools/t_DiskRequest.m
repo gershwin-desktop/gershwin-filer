@@ -1,0 +1,262 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * Copyright (c) 2026 Simon Peter
+ */
+
+/* gw-diskarb's unmount and eject (S-PLAT-615) against a stand-in for
+ * NextBSD's disk arbitration daemon: which disk it asks for, how, and the
+ * exit status and reason for each answer. */
+
+#import "Testing.h"
+#import <Foundation/Foundation.h>
+
+#if defined(_WIN32)
+
+int main(void)
+{
+  return 0;
+}
+
+#else
+
+#include "../../Tools/DiskArbitration/GWDiskRequest.c"
+#include <sys/stat.h>
+#include <unistd.h>
+
+/* What the stand-in knows: the description of each disk by its device name,
+ * and whose volume a path lies on. */
+static BOOL daemonRuns = YES;
+static NSMutableDictionary *disks;
+static NSString *diskOfAnyPath;
+/* What it was asked last, and what it answers: nil agrees. */
+static NSString *asked;
+static NSDictionary *dissent;
+static void (^pending)(void);
+static int objects;
+
+CFStringRef kDADiskDescriptionVolumePathKey = @"path";
+
+/* Everything the tool gets it must give back once. */
+static const void *Handed(id object)
+{
+  if (object != nil) {
+    objects++;
+  }
+  return [object retain];
+}
+
+void CFRelease(CFTypeRef object)
+{
+  objects--;
+  [(id)object release];
+}
+
+const void *CFDictionaryGetValue(CFDictionaryRef dictionary, const void *key)
+{
+  return [(NSDictionary *)dictionary objectForKey:(id)key];
+}
+
+CFURLRef CFURLCreateFromFileSystemRepresentation(CFAllocatorRef allocator, const UInt8 *path,
+                                                 CFIndex length, Boolean isDirectory)
+{
+  return Handed([[[NSString alloc] initWithBytes:path length:length
+                                        encoding:NSUTF8StringEncoding] autorelease]);
+}
+
+Boolean CFURLGetFileSystemRepresentation(CFURLRef url, Boolean resolve, UInt8 *path, CFIndex size)
+{
+  return snprintf((char *)path, size, "%s", [(NSString *)url UTF8String]) < size;
+}
+
+Boolean CFStringGetCString(CFStringRef string, char *text, CFIndex size, CFStringEncoding encoding)
+{
+  return snprintf(text, size, "%s", [(NSString *)string UTF8String]) < size;
+}
+
+CFRunLoopRef CFRunLoopGetCurrent(void)
+{
+  return NULL;
+}
+
+void CFRunLoopRun(void)
+{
+  pending();
+  Block_release(pending);
+  pending = nil;
+}
+
+void CFRunLoopStop(CFRunLoopRef loop) {}
+
+DASessionRef DASessionCreate(CFAllocatorRef allocator)
+{
+  return daemonRuns ? Handed(@"session") : NULL;
+}
+
+void DASessionScheduleWithRunLoop(DASessionRef session, CFRunLoopRef loop, CFStringRef mode) {}
+void DASessionUnscheduleFromRunLoop(DASessionRef session, CFRunLoopRef loop, CFStringRef mode) {}
+
+DADiskRef DADiskCreateFromBSDName(CFAllocatorRef allocator, DASessionRef session, const char *name)
+{
+  return Handed([NSString stringWithUTF8String:name]);
+}
+
+DADiskRef DADiskCreateFromVolumePath(CFAllocatorRef allocator, DASessionRef session, CFURLRef path)
+{
+  for (NSString *name in disks) {
+    if ([[[disks objectForKey:name] objectForKey:@"path"] isEqual:(id)path]) {
+      return Handed(name);
+    }
+  }
+  return Handed(diskOfAnyPath);
+}
+
+DADiskRef DADiskCopyWholeDisk(DADiskRef disk)
+{
+  return Handed([[disks objectForKey:(id)disk] objectForKey:@"whole"]);
+}
+
+CFDictionaryRef DADiskCopyDescription(DADiskRef disk)
+{
+  return Handed([disks objectForKey:(id)disk]);
+}
+
+static void Ask(NSString *what, DADiskRef disk, uint32_t options, DADiskUnmountCallback callback,
+                void *context)
+{
+  [asked release];
+  asked = [[NSString alloc] initWithFormat:@"%@ %@ %x", what, (id)disk, options];
+  pending = Block_copy(^{
+    callback(disk, dissent, context);
+  });
+}
+
+void DADiskUnmount(DADiskRef disk, uint32_t options, DADiskUnmountCallback callback, void *context)
+{
+  Ask(@"unmount", disk, options, callback, context);
+}
+
+void DADiskEject(DADiskRef disk, uint32_t options, DADiskEjectCallback callback, void *context)
+{
+  Ask(@"eject", disk, options, callback, context);
+}
+
+DAReturn DADissenterGetStatus(DADissenterRef dissenter)
+{
+  return (DAReturn)[[(NSDictionary *)dissenter objectForKey:@"status"] longLongValue];
+}
+
+CFStringRef DADissenterGetStatusString(DADissenterRef dissenter)
+{
+  return [(NSDictionary *)dissenter objectForKey:@"string"];
+}
+
+/* Runs one request; printed gets its error output. */
+static int Run(const char *command, NSString *target, int force, NSString **printed)
+{
+  char text[512];
+  FILE *file = tmpfile();
+  int kept = dup(STDERR_FILENO), status;
+  size_t length;
+
+  [asked release];
+  asked = nil;
+  fflush(stderr);
+  dup2(fileno(file), STDERR_FILENO);
+  status = GWDiskRequest(command, [target UTF8String], force);
+  fflush(stderr);
+  dup2(kept, STDERR_FILENO);
+  close(kept);
+  rewind(file);
+  length = fread(text, 1, sizeof(text) - 1, file);
+  text[length] = '\0';
+  fclose(file);
+  if (printed != NULL) {
+    *printed = [NSString stringWithUTF8String:text];
+  }
+  return status;
+}
+
+static NSDictionary *Dissent(int status, NSString *string)
+{
+  return [NSDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithLongLong:status], @"status",
+                                                    string, @"string", nil];
+}
+
+int main(void)
+{
+  @autoreleasepool {
+    char folder[] = "/tmp/gw-diskarb.XXXXXX", real[PATH_MAX];
+    NSString *mounted, *plain, *link, *printed;
+
+    realpath(mkdtemp(folder), real);
+    mounted = [[NSString stringWithUTF8String:real] stringByAppendingPathComponent:@"USB STICK"];
+    plain = [[NSString stringWithUTF8String:real] stringByAppendingPathComponent:@"plain"];
+    link = [[NSString stringWithUTF8String:real] stringByAppendingPathComponent:@"link"];
+    mkdir([mounted UTF8String], 0700);
+    mkdir([plain UTF8String], 0700);
+    symlink([mounted UTF8String], [link UTF8String]);
+    disks = [[NSMutableDictionary alloc] init];
+    [disks setObject:@{ @"path" : mounted, @"whole" : @"da0" } forKey:@"da0s1"];
+    [disks setObject:@{ @"whole" : @"da0" } forKey:@"da0"];
+    [disks setObject:@{ @"path" : @"/", @"whole" : @"ada0" } forKey:@"ada0p2"];
+    diskOfAnyPath = @"ada0p2";
+
+    START_SET("which disk")
+    PASS(Run("unmount", mounted, 0, NULL) == StatusDone && [asked isEqual:@"unmount da0s1 0"],
+         "a mount point names its volume");
+    PASS(Run("unmount", link, 0, NULL) == StatusDone && [asked isEqual:@"unmount da0s1 0"],
+         "also through a symbolic link");
+    PASS(Run("unmount", @"/dev/da0s1", 0, NULL) == StatusDone && [asked isEqual:@"unmount da0s1 0"],
+         "so does a device");
+    PASS(Run("unmount", mounted, 1, NULL) == StatusDone && [asked isEqual:@"unmount da0s1 80000"],
+         "a forced unmount asks for one");
+    PASS(Run("eject", mounted, 0, NULL) == StatusDone && [asked isEqual:@"eject da0 0"],
+         "an eject is of the whole disk");
+    PASS(Run("eject", @"/dev/da0", 0, NULL) == StatusDone && [asked isEqual:@"eject da0 0"],
+         "a disk with nothing mounted is ejected by its device");
+    END_SET("which disk")
+
+    START_SET("not managed")
+    PASS(Run("unmount", plain, 0, &printed) == StatusNotManaged && asked == nil,
+         "a folder that is no mount point never stands for the volume it lies on");
+    PASS(Run("unmount", @"/tmp/gw-diskarb-none", 0, NULL) == StatusNotManaged && asked == nil,
+         "nor does a path that is not there");
+    PASS(Run("eject", @"/dev/da7", 0, NULL) == StatusNotManaged && asked == nil,
+         "a device that the daemon does not know");
+    dissent = Dissent(kDAReturnUnsupported, nil);
+    PASS(Run("unmount", mounted, 0, NULL) == StatusNotManaged,
+         "a volume that the daemon does not mount");
+    PASS(Run("eject", mounted, 0, NULL) == StatusFailed, "a disk that cannot be ejected failed");
+    dissent = nil;
+    daemonRuns = NO;
+    PASS(Run("unmount", mounted, 0, NULL) == StatusNotManaged, "without the daemon, nothing is");
+    daemonRuns = YES;
+    END_SET("not managed")
+
+    START_SET("answers")
+    dissent = Dissent(kDAReturnBusy, nil);
+    PASS(Run("unmount", mounted, 0, NULL) == StatusBusy, "a volume in use");
+    dissent = Dissent(unixError(EBUSY), nil);
+    PASS(Run("eject", mounted, 0, NULL) == StatusBusy,
+         "in use, as the error of the failed system call");
+    dissent = Dissent(unixError(EPERM), nil);
+    PASS(Run("unmount", mounted, 0, &printed) == StatusFailed &&
+             [printed rangeOfString:@(strerror(EPERM))].location != NSNotFound,
+         "another system error fails with its text");
+    dissent = Dissent(kDAReturnNotPermitted, @"The disk is being copied.");
+    PASS(Run("unmount", mounted, 0, &printed) == StatusFailed &&
+             [printed hasSuffix:@"The disk is being copied.\n"],
+         "a refusal fails with the reason an application gave");
+    dissent = Dissent(kDAReturnSuccess, nil);
+    PASS(Run("unmount", mounted, 0, NULL) == StatusDone, "an answer that says success is one");
+    dissent = nil;
+    PASS(objects == 0, "every object of the library is given back");
+    END_SET("answers")
+
+    [[NSFileManager defaultManager] removeItemAtPath:[NSString stringWithUTF8String:real]
+                                               error:NULL];
+  }
+  return 0;
+}
+
+#endif

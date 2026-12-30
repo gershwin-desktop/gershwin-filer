@@ -8,6 +8,8 @@
 # framework (build ../../Core first).  Manual reference counting, as the
 # ObjectTesting macros use.
 ADDITIONAL_INCLUDE_DIRS += -I../../Tools
+# NextBSD's Disk Arbitration for t_DiskRequest, on every system.
+ADDITIONAL_INCLUDE_DIRS += -ISupport/NextBSD
 FRAMEWORK_DIR = $(CURDIR)/../../Core/GWCore.framework/Versions/1
 EVENTS_DIR = $(CURDIR)/../../CoreServices/GWCoreServices.framework/Versions/1
 ADDITIONAL_LIB_DIRS += -L$(FRAMEWORK_DIR)

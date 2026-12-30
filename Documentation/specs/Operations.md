@@ -1872,15 +1872,13 @@ shape.
   change and never runs a status call per mount on a timer (one hung helper
   once froze every Filer).  On Linux it waits on the mount table's poll
   event and stops when told the descriptor is invalid, to avoid a busy loop;
-  the BSDs use their file-system change filter; where the Disk Arbitration
-  helper is built in it reports one line per event ("appeared da0s1",
-  "disappeared da0", "changed da0s1") and only signals a change; OpenBSD has
+  the BSDs use their file-system change filter, which on NextBSD also tells
+  of what the arbitration daemon mounts; OpenBSD has
   no mount event and polls every five seconds (1.5 elsewhere when a platform
   falls back).  The watcher is stopped by closing a pipe it waits on, with a
   bounded wait.  Results are handed to the main thread in modes that include
   modal panels, so a disk plugged in while an alert is open still gets its
-  icon.  The helper keeps its session across a restart of the arbitration
-  daemon, or the application would silently stop hearing of disks.  Cards:
+  icon.  Cards:
   Q-B-0214, Q-B-0215, Q-B-0216, Q-A-0327.  Test: unit `Tests/Platform/t_Volumes.m`.
 - **S-PLAT-605** The Disk Arbitration shape (names as documented):
   `DASessionCreate`, scheduling on a run loop (not on a dispatch queue), `DADiskCreateFromBSDName`, `DADiskCreateFromVolumePath`,
@@ -2044,6 +2042,20 @@ shape.
   never with the output of the tools.  Dismissing the password question says
   nothing: the user already knows.  Test: unit
   `Tests/Platform/t_Volumes.m`.
+- **S-PLAT-615** `gw-diskarb` (`Tools/DiskArbitration`, installed in the
+  system Tools folder) is NextBSD's way to unmount, eject and watch disks
+  without root, for Filer and Disk Utility.  It is built only where the
+  system has Disk Arbitration, and is a program of its own because the
+  daemon's library brings a CoreFoundation and a libdispatch that must not
+  share a process with GNUstep's.  `unmount [-f]` and `eject` take a mount
+  point or a device and exit as S-PLAT-606 says; a path that is no mount
+  point is not managed, so it never stands for the volume it lies on, and an
+  eject is always of the whole disk.  `watch` prints one line per event
+  ("appeared da0s1", "disappeared da0", "changed da0s1"), first for the disks
+  already there, and ends with its standard input, so it never outlives its
+  caller.  When the daemon ends it starts itself again, or it would silently
+  stop hearing of disks.  Test: unit `Tests/Tools/t_DiskRequest.m`,
+  `Tests/Platform/t_Volumes.m`; `watch` only on NextBSD, by hand.
 - **S-PLAT-614** The question "is this path on a volume that can stall"
   (asked by the stall guard for every guarded call, so for every item of a
   listing) is answered from one read of the mount table.

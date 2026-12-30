@@ -522,7 +522,7 @@ Dock and the menu bar.
 - **S-DESK-044** The mount watcher blocks in the kernel for changes and never
   runs a status call per mount on a timer.  The sources are the mount table
   (polled on Linux, stopping on an invalid-descriptor event), the file system
-  change filter on the BSDs, the disk-arbitration helper on NextBSD, and
+  change filter on the BSDs (NextBSD too), and
   polling every 5 seconds on OpenBSD (1.5 seconds where polling is the
   fallback).  Stopping the watcher wakes it through a pipe and waits a
   bounded time.  Verification of volumes runs off the main thread; changes

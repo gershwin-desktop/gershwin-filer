@@ -71,6 +71,9 @@ static GWVolume *Named(NSArray *volumes, NSString *mountPoint)
   return nil;
 }
 
+/* Whether the system has the disk arbitration helper, as NextBSD does. */
+static BOOL hasDiskArbitration = NO;
+
 static GWVolumes *MakeVolumes(GWSystem system, NSString *table, NSArray *labelDirectories)
 {
   GWVolumeClassifier *classifier =
@@ -89,6 +92,9 @@ static GWVolumes *MakeVolumes(GWSystem system, NSString *table, NSArray *labelDi
   }];
   [volumes setRunner:Runner()];
   [volumes setToolLocator:^NSString *(NSString *name) {
+    if ([name isEqual:@"gw-diskarb"] && !hasDiskArbitration) {
+      return nil;
+    }
     return [@"/usr/sbin" stringByAppendingPathComponent:name];
   }];
   return volumes;
@@ -761,6 +767,45 @@ int main(void)
          "status 4 is a busy volume: the call fails and nothing is forced");
     [answers removeAllObjects];
     END_SET("what the unmount tools answer (S-PLAT-606)")
+
+    START_SET("through the disk arbitration daemon (S-PLAT-615)")
+    {
+      GWVolumes *next = MakeVolumes(GWSystemFreeBSD, @"/dev/da0s1 /media/S msdosfs rw\n", @[]);
+      GWVolume *stick = [[next currentVolumes] lastObject];
+      hasDiskArbitration = YES;
+      [answers removeAllObjects];
+      [commands removeAllObjects];
+      PASS([next unmountVolume:stick force:NO error:&message] == GWUnmountDone &&
+               [commands count] == 1 &&
+               [Command(0) isEqual:@"/usr/sbin/gw-diskarb unmount /media/S"],
+           "a volume the daemon manages is unmounted through it");
+      [commands removeAllObjects];
+      [next unmountVolume:stick force:YES error:&message];
+      PASS([commands count] == 1 &&
+               [Command(0) isEqual:@"/usr/sbin/gw-diskarb unmount -f /media/S"],
+           "by force as well");
+      [answers setObject:@[ @1, @"refused" ] forKey:@"gw-diskarb"];
+      [commands removeAllObjects];
+      PASS([next unmountVolume:stick force:NO error:&message] == GWUnmountFailed &&
+               [commands count] == 1 && [message isEqual:@"refused"],
+           "and through nothing else when it refuses: no password is asked for");
+      [answers setObject:@[ @3, @"" ] forKey:@"gw-diskarb"];
+      [commands removeAllObjects];
+      PASS([next unmountVolume:stick force:NO error:&message] == GWUnmountDone &&
+               [commands count] == 2 && [Command(1) isEqual:@"/usr/sbin/umount /media/S"],
+           "a volume it does not manage goes the way of any other");
+      [commands removeAllObjects];
+      PASS([next ejectDisk:@"/dev/da0" error:&message] == GWUnmountDone &&
+               [Command([commands count] - 1) isEqual:@"/usr/sbin/camcontrol eject da0"],
+           "so does a disk");
+      [answers removeAllObjects];
+      [commands removeAllObjects];
+      PASS([next ejectVolume:stick error:&message] == GWUnmountDone && [commands count] == 2 &&
+               [Command(1) isEqual:@"/usr/sbin/gw-diskarb eject /dev/da0"],
+           "a disk it manages is ejected through it");
+      hasDiskArbitration = NO;
+    }
+    END_SET("through the disk arbitration daemon (S-PLAT-615)")
 
     START_SET("S-PLAT-613 what a failed eject says")
     PASS(GWEjectFailureText(GWUnmountFailed,
