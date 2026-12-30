@@ -347,7 +347,7 @@ Dock and the menu bar.
   picture has its own size at that monitor's scale, so its physical size does
   not change with the factor.  The rendering is kept until the image, the
   style or a monitor's geometry changes; a cache keyed by size alone is not
-  reused for another monitor of the same size.  The wallpaper never fills
+  reused for another monitor of the same size.  The picture never fills
   with a stale monitor rectangle: when the screen list and the X geometry
   disagree, the whole view is painted as one monitor.  The picture is
   upright: its top edge is at the top of the monitor.  The desktop's view
@@ -389,7 +389,7 @@ Dock and the menu bar.
   is missing).
 - **S-DESK-030** The context menu of empty desktop space is the empty-space
   menu of a folder window (it has the Clean Up and Label submenus, S-VIEW-020)
-  plus, after a separator, "Change Desktop Background..." when the System
+  plus, after a separator, "Change Desktop Picture..." when the System
   Preferences pane for it is installed (it opens that pane; on Windows, the
   Desktop pane of S-PREF-107) and "Filer Preferences".  A click on empty
   space first clears the selection.  Cards: Q-B-0089.  Test:
@@ -706,7 +706,7 @@ Designed away in the new architecture:
   table, the watcher and its stop; the desktop only renders model diffs on
   the main thread.
 - Q-B-0201, Q-B-0220: one point-to-pixel conversion in the Platform layer;
-  the wallpaper renderer takes device pixels from it.
+  the desktop picture renderer takes device pixels from it.
 - Q-B-0209: an observer of screen changes in the Platform layer delivers
   the server's geometry; no thread is started by the desktop for it.
 

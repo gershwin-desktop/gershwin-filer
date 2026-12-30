@@ -1967,7 +1967,7 @@ set in the Rewind pane of System Preferences (gershwin-components, `Rewind/`).
   Q-B-0057.  Test: unit `Tests/Filer/t_Stationery.m` (the copy,
   its metadata, the naming, the read-only folder); the rule sits in
   `GWLauncher openFile:withApplication:`, where every file open ends (the
-  viewer, Open With, the Dock stack, Look Inside, the desktop background and
+  viewer, Open With, the Dock stack, Look Inside, the desktop picture and
   the request services), and `Tests/Filer/t_Launcher.m` shows the
   application is given the copy.
 - **S-VIEW-370** One layout per resize step.  The icon view lays out once for

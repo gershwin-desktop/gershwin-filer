@@ -787,7 +787,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
     [menu addItem:(NSMenuItem *)[NSMenuItem separatorItem]];
     if ([GWSystemPreferences offersPane:GWSystemPaneDesktop]) {
       NSMenuItem *background = [[NSMenuItem alloc]
-          initWithTitle:GWLocalized(@"Change Desktop Background...", @"desktop menu item")
+          initWithTitle:GWLocalized(@"Change Desktop Picture...", @"desktop menu item")
                  action:@selector(changeDesktopBackground:)
           keyEquivalent:@""];
       [background setTarget:self];

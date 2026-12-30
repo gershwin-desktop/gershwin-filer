@@ -966,9 +966,6 @@ add comments above this one
 
 
 /*** Strings from GWDesktopWindowController.m ***/
-/* File: GWDesktopWindowController.m:792 */
-/* Comment: desktop menu item */
-"Change Desktop Background..." = "Change Desktop Background...";
 /* File: GWDesktopWindowController.m:91 */
 /* Comment: kind of a disk */
 "Volume" = "Volume";
@@ -1901,9 +1898,6 @@ add comments above this one
 /* File: GWPreferencesWindow.m:715 */
 /* Comment: Preferences */
 "Tile" = "Tile";
-/* File: GWPreferencesWindow.m:699 */
-/* Comment: Preferences */
-"Use image" = "Use image";
 
 
 /*** Strings from GWPrinting.m ***/
@@ -2281,3 +2275,15 @@ add comments above this one
 /* File: GWPreferencesWindow.m */
 /* Comment: Preferences */
 "Restore Defaults" = "Restore Defaults";
+
+/* File: GWDesktopWindowController.m */
+/* Comment: desktop menu item */
+"Change Desktop Picture..." = "Change Desktop Picture...";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences */
+"Use picture" = "Use picture";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences */
+"Color:" = "Color:";

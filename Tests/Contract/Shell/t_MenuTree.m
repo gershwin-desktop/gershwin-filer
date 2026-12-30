@@ -46,9 +46,9 @@ static NSString *const BarTree =
     @"1|Filer Help|\n1|Gershwin Help|\n1|Feedback|\n1|Legal and Regulatory|\n";
 
 /* The same notation for one level of a context menu. */
-static NSString *const DesktopBackgroundMenu =
+static NSString *const DesktopPictureMenu =
     @"New Folder\nOpen in Terminal\nGet Info\nPaste\nClean Up\nClean Up By\n"
-    @"Change Desktop Background...\nFiler Preferences\n";
+    @"Change Desktop Picture...\nFiler Preferences\n";
 static NSString *const DiskMenu = @"Open\nOpen in Terminal\nEject\nGet Info\nLook Inside\n";
 static NSString *const ViewerBackgroundMenu =
     @"New Folder\nOpen in Terminal\nGet Info\nPaste\nClean Up\nClean Up By\nArrange Logically\n"
@@ -187,7 +187,7 @@ int main(void)
   where = NSStringFromPoint(NSMakePoint(NSMinX(r) - 200, NSMidY(r) - 150));
   titles = [ShPlain([client.app contextMenuItemsAtPoint:where
                                                inWindow:dn]) valueForKey:WTPMenuTitle];
-  miss = FirstMissing([[DesktopBackgroundMenu substringToIndex:[DesktopBackgroundMenu length] - 1]
+  miss = FirstMissing([[DesktopPictureMenu substringToIndex:[DesktopPictureMenu length] - 1]
                           componentsSeparatedByString:@"\n"],
                       titles);
   PASS(miss == nil, "the context menu of empty desktop space is the old one (first missing: %s)",

@@ -1223,10 +1223,10 @@ and types are those in Core 3.3 unless stated.
 - **S-PREF-107** Desktop, on Windows only: elsewhere the Dock and the desktop
   picture are set in the Dock and Desktop panes of System Preferences, which
   the Dock's menu and the desktop's menu open (S-DOCK-034, S-DESK-030).  Two
-  tabs.  Background: a color well, "Use image"
+  tabs.  Desktop picture: a color well, "Use picture"
   with a Choose button, the placement center, fit, tile, scale, and below
   them a small desktop, 90 points high (at most as wide as the placement
-  pop-up, so the pane fits an 800 by 600 screen) and shaped as the screen, showing the background as set: the color, and the picture in use
+  pop-up, so the pane fits an 800 by 600 screen) and shaped as the screen, showing the desktop as set: the color, and the picture in use
   placed as the desktop places it (S-DESK-028) at its size relative to the
   screen.  It follows each change at once, reads the picture off the main
   thread (the color alone shows until it is read), and is the drop target
@@ -1247,11 +1247,11 @@ and types are those in Core 3.3 unless stated.
   and 128, one evenly spaced tick mark each that it snaps to, never a continuous
   value; a stored value between them shows at the nearest) and Magnification; the live update is `Tests/Filer/t_PrefsLive.m`;
   the preview is `Tests/Filer/t_PrefsBackground.m`).
-  The Background tab is a "Background" group above them with a color well,
-  "Use image" with a Choose button (which also switches the picture on) and
+  The desktop picture is a group above them with a color well,
+  "Use picture" with a Choose button (which also switches the picture on) and
   the placement pop-up; each control writes its keys into `desktopinfo` at
   once (S-DESK-029), keeping the other keys, and the desktop follows at
-  once: switching "Use image" on or off, or another placement, shows on the
+  once: switching "Use picture" on or off, or another placement, shows on the
   desktop without delay.  A
   color never stored shows the desktop's own.  Test: unit
   `Tests/Core/t_PrefsDesktopBackground.m` (the record) and

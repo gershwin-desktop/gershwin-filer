@@ -964,9 +964,6 @@ add comments above this one
 
 
 /*** Strings from GWDesktopWindowController.m ***/
-/* File: GWDesktopWindowController.m:792 */
-/* Comment: desktop menu item */
-"Change Desktop Background..." = "Schreibtischhintergrund ändern ...";
 /* File: GWDesktopWindowController.m:91 */
 /* Comment: kind of a disk */
 "Volume" = "Volume";
@@ -1899,9 +1896,6 @@ add comments above this one
 /* File: GWPreferencesWindow.m:715 */
 /* Comment: Preferences */
 "Tile" = "Kacheln";
-/* File: GWPreferencesWindow.m:699 */
-/* Comment: Preferences */
-"Use image" = "Bild verwenden";
 
 
 /*** Strings from GWPrinting.m ***/
@@ -2279,3 +2273,15 @@ add comments above this one
 /* File: GWPreferencesWindow.m */
 /* Comment: Preferences */
 "Restore Defaults" = "Standard wiederherstellen";
+
+/* File: GWDesktopWindowController.m */
+/* Comment: desktop menu item */
+"Change Desktop Picture..." = "Schreibtischbild ändern ...";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences */
+"Use picture" = "Bild verwenden";
+
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences */
+"Color:" = "Farbe:";

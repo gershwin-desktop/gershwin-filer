@@ -101,7 +101,7 @@ int main(void)
   NSColorWell *well = FieldOf(prefs, "_colorWell");
   NSButton *use = FieldOf(prefs, "_useImage");
   NSPopUpButton *style = FieldOf(prefs, "_imageStyle");
-  PASS(well != nil && use != nil && style != nil, "the tab has the well, Use image and placement");
+  PASS(well != nil && use != nil && style != nil, "the tab has the well, Use picture and placement");
   PASS_EQUAL([style itemTitles], (@[ @"Center", @"Fit", @"Tile", @"Scale" ]),
              "the placements are center, fit, tile, scale");
   PASS([style indexOfSelectedItem] == 1, "the stored placement shows");
@@ -118,7 +118,7 @@ int main(void)
        "choosing a color stores it at once");
   [use performClick:nil];
   PASS([[[defaults dictionaryForKey:@"desktopinfo"] objectForKey:@"usebackimage"] isEqual:@YES],
-       "Use image stores the switch");
+       "Use picture stores the switch");
   PASS([[[defaults dictionaryForKey:@"desktopinfo"] objectForKey:@"iconsize"] isEqual:@64],
        "keys written elsewhere stay");
   [defaults setObject:@{@"imagestyle" : @0} forKey:@"desktopinfo"];

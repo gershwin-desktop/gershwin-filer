@@ -1004,16 +1004,14 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
                                          [folder lastPathComponent]]);
 }
 
-#pragma mark - Desktop background
+#pragma mark - Desktop picture
 
 /* The Background rows (S-PREF-107): not a described setting, since it is one
  * record of `desktopinfo` that the desktop follows (S-DESK-029). */
 - (CGFloat)addBackgroundAt:(CGFloat)y
 {
   CGFloat x = [self controlX];
-  [self addRowLabel:GWLocalizedNoop(@"Background:", @"Preferences")
-                 at:y
-             height:GWPanelButtonHeight];
+  [self addRowLabel:GWLocalizedNoop(@"Color:", @"Preferences") at:y height:GWPanelButtonHeight];
   _colorWell = [[NSColorWell alloc] initWithFrame:NSMakeRect(x, y, 44, GWPanelButtonHeight)];
   [_colorWell setTarget:self];
   [_colorWell setAction:@selector(backgroundChanged:)];
@@ -1024,7 +1022,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   [choose setFrameOrigin:NSMakePoint(_paneWidth - GWPrefsSideMargin - NSWidth([choose frame]), y)];
   [choose setAutoresizingMask:NSViewMinXMargin];
   _useImage = [self
-      checkboxTitled:GWLocalizedNoop(@"Use image", @"Preferences")
+      checkboxTitled:GWLocalizedNoop(@"Use picture", @"Preferences")
                   at:NSMakePoint(x,
                                  y + floor((NSHeight([choose frame]) - GWPrefsCheckboxHeight) / 2))
               action:@selector(backgroundChanged:)];
