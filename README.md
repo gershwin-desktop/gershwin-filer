@@ -27,13 +27,14 @@ installed.
 
 ## Making it the desktop's file manager
 
-The Gershwin session starts Workspace unless told otherwise:
+The Gershwin session starts Filer at the next login.  Where another
+application was picked before, this goes back to Filer:
 
 ```sh
-defaults write NSGlobalDomain GershwinWorkspaceApplication Filer
+defaults delete NSGlobalDomain GershwinWorkspaceApplication
 ```
 
-and log in again.  Settings, Dock and folder views are shared with the earlier
+Settings, Dock and folder views are shared with the earlier
 Workspace: both use the defaults domain `org.gnustep.Workspace` and the same
 folder settings files.
 
