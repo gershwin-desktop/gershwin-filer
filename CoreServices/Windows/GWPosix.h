@@ -19,8 +19,15 @@
 #define _FILE_OFFSET_BITS 64
 #define _CRT_RAND_S
 #define WIN32_LEAN_AND_MEAN
-#include <windows.h>
 #include <winsock2.h>
+
+#include <windows.h>
+
+/* The component headers make a macro of a word of Objective-C.  They come
+ * with other libraries' headers (libjpeg's), so they are taken in here and
+ * the word is given back. */
+#include <shlwapi.h>
+#undef interface
 /* Leftovers of 16-bit Windows that are ordinary names in Filer. */
 #undef near
 #undef far
