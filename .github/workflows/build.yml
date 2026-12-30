@@ -172,14 +172,14 @@ jobs:
             image: archlinux:latest
             prep: pacman -Syu --noconfirm && pacman -S --noconfirm base-devel git zstd
             install: pacman -S --noconfirm
-            unit-packages: ""
+            unit-packages: xorg-server-xvfb
             multihead-packages: xorg-server xf86-video-dummy xorg-xrandr xorg-xwininfo xorg-xdpyinfo
           - distro: debian
             name: Debian x86_64
             image: debian:bookworm
             prep: echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/ci-unsafe-io && apt-get update && apt-get -y install git zstd
             install: apt-get -y install
-            unit-packages: libarchive-tools
+            unit-packages: xvfb libarchive-tools
             multihead-packages: xserver-xorg-core xserver-xorg-video-dummy x11-xserver-utils x11-utils
     steps:
       - name: Install git
@@ -212,7 +212,7 @@ jobs:
           ${{ matrix.install }} ${{ matrix.unit-packages }}
 
       - name: Run the unit suites
-        # They need no display.
+        # The ones that need a display start a private Xvfb.
         run: |
           . /System/Library/Makefiles/GNUstep.sh
           . gershwin-filer/Tests/ci-font-env.sh
