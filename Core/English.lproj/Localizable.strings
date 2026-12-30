@@ -1,0 +1,977 @@
+/***
+English.lproj/Localizable.strings
+updated by make_strings 2026-12-25 21:59:04 +0000
+add comments above this one
+***/
+
+
+/*** Keys found in multiple places ***/
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Classic Application" = "Classic Application";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Classic Document" = "Classic Document";
+
+/* File: GWExecutableRole.m:162 */
+/* Comment: kind of a file */
+/* File: GWItem.m:299 */
+/* Comment: kind of a file */
+"Executable" = "Executable";
+
+/* File: GWCollectionRules.m:248 */
+/* Comment: size */
+/* File: GWItemInfo.m:322 */
+/* Comment: size */
+"%llu bytes" = "%llu bytes";
+
+/* File: GWCollectionRules.m:247 */
+/* Comment: size */
+/* File: GWItemInfo.m:321 */
+/* Comment: size */
+"1 byte" = "1 byte";
+
+/* File: GWCollectionRules.m:245 */
+/* Comment: size of an empty file */
+/* File: GWItemInfo.m:292 */
+/* Comment: size of an empty file */
+"Zero bytes" = "Zero bytes";
+
+/* File: GWItemInfo.m:718 */
+/* Comment: caption in the Info window */
+/* File: GWItemInfo.m:722 */
+/* Comment: caption in the Info window */
+/* File: GWItemInfo.m:755 */
+/* Comment: caption in the Info window */
+/* File: GWPreferencesDescriptions.m:228 */
+/* Comment: setting */
+"Size:" = "Size:";
+
+/* File: GWItem.m:280 */
+/* Comment: kind of a file */
+/* File: GWSearchCriteria.m:219 */
+/* Comment: search: kind */
+"Application" = "Application";
+
+/* File: GWItem.m:300 */
+/* Comment: kind of a file */
+/* File: GWSearchCriteria.m:221 */
+/* Comment: search: kind */
+"Document" = "Document";
+
+/* File: GWItem.m:281 */
+/* Comment: kind of a file */
+/* File: GWSearchCriteria.m:217 */
+/* Comment: search: kind */
+"Folder" = "Folder";
+
+/* File: GWPreferencesDescriptions.m:146 */
+/* Comment: choice of a setting */
+/* File: GWSearchCriteria.m:231 */
+/* Comment: search: criterion */
+"Name" = "Name";
+
+/* File: GWPreferencesDescriptions.m:150 */
+/* Comment: choice of a setting */
+/* File: GWSearchCriteria.m:269 */
+/* Comment: search: criterion */
+"Owner" = "Owner";
+
+/* File: GWPreferencesDescriptions.m:149 */
+/* Comment: choice of a setting */
+/* File: GWSearchCriteria.m:233 */
+/* Comment: search: criterion */
+"Size" = "Size";
+
+/* File: GWSearchCriteria.m:257 */
+/* Comment: label color */
+/* File: GWSort.m:125 */
+/* Comment: label */
+"Blue" = "Blue";
+
+/* File: GWSearchCriteria.m:258 */
+/* Comment: label color */
+/* File: GWSort.m:122 */
+/* Comment: label */
+"Gray" = "Gray";
+
+/* File: GWSearchCriteria.m:257 */
+/* Comment: label color */
+/* File: GWSort.m:123 */
+/* Comment: label */
+"Green" = "Green";
+
+/* File: GWSearchCriteria.m:256 */
+/* Comment: label color */
+/* File: GWSort.m:128 */
+/* Comment: label */
+"Orange" = "Orange";
+
+/* File: GWSearchCriteria.m:258 */
+/* Comment: label color */
+/* File: GWSort.m:124 */
+/* Comment: label */
+"Purple" = "Purple";
+
+/* File: GWSearchCriteria.m:255 */
+/* Comment: label color */
+/* File: GWSort.m:127 */
+/* Comment: label */
+"Red" = "Red";
+
+/* File: GWSearchCriteria.m:256 */
+/* Comment: label color */
+/* File: GWSort.m:126 */
+/* Comment: label */
+"Yellow" = "Yellow";
+
+
+/*** Strings from GWAdministrator.m ***/
+/* File: GWAdministrator.m:907 */
+/* Comment: alert */
+"The operation as administrator ended unexpectedly." = "The operation as administrator ended unexpectedly.";
+/* File: GWAdministrator.m:476 */
+/* Comment: reason, made a sentence */
+"the request names items that cannot be changed safely" = "the request names items that cannot be changed safely";
+
+
+/*** Strings from GWArchiving.m ***/
+/* File: GWArchiving.m:76 */
+/* Comment: name of an archive of several items */
+"Archive" = "Archive";
+/* File: GWArchiving.m:248 */
+/* Comment: alert */
+"The archive is protected by a password, which is not supported." = "The archive is protected by a password, which is not supported.";
+/* File: GWArchiving.m:261 */
+/* Comment: alert */
+"The archive may be damaged, or in a format that cannot be read." = "The archive may be damaged, or in a format that cannot be read.";
+
+
+/*** Strings from GWCollectionRules.m ***/
+/* File: GWCollectionRules.m:288 */
+/* Comment: item count */
+/* File: GWCollectionRules.m:295 */
+/* Comment: item count */
+"%lu items" = "%lu items";
+/* File: GWCollectionRules.m:287 */
+/* Comment: item count */
+/* File: GWCollectionRules.m:294 */
+/* Comment: item count */
+"1 item" = "1 item";
+/* File: GWCollectionRules.m:341 */
+/* Comment: relative date */
+"Today" = "Today";
+/* File: GWCollectionRules.m:344 */
+/* Comment: relative date */
+"Yesterday" = "Yesterday";
+/* File: GWCollectionRules.m:285 */
+/* Comment: item count */
+"Zero items" = "Zero items";
+
+
+/*** Strings from GWExecutableRole.m ***/
+/* File: GWExecutableRole.m:168 */
+/* Comment: kind of a file */
+"Core Dump" = "Core Dump";
+/* File: GWExecutableRole.m:246 */
+/* Comment: button */
+"Mark as Executable and Open" = "Mark as Executable and Open";
+/* File: GWExecutableRole.m:166 */
+/* Comment: kind of a file */
+"Object File" = "Object File";
+/* File: GWExecutableRole.m:164 */
+/* Comment: kind of a file */
+"Shared Library" = "Shared Library";
+
+
+/*** Strings from GWItem.m ***/
+/* File: GWItem.m:235 */
+/* Comment: kind of a file */
+"AVI Movie" = "AVI Movie";
+/* File: GWItem.m:234 */
+/* Comment: kind of a file */
+"AppImage Application" = "AppImage Application";
+/* File: GWItem.m:231 */
+/* Comment: kind of a file */
+"BMP Image" = "BMP Image";
+/* File: GWItem.m:238 */
+/* Comment: kind of a file */
+"C Header" = "C Header";
+/* File: GWItem.m:237 */
+/* Comment: kind of a file */
+"C Source" = "C Source";
+/* File: GWItem.m:241 */
+/* Comment: kind of a file */
+"CSS Stylesheet" = "CSS Stylesheet";
+/* File: GWItem.m:233 */
+/* Comment: kind of a file */
+"Disk Image" = "Disk Image";
+/* File: GWItem.m:236 */
+/* Comment: kind of a file */
+"FLAC Audio" = "FLAC Audio";
+/* File: GWItem.m:230 */
+/* Comment: kind of a file */
+"GIF Image" = "GIF Image";
+/* File: GWItem.m:242 */
+/* Comment: kind of a file */
+"HTML Document" = "HTML Document";
+/* File: GWItem.m:232 */
+/* Comment: kind of a file */
+"Icon Image" = "Icon Image";
+/* File: GWItem.m:228 */
+/* Comment: kind of a file */
+/* File: GWItem.m:229 */
+/* Comment: kind of a file */
+"JPEG Image" = "JPEG Image";
+/* File: GWItem.m:240 */
+/* Comment: kind of a file */
+"JSON Document" = "JSON Document";
+/* File: GWItem.m:239 */
+/* Comment: kind of a file */
+"JavaScript Source" = "JavaScript Source";
+/* File: GWItem.m:305 */
+/* Comment: kind of a file */
+"Other" = "Other";
+/* File: GWItem.m:227 */
+/* Comment: kind of a file */
+"PNG Image" = "PNG Image";
+/* File: GWItem.m:226 */
+/* Comment: kind of a file */
+"Plain Text Document" = "Plain Text Document";
+/* File: GWItem.m:244 */
+/* Comment: kind of a file */
+"Tar Archive" = "Tar Archive";
+/* File: GWItem.m:243 */
+/* Comment: kind of a file */
+"ZIP Archive" = "ZIP Archive";
+/* File: GWItem.m:283 */
+/* Comment: kind of a file */
+"symbolic link" = "symbolic link";
+
+
+/*** Strings from GWItemInfo.m ***/
+/* File: GWItemInfo.m:758 */
+/* Comment: Unix section of the Info window */
+"%@ in %llu blocks" = "%@ in %llu blocks";
+/* File: GWItemInfo.m:334 */
+/* Comment: size of a file in the Info window */
+"%@ on disk (%@)" = "%@ on disk (%@)";
+/* File: GWItemInfo.m:767 */
+/* Comment: caption in the Info window */
+"Accessed:" = "Accessed:";
+/* File: GWItemInfo.m:678 */
+/* Comment: kind of a file */
+"Alias" = "Alias";
+/* File: GWItemInfo.m:713 */
+/* Comment: caption in the Info window */
+"Available:" = "Available:";
+/* File: GWItemInfo.m:760 */
+/* Comment: caption in the Info window */
+"Block size:" = "Block size:";
+/* File: GWItemInfo.m:774 */
+/* Comment: caption in the Info window */
+"Born:" = "Born:";
+/* File: GWItemInfo.m:285 */
+/* Comment: size of a folder being counted */
+"Calculating..." = "Calculating...";
+/* File: GWItemInfo.m:711 */
+/* Comment: caption in the Info window */
+"Capacity:" = "Capacity:";
+/* File: GWItemInfo.m:771 */
+/* Comment: caption in the Info window */
+"Changed:" = "Changed:";
+/* File: GWItemInfo.m:728 */
+/* Comment: caption in the Info window */
+"Created:" = "Created:";
+/* File: GWItemInfo.m:763 */
+/* Comment: caption in the Info window */
+"Device numbers:" = "Device numbers:";
+/* File: GWItemInfo.m:750 */
+/* Comment: caption in the Info window */
+"Device:" = "Device:";
+/* File: GWItemInfo.m:709 */
+/* Comment: caption in the Info window */
+"Format:" = "Format:";
+/* File: GWItemInfo.m:748 */
+/* Comment: caption in the Info window */
+"Inode:" = "Inode:";
+/* File: GWItemInfo.m:706 */
+/* Comment: caption in the Info window */
+"Kind:" = "Kind:";
+/* File: GWItemInfo.m:778 */
+/* Comment: caption in the Info window */
+"Link target:" = "Link target:";
+/* File: GWItemInfo.m:753 */
+/* Comment: caption in the Info window */
+"Links:" = "Links:";
+/* File: GWItemInfo.m:731 */
+/* Comment: caption in the Info window */
+/* File: GWItemInfo.m:769 */
+/* Comment: caption in the Info window */
+"Modified:" = "Modified:";
+/* File: GWItemInfo.m:135 */
+/* Comment: access */
+"No Access" = "No Access";
+/* File: GWItemInfo.m:756 */
+/* Comment: caption in the Info window */
+"On disk:" = "On disk:";
+/* File: GWItemInfo.m:737 */
+/* Comment: caption in the Info window */
+"Original:" = "Original:";
+/* File: GWItemInfo.m:127 */
+/* Comment: access */
+"Read & Write" = "Read & Write";
+/* File: GWItemInfo.m:129 */
+/* Comment: access */
+"Read only" = "Read only";
+/* File: GWItemInfo.m:715 */
+/* Comment: caption in the Info window */
+"Used:" = "Used:";
+/* File: GWItemInfo.m:734 */
+/* Comment: caption in the Info window */
+"Version:" = "Version:";
+/* File: GWItemInfo.m:675 */
+/* Comment: kind of a disk */
+"Volume" = "Volume";
+/* File: GWItemInfo.m:725 */
+/* Comment: caption in the Info window */
+"Where:" = "Where:";
+/* File: GWItemInfo.m:131 */
+/* Comment: access */
+"Write only (Drop Box)" = "Write only (Drop Box)";
+
+
+/*** Strings from GWOperation.m ***/
+/* File: GWOperation.m:119 */
+/* Comment: suffix of the name of a copy, as in a copy.txt */
+" copy" = " copy";
+/* File: GWOperation.m:120 */
+/* Comment: suffix of the name of a further copy, as in a copy 2.txt */
+" copy %lu" = " copy %lu";
+/* File: GWOperation.m:1241 */
+/* Comment: alert */
+"%@ could not be deleted: %s" = "%@ could not be deleted: %s";
+/* File: GWOperation.m:1178 */
+/* Comment: progress */
+"Deleting %@" = "Deleting %@";
+/* File: GWOperation.m:1285 */
+/* Comment: alert */
+"The copied data could not be written to the device: %s" = "The copied data could not be written to the device: %s";
+/* File: GWOperation.m:1244 */
+/* Comment: alert */
+"The originals not deleted yet were kept." = "The originals not deleted yet were kept.";
+/* File: GWOperation.m:1288 */
+/* Comment: alert */
+"The originals were kept." = "The originals were kept.";
+/* File: GWOperation.m:1222 */
+/* Comment: alert */
+"These originals changed after they were copied and were kept:" = "These originals changed after they were copied and were kept:";
+/* File: GWOperation.m:1277 */
+/* Comment: progress */
+"Writing the copied data to the device..." = "Writing the copied data to the device...";
+/* File: GWOperation.m:1656 */
+/* Comment: reason, made a sentence */
+"an item with the original name exists" = "an item with the original name exists";
+/* File: GWOperation.m:1522 */
+/* Comment: reason, made a sentence */
+"the item is already at its destination" = "the item is already at its destination";
+/* File: GWOperation.m:1382 */
+/* Comment: reason, made a sentence */
+"the item is on another volume" = "the item is on another volume";
+/* File: GWOperation.m:2102 */
+/* Comment: reason, made a sentence */
+"the operation was stopped" = "the operation was stopped";
+/* File: GWOperation.m:1650 */
+/* Comment: reason, made a sentence */
+"the original folder no longer exists" = "the original folder no longer exists";
+/* File: GWOperation.m:1641 */
+/* Comment: reason, made a sentence */
+"where the item came from is not known" = "where the item came from is not known";
+
+
+/*** Strings from GWOperationArchive.m ***/
+/* File: GWOperationArchive.m:455 */
+/* Comment: alert */
+"%@ could not be extracted." = "%@ could not be extracted.";
+/* File: GWOperationArchive.m:439 */
+/* Comment: alert */
+"It holds the item %@, which would be placed outside the folder it is extracted to." = "It holds the item %@, which would be placed outside the folder it is extracted to.";
+/* File: GWOperationArchive.m:328 */
+/* Comment: alert */
+"The archive %@ could not be created." = "The archive %@ could not be created.";
+/* File: GWOperationArchive.m:316 */
+/* Comment: alert */
+"The program %@ is needed for this, but it is not installed." = "The program %@ is needed for this, but it is not installed.";
+
+
+/*** Strings from GWOperationQueue.m ***/
+/* File: GWOperationQueue.m:518 */
+/* Comment: reason, made a sentence */
+/* File: GWOperationQueue.m:750 */
+/* Comment: reason, made a sentence */
+"some files are in use by another operation" = "some files are in use by another operation";
+/* File: GWOperationQueue.m:360 */
+/* Comment: reason, made a sentence */
+/* File: GWOperationQueue.m:382 */
+/* Comment: reason, made a sentence */
+/* File: GWOperationQueue.m:388 */
+/* Comment: reason, made a sentence */
+/* File: GWOperationQueue.m:393 */
+/* Comment: reason, made a sentence */
+"the destination folder does not exist" = "the destination folder does not exist";
+/* File: GWOperationQueue.m:318 */
+/* Comment: reason, made a sentence */
+"the folder does not exist" = "the folder does not exist";
+/* File: GWOperationQueue.m:339 */
+/* Comment: reason, made a sentence */
+"the folder is protected" = "the folder is protected";
+/* File: GWOperationQueue.m:375 */
+/* Comment: reason, made a sentence */
+"the item cannot be put into itself" = "the item cannot be put into itself";
+/* File: GWOperationQueue.m:324 */
+/* Comment: reason, made a sentence */
+"the item does not exist" = "the item does not exist";
+/* File: GWOperationQueue.m:350 */
+/* Comment: reason, made a sentence */
+"the item is a volume" = "the item is a volume";
+/* File: GWOperationQueue.m:368 */
+/* Comment: reason, made a sentence */
+"the items are already in this folder" = "the items are already in this folder";
+/* File: GWOperationQueue.m:314 */
+/* Comment: reason, made a sentence */
+"the request names no items" = "the request names no items";
+/* File: GWOperationQueue.m:333 */
+/* Comment: reason, made a sentence */
+"the volume is read-only" = "the volume is read-only";
+/* File: GWOperationQueue.m:783 */
+/* Comment: reason, made a sentence */
+"there is nothing to redo" = "there is nothing to redo";
+/* File: GWOperationQueue.m:761 */
+/* Comment: reason, made a sentence */
+"there is nothing to undo" = "there is nothing to undo";
+
+
+/*** Strings from GWPreferencesDescriptions.m ***/
+/* File: GWPreferencesDescriptions.m:219 */
+/* Comment: choice of a setting */
+"3D" = "3D";
+/* File: GWPreferencesDescriptions.m:133 */
+/* Comment: setting */
+"Arguments:" = "Arguments:";
+/* File: GWPreferencesDescriptions.m:210 */
+/* Comment: choice of a setting */
+"Bottom" = "Bottom";
+/* File: GWPreferencesDescriptions.m:217 */
+/* Comment: choice of a setting */
+"Classic" = "Classic";
+/* File: GWPreferencesDescriptions.m:257 */
+/* Comment: group of settings */
+"Confirmation" = "Confirmation";
+/* File: GWPreferencesDescriptions.m:91 */
+/* Comment: group of settings */
+"Confirmation:" = "Confirmation:";
+/* File: GWPreferencesDescriptions.m:242 */
+/* Comment: setting: confirm an operation */
+"Copy" = "Copy";
+/* File: GWPreferencesDescriptions.m:148 */
+/* Comment: choice of a setting */
+"Date" = "Date";
+/* File: GWPreferencesDescriptions.m:121 */
+/* Comment: setting */
+"Default Editor:" = "Default Editor:";
+/* File: GWPreferencesDescriptions.m:177 */
+/* Comment: setting */
+"Delay:" = "Delay:";
+/* File: GWPreferencesDescriptions.m:247 */
+/* Comment: setting: confirm an operation */
+"Delete Immediately" = "Delete Immediately";
+/* File: GWPreferencesDescriptions.m:104 */
+/* Comment: pane of the Preferences */
+"Desktop" = "Desktop";
+/* File: GWPreferencesDescriptions.m:202 */
+/* Comment: group of settings */
+/* File: GWPreferencesDescriptions.m:206 */
+/* Comment: group of settings */
+/* File: GWPreferencesDescriptions.m:215 */
+/* Comment: group of settings */
+/* File: GWPreferencesDescriptions.m:224 */
+/* Comment: group of settings */
+/* File: GWPreferencesDescriptions.m:229 */
+/* Comment: group of settings */
+"Dock" = "Dock";
+/* File: GWPreferencesDescriptions.m:90 */
+/* Comment: group of settings */
+"Dock:" = "Dock:";
+/* File: GWPreferencesDescriptions.m:245 */
+/* Comment: setting: confirm an operation */
+"Duplicate" = "Duplicate";
+/* File: GWPreferencesDescriptions.m:98 */
+/* Comment: pane of the Preferences */
+"Editor" = "Editor";
+/* File: GWPreferencesDescriptions.m:105 */
+/* Comment: pane of the Preferences */
+"File Operations" = "File Operations";
+/* File: GWPreferencesDescriptions.m:103 */
+/* Comment: pane of the Preferences */
+"Hidden Files" = "Hidden Files";
+/* File: GWPreferencesDescriptions.m:190 */
+/* Comment: setting */
+"Hidden folders:" = "Hidden folders:";
+/* File: GWPreferencesDescriptions.m:106 */
+/* Comment: pane of the Preferences */
+"History" = "History";
+/* File: GWPreferencesDescriptions.m:165 */
+/* Comment: setting */
+"Icon size:" = "Icon size:";
+/* File: GWPreferencesDescriptions.m:101 */
+/* Comment: pane of the Preferences */
+"Icons" = "Icons";
+/* File: GWPreferencesDescriptions.m:169 */
+/* Comment: choice of a setting */
+/* File: GWPreferencesDescriptions.m:235 */
+/* Comment: choice of a setting */
+"Large" = "Large";
+/* File: GWPreferencesDescriptions.m:208 */
+/* Comment: choice of a setting */
+"Left" = "Left";
+/* File: GWPreferencesDescriptions.m:243 */
+/* Comment: setting: confirm an operation */
+"Link" = "Link";
+/* File: GWPreferencesDescriptions.m:183 */
+/* Comment: choice of a setting */
+"Long" = "Long";
+/* File: GWPreferencesDescriptions.m:223 */
+/* Comment: setting */
+"Magnification" = "Magnification";
+/* File: GWPreferencesDescriptions.m:218 */
+/* Comment: choice of a setting */
+"Modern" = "Modern";
+/* File: GWPreferencesDescriptions.m:241 */
+/* Comment: setting: confirm an operation */
+"Move" = "Move";
+/* File: GWPreferencesDescriptions.m:244 */
+/* Comment: setting: confirm an operation */
+"Move to Trash" = "Move to Trash";
+/* File: GWPreferencesDescriptions.m:263 */
+/* Comment: setting */
+"Number of saved paths:" = "Number of saved paths:";
+/* File: GWPreferencesDescriptions.m:205 */
+/* Comment: setting */
+"Position:" = "Position:";
+/* File: GWPreferencesDescriptions.m:129 */
+/* Comment: setting */
+"Program:" = "Program:";
+/* File: GWPreferencesDescriptions.m:209 */
+/* Comment: choice of a setting */
+"Right" = "Right";
+/* File: GWPreferencesDescriptions.m:182 */
+/* Comment: choice of a setting */
+"Short" = "Short";
+/* File: GWPreferencesDescriptions.m:200 */
+/* Comment: setting */
+"Show Dock" = "Show Dock";
+/* File: GWPreferencesDescriptions.m:160 */
+/* Comment: setting */
+"Show long names on two lines" = "Show long names on two lines";
+/* File: GWPreferencesDescriptions.m */
+/* Comment: setting */
+"Inspector follows the selection" = "Inspector follows the selection";
+/* File: GWPreferencesDescriptions.m:168 */
+/* Comment: choice of a setting */
+/* File: GWPreferencesDescriptions.m:234 */
+/* Comment: choice of a setting */
+"Small" = "Small";
+/* File: GWPreferencesDescriptions.m:142 */
+/* Comment: setting */
+"Sort by:" = "Sort by:";
+/* File: GWPreferencesDescriptions.m:100 */
+/* Comment: pane of the Preferences */
+"Sorting Order" = "Sorting Order";
+/* File: GWPreferencesDescriptions.m:175 */
+/* Comment: setting */
+"Spring-loaded folders and windows" = "Spring-loaded folders and windows";
+/* File: GWPreferencesDescriptions.m:102 */
+/* Comment: pane of the Preferences */
+"Spring-loading" = "Spring-loading";
+/* File: GWPreferencesDescriptions.m:214 */
+/* Comment: setting */
+"Style:" = "Style:";
+/* File: GWPreferencesDescriptions.m:99 */
+/* Comment: pane of the Preferences */
+"Terminal" = "Terminal";
+/* File: GWPreferencesDescriptions.m:144 */
+/* Comment: note of a setting */
+"The method will apply to all the folders that have no order specified" = "The method will apply to all the folders that have no order specified";
+/* File: GWPreferencesDescriptions.m:147 */
+/* Comment: choice of a setting */
+"Type" = "Type";
+/* File: GWPreferencesDescriptions.m:127 */
+/* Comment: setting */
+"Use Terminal service" = "Use Terminal service";
+/* File: GWPreferencesDescriptions.m:158 */
+/* Comment: setting */
+"Use thumbnails" = "Use thumbnails";
+
+
+/*** Strings from GWRewind.m ***/
+/* File: GWRewind.m:450 */
+/* Comment: Rewind status */
+/* File: GWRewind.m:474 */
+/* Comment: Rewind status */
+"Looking for snapshots..." = "Looking for snapshots...";
+/* File: GWRewind.m:460 */
+/* Comment: Rewind status */
+"No snapshot has this folder in it yet." = "No snapshot has this folder in it yet.";
+/* File: GWRewind.m:467 */
+/* Comment: Rewind status */
+"Restoring..." = "Restoring...";
+
+
+/*** Strings from GWSavedSearch.m ***/
+/* File: GWSavedSearch.m:602 */
+/* Comment: saved search refusal */
+"It searches a place that is not supported." = "It searches a place that is not supported.";
+/* File: GWSavedSearch.m:587 */
+/* Comment: saved search refusal */
+"It searches more than one place." = "It searches more than one place.";
+/* File: GWSavedSearch.m:464 */
+/* Comment: saved search refusal */
+"Its query is more than a list of conditions that must all hold." = "Its query is more than a list of conditions that must all hold.";
+/* File: GWSavedSearch.m:99 */
+/* Comment: saved search refusal: criterion */
+/* File: GWSavedSearch.m:160 */
+/* Comment: saved search refusal: criterion */
+/* File: GWSavedSearch.m:393 */
+/* Comment: saved search refusal: criterion */
+"The %@ condition cannot be saved." = "The %@ condition cannot be saved.";
+/* File: GWSavedSearch.m:75 */
+/* Comment: saved search refusal: criterion */
+"The %@ text holds a wildcard character." = "The %@ text holds a wildcard character.";
+/* File: GWSavedSearch.m:532 */
+/* Comment: saved search refusal: attribute */
+"The condition on %@ cannot be shown." = "The condition on %@ cannot be shown.";
+/* File: GWSavedSearch.m:453 */
+/* Comment: saved search refusal */
+"The file could not be written." = "The file could not be written.";
+/* File: GWSavedSearch.m:560 */
+/* Comment: saved search refusal */
+/* File: GWSavedSearch.m:582 */
+/* Comment: saved search refusal */
+"The file is not a saved search." = "The file is not a saved search.";
+/* File: GWSavedSearch.m:566 */
+/* Comment: saved search refusal */
+"The saved search was written by a newer version." = "The saved search was written by a newer version.";
+/* File: GWSavedSearch.m:383 */
+/* Comment: saved search refusal */
+"There is nothing to search for." = "There is nothing to search for.";
+/* File: GWSavedSearch.m:122 */
+/* Comment: saved search refusal */
+"This Kind cannot be saved: only folders, applications, images, movies, music and documents can." = "This Kind cannot be saved: only folders, applications, images, movies, music and documents can.";
+
+
+/*** Strings from GWSearchCriteria.m ***/
+/* File: GWSearchCriteria.m:285 */
+/* Comment: search: criterion */
+"Annotations" = "Annotations";
+/* File: GWSearchCriteria.m:241 */
+/* Comment: search: criterion */
+/* File: GWSearchCriteria.m:48 */
+/* Comment: search: match segment */
+"Contents" = "Contents";
+/* File: GWSearchCriteria.m:228 */
+/* Comment: search: criterion */
+"Date Created" = "Date Created";
+/* File: GWSearchCriteria.m:224 */
+/* Comment: search: criterion */
+"Date Modified" = "Date Modified";
+/* File: GWSearchCriteria.m:49 */
+/* Comment: search: match segment */
+"File Name" = "File Name";
+/* File: GWSearchCriteria.m:219 */
+/* Comment: search: kind */
+"Image" = "Image";
+/* File: GWSearchCriteria.m:206 */
+/* Comment: search: criterion */
+"Kind" = "Kind";
+/* File: GWSearchCriteria.m:244 */
+/* Comment: search: criterion */
+"Label" = "Label";
+/* File: GWSearchCriteria.m:220 */
+/* Comment: search: kind */
+"Movie" = "Movie";
+/* File: GWSearchCriteria.m:220 */
+/* Comment: search: kind */
+"Music" = "Music";
+/* File: GWSearchCriteria.m:255 */
+/* Comment: label color */
+"None" = "None";
+/* File: GWSearchCriteria.m:277 */
+/* Comment: search: criterion */
+"Permissions" = "Permissions";
+/* File: GWSearchCriteria.m:217 */
+/* Comment: search: kind */
+"Plain File" = "Plain File";
+/* File: GWSearchCriteria.m:218 */
+/* Comment: search: kind */
+"Symbolic Link" = "Symbolic Link";
+/* File: GWSearchCriteria.m:262 */
+/* Comment: search: criterion */
+"Tags" = "Tags";
+/* File: GWSearchCriteria.m:218 */
+/* Comment: search: kind */
+"Tool" = "Tool";
+/* File: GWSearchCriteria.m:191 */
+/* Comment: search: operator */
+/* File: GWSearchCriteria.m:266 */
+/* Comment: search: operator */
+"contains" = "contains";
+/* File: GWSearchCriteria.m:290 */
+/* Comment: search: operator */
+"contains all of" = "contains all of";
+/* File: GWSearchCriteria.m:289 */
+/* Comment: search: operator */
+"contains one of" = "contains one of";
+/* File: GWSearchCriteria.m:192 */
+/* Comment: search: operator */
+"does not contain" = "does not contain";
+/* File: GWSearchCriteria.m:194 */
+/* Comment: search: operator */
+"ends with" = "ends with";
+/* File: GWSearchCriteria.m:174 */
+/* Comment: search: permissions choice */
+"has file flags set" = "has file flags set";
+/* File: GWSearchCriteria.m:242 */
+/* Comment: search: operator */
+"includes" = "includes";
+/* File: GWSearchCriteria.m:194 */
+/* Comment: search: operator */
+/* File: GWSearchCriteria.m:209 */
+/* Comment: search: operator */
+/* File: GWSearchCriteria.m:247 */
+/* Comment: search: operator */
+/* File: GWSearchCriteria.m:265 */
+/* Comment: search: operator */
+/* File: GWSearchCriteria.m:272 */
+/* Comment: search: operator */
+/* File: GWSearchCriteria.m:278 */
+/* Comment: search: operator */
+"is" = "is";
+/* File: GWSearchCriteria.m:202 */
+/* Comment: search: operator */
+"is after" = "is after";
+/* File: GWSearchCriteria.m:201 */
+/* Comment: search: operator */
+"is before" = "is before";
+/* File: GWSearchCriteria.m:203 */
+/* Comment: search: operator */
+"is exactly" = "is exactly";
+/* File: GWSearchCriteria.m:170 */
+/* Comment: search: permissions choice */
+"is executable by everyone" = "is executable by everyone";
+/* File: GWSearchCriteria.m:236 */
+/* Comment: search: operator */
+"is greater than" = "is greater than";
+/* File: GWSearchCriteria.m:237 */
+/* Comment: search: operator */
+"is less than" = "is less than";
+/* File: GWSearchCriteria.m:210 */
+/* Comment: search: operator */
+/* File: GWSearchCriteria.m:248 */
+/* Comment: search: operator */
+/* File: GWSearchCriteria.m:273 */
+/* Comment: search: operator */
+"is not" = "is not";
+/* File: GWSearchCriteria.m:169 */
+/* Comment: search: permissions choice */
+"is setuid or setgid" = "is setuid or setgid";
+/* File: GWSearchCriteria.m:199 */
+/* Comment: search: operator */
+"is today" = "is today";
+/* File: GWSearchCriteria.m:200 */
+/* Comment: search: operator */
+"is within" = "is within";
+/* File: GWSearchCriteria.m:168 */
+/* Comment: search: permissions choice */
+"is world-writable" = "is world-writable";
+/* File: GWSearchCriteria.m:193 */
+/* Comment: search: operator */
+"starts with" = "starts with";
+/* File: GWSearchCriteria.m:119 */
+/* Comment: search: within the last */
+"the last 2 days" = "the last 2 days";
+/* File: GWSearchCriteria.m:125 */
+/* Comment: search: within the last */
+"the last 2 months" = "the last 2 months";
+/* File: GWSearchCriteria.m:122 */
+/* Comment: search: within the last */
+"the last 2 weeks" = "the last 2 weeks";
+/* File: GWSearchCriteria.m:120 */
+/* Comment: search: within the last */
+"the last 3 days" = "the last 3 days";
+/* File: GWSearchCriteria.m:126 */
+/* Comment: search: within the last */
+"the last 3 months" = "the last 3 months";
+/* File: GWSearchCriteria.m:123 */
+/* Comment: search: within the last */
+"the last 3 weeks" = "the last 3 weeks";
+/* File: GWSearchCriteria.m:127 */
+/* Comment: search: within the last */
+"the last 6 months" = "the last 6 months";
+/* File: GWSearchCriteria.m:118 */
+/* Comment: search: within the last */
+"the last day" = "the last day";
+/* File: GWSearchCriteria.m:124 */
+/* Comment: search: within the last */
+"the last month" = "the last month";
+/* File: GWSearchCriteria.m:121 */
+/* Comment: search: within the last */
+"the last week" = "the last week";
+/* File: GWSearchCriteria.m:291 */
+/* Comment: search: operator */
+"with exactly" = "with exactly";
+/* File: GWSearchCriteria.m:292 */
+/* Comment: search: operator */
+"without one of" = "without one of";
+
+
+/*** Strings from GWTrash.m ***/
+/* File: GWTrash.m:65 */
+/* Comment: refusal of a name */
+"An item in the Trash cannot be renamed." = "An item in the Trash cannot be renamed.";
+
+
+/*** Strings from GWUndoStack.m ***/
+/* File: GWUndoStack.m:160 */
+/* Comment: reason, made a sentence */
+"the folder is gone" = "the folder is gone";
+/* File: GWUndoStack.m:146 */
+/* Comment: reason, made a sentence */
+/* File: GWUndoStack.m:214 */
+/* Comment: reason, made a sentence */
+"the item is gone" = "the item is gone";
+/* File: GWUndoStack.m:150 */
+/* Comment: reason, made a sentence */
+"the item was replaced" = "the item was replaced";
+/* File: GWUndoStack.m:155 */
+/* Comment: reason, made a sentence */
+/* File: GWUndoStack.m:218 */
+/* Comment: reason, made a sentence */
+"the name is taken" = "the name is taken";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Rich Text Document" = "Rich Text Document";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"TIFF Image" = "TIFF Image";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"SVG Image" = "SVG Image";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"WebP Image" = "WebP Image";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"PDF Document" = "PDF Document";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"PostScript Document" = "PostScript Document";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Matroska Movie" = "Matroska Movie";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"MOV Movie" = "MOV Movie";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"MPEG-4 Movie" = "MPEG-4 Movie";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"MP3 Audio" = "MP3 Audio";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"WAV Audio" = "WAV Audio";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Ogg Audio" = "Ogg Audio";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Objective-C Source" = "Objective-C Source";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"C++ Source" = "C++ Source";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Python Script" = "Python Script";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Shell Script" = "Shell Script";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"XML Document" = "XML Document";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Markdown Document" = "Markdown Document";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Spreadsheet" = "Spreadsheet";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Property List" = "Property List";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Microsoft Word Document" = "Microsoft Word Document";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Microsoft Excel Spreadsheet" = "Microsoft Excel Spreadsheet";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"OpenDocument Text" = "OpenDocument Text";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Compressed Archive" = "Compressed Archive";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Package" = "Package";
+
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"StuffIt Archive" = "StuffIt Archive";
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Compact Pro Archive" = "Compact Pro Archive";
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"BinHex File" = "BinHex File";
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Self-Extracting Archive" = "Self-Extracting Archive";
+/* File: GWItem.m */
+/* Comment: kind of a file */
+"Resource Fork" = "Resource Fork";

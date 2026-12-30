@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+/* Copyright (c) 2026 Simon Peter */
+/* The types and services programs know from the earlier application (release
+ * 20261215), as data: t_InfoDeclarations.m checks that FilerInfo.plist
+ * declares each of them too.  Of a service's titles only the languages. */
+{
+  NSTypes = (
+    { NSUnixExtensions = (webloc); NSIcon = "FileIcon_WebLink.tiff"; },
+    { NSUnixExtensions = (savedSearch); NSIcon = "SmartFolder.tiff"; }
+  );
+  NSServices = (
+    {
+      NSPortName = Workspace;
+      NSMessage = "openInWorkspace";
+      NSSendTypes = (NSStringPboardType);
+      TitleLanguages = (default, English, French, German, Italian);
+    }
+  );
+}

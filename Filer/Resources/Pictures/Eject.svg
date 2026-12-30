@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<!-- SPDX-License-Identifier: BSD-2-Clause
+     Copyright (c) 2026 Simon Peter -->
+<circle cx="128" cy="128" r="112" fill="#3f6fa8" stroke="#27496f" stroke-width="6"/>
+<path d="M128 62L190 144H66z" fill="#ffffff" stroke="#ffffff" stroke-width="12"
+  stroke-linejoin="round"/>
+<rect x="60" y="164" width="136" height="24" rx="6" fill="#ffffff"/>
+</svg>

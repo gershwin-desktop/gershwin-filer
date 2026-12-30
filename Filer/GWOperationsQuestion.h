@@ -1,0 +1,57 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * Copyright (c) 2026 Simon Peter
+ */
+
+/* The modal questions of the operations (S-OPS-009, S-OPS-101, S-OPS-109,
+ * S-OPS-113, S-OPS-408), the refusals before one starts (S-OPS-004 to
+ * S-OPS-007) and the notices (S-DESK-049).  They are the toolkit's alert
+ * (GWAlert.h).  Questions are shown one at a time, in the order they were
+ * asked; an answer is given to the asker's block exactly once. */
+
+#import <AppKit/AppKit.h>
+
+@interface GWOperationsQuestion : NSObject
+
+/* buttons: titles, the default first; the answer is the index of the
+ * button pressed (the last one for Escape when cancelIndex is negative,
+ * else cancelIndex).  checkboxes: titles, each starting in the state of
+ * the NSNumber at its index in states (off when missing); their states
+ * come with the answer.  One checkbox is the alert's suppression checkbox
+ * at the bottom left ("Apply to All"), more are a list below the text.
+ * The alert is queued and shown on a later turn of the run loop, so the
+ * caller never waits for it (S-OPS-011). */
++ (void)askTitle:(NSString *)title
+            text:(NSString *)text
+         buttons:(NSArray *)buttons
+     cancelIndex:(NSInteger)cancelIndex
+      checkboxes:(NSArray *)checkboxes
+          states:(NSArray *)states
+           reply:(void (^)(NSUInteger index, NSArray *checked))reply;
+
+/* A question with no checkboxes. */
++ (void)askTitle:(NSString *)title
+            text:(NSString *)text
+         buttons:(NSArray *)buttons
+     cancelIndex:(NSInteger)cancelIndex
+           reply:(void (^)(NSUInteger index))reply;
+
+/* A confirmation before the work starts (S-OPS-009): as the question above; the alert panel
+ * is placed by the theme. */
++ (void)confirmTitle:(NSString *)title
+                text:(NSString *)text
+             buttons:(NSArray *)buttons
+         cancelIndex:(NSInteger)cancelIndex
+               reply:(void (^)(NSUInteger index))reply;
+
+/* An alert with one OK button (S-OPS-004 to S-OPS-007, S-OPS-113). */
++ (void)tellTitle:(NSString *)title text:(NSString *)text;
+
+/* A warning with one OK button under the system's caution sign, queued
+ * with the questions; the caller does not wait for it (S-DESK-049). */
++ (void)noteTitle:(NSString *)title text:(NSString *)text;
+
+/* YES while a panel is up or waiting to be shown. */
++ (BOOL)isAsking;
+
+@end

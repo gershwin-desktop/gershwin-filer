@@ -1,0 +1,605 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+
+name: Build Filer
+
+# Builds Filer against the real Gershwin stack, which gershwin-developer
+# builds from the dev branch of every repository, and runs its suites.
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch at a time for pushes.  A running push build always
+# finishes; GitHub keeps only the newest waiting push, so a burst of pushes
+# still yields complete runs without piling up.  Pull requests and manual
+# runs each get a group of their own.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  # The branch gershwin-developer is cloned at and, through its checkout.sh,
+  # every Gershwin repository that has it: Filer needs headers and fixes that
+  # only the dev side of the libraries has.
+  BRANCH: dev
+  # What checkout.sh should not clone.  The earlier Workspace application is
+  # not needed to build or to test Filer.
+  SKIP_REPOS: gershwin-workspace
+
+jobs:
+  license-guard:
+    name: License guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only permissively licensed files
+        run: sh Tools/license-guard.sh
+
+  # Arch and Debian: one job per distribution builds the stack, the window
+  # manager, theme and applications the suites use, ItemFlow and Filer, and
+  # hands the installed /System (in layers, see Tests/ci-system-layer.sh) and
+  # the built checkout to the jobs that test it side by side.  "Linux
+  # summary" is the one result of all.
+  linux-build:
+    name: ${{ matrix.name }} build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container:
+      image: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [archlinux, debian]
+        include:
+          - distro: archlinux
+            name: Arch x86_64
+            image: archlinux:latest
+            prep: pacman -Syu --noconfirm && pacman -S --noconfirm base-devel git zstd
+          - distro: debian
+            name: Debian x86_64
+            image: debian:bookworm
+            prep: echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/ci-unsafe-io && apt-get update && apt-get -y install git zstd
+    steps:
+      - name: Install git
+        run: ${{ matrix.prep }}
+
+      - uses: actions/checkout@v4
+        with:
+          path: gershwin-filer
+
+      - name: Clone gershwin-developer
+        run: git clone --depth 1 --branch "$BRANCH" https://github.com/gershwin-desktop/gershwin-developer.git
+
+      - name: Bootstrap
+        working-directory: gershwin-developer
+        run: ./Library/Scripts/bootstrap.sh
+
+      - name: Checkout sources
+        working-directory: gershwin-developer
+        # SKIP_REPOS and BRANCH are both inherited from the workflow env above.
+        run: ./Library/Scripts/checkout.sh
+
+      - name: Build core libraries
+        working-directory: gershwin-developer
+        run: make corelibs
+
+      - name: Build the window manager, theme and applications the suites use
+        # The contract suites drive menus, key windows and modal panels,
+        # which need a window manager; the session's theme, Eau, gives the
+        # sidebar's pictures and colors and shapes the application menu; the
+        # Dock tests launch the applications the session keeps in the Dock.
+        working-directory: gershwin-developer
+        run: make systempreferences windowmanager eau-theme terminal textedit
+
+      - name: Build the ItemFlow framework
+        # Filer builds its Item Flow view in when this framework is
+        # installed (S-VIEW-344); the contract suites drive it.
+        working-directory: gershwin-developer/Library/Sources/gershwin-components/ItemFlow
+        run: |
+          . /System/Library/Makefiles/GNUstep.sh
+          make
+          make install
+
+      - name: Install the Gershwin fonts and save /System for the unit suites
+        run: |
+          sh gershwin-filer/Tests/ci-install-gershwin-fonts.sh gershwin-developer
+          sh gershwin-filer/Tests/ci-system-layer.sh save "$GITHUB_WORKSPACE/ci-system/base.tar.zst"
+
+      - name: Build Filer
+        run: |
+          . /System/Library/Makefiles/GNUstep.sh
+          set -o pipefail
+          make -j4 -C gershwin-filer 2>&1 | tee filer-build.log
+          # Zero warnings is the bar.
+          ! grep -E 'warning:' filer-build.log
+        shell: bash
+
+      - name: Save the built checkout
+        # The unit suites link against the frameworks built in the tree.
+        run: |
+          mkdir -p ci-tree
+          tar -C "$GITHUB_WORKSPACE" --exclude=gershwin-filer/.git -cf - gershwin-filer |
+            zstd -q -T0 -3 >ci-tree/tree.tar.zst
+          du -h ci-tree/tree.tar.zst
+
+      - name: Install Filer and save it
+        run: |
+          . /System/Library/Makefiles/GNUstep.sh
+          make -C gershwin-filer install
+          sh gershwin-filer/Tests/ci-system-layer.sh save "$GITHUB_WORKSPACE/ci-system/filer.tar.zst"
+
+      - name: Upload /System
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-system-${{ matrix.distro }}
+          path: ci-system
+          compression-level: 0
+          retention-days: 3
+
+      - name: Upload the built checkout
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-tree-${{ matrix.distro }}
+          path: ci-tree
+          compression-level: 0
+          retention-days: 3
+
+  linux-unit:
+    name: ${{ matrix.name }} unit suites
+    needs: linux-build
+    # Not only when both builds passed: a distribution whose build failed
+    # fails here when its /System is missing, and the other one is still
+    # tested.
+    if: ${{ !cancelled() && needs.linux-build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [archlinux, debian]
+        include:
+          - distro: archlinux
+            name: Arch x86_64
+            image: archlinux:latest
+            prep: pacman -Syu --noconfirm && pacman -S --noconfirm base-devel git zstd
+            install: pacman -S --noconfirm
+            unit-packages: ""
+            multihead-packages: xorg-server xf86-video-dummy xorg-xrandr xorg-xwininfo xorg-xdpyinfo
+          - distro: debian
+            name: Debian x86_64
+            image: debian:bookworm
+            prep: echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/ci-unsafe-io && apt-get update && apt-get -y install git zstd
+            install: apt-get -y install
+            unit-packages: libarchive-tools
+            multihead-packages: xserver-xorg-core xserver-xorg-video-dummy x11-xserver-utils x11-utils
+    steps:
+      - name: Install git
+        run: ${{ matrix.prep }}
+
+      - name: Download the built checkout
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-tree-${{ matrix.distro }}
+          path: ci-tree
+
+      - name: Download /System
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-system-${{ matrix.distro }}
+          path: ci-system
+
+      - name: Unpack the checkout and the stack
+        # /System without Filer: the unit suites use the tree.
+        run: |
+          zstd -q -d -c ci-tree/tree.tar.zst | tar -C "$GITHUB_WORKSPACE" -xpf -
+          sh gershwin-filer/Tests/ci-system-layer.sh load ci-system/base.tar.zst
+
+      - name: Install the build and runtime packages
+        # The suites are compiled as they run, so they need what the stack
+        # was built with.
+        run: |
+          git clone --depth 1 --branch "$BRANCH" https://github.com/gershwin-desktop/gershwin-developer.git
+          (cd gershwin-developer && ./Library/Scripts/bootstrap.sh)
+          ${{ matrix.install }} ${{ matrix.unit-packages }}
+
+      - name: Run the unit suites
+        # They need no display.
+        run: |
+          . /System/Library/Makefiles/GNUstep.sh
+          . gershwin-filer/Tests/ci-font-env.sh
+          cd gershwin-filer/Tests && { gnustep-tests CoreServices Core Platform Filer Extensions Tools ||
+            { sh ./print-failed-tests.sh; exit 1; }; }
+
+      - name: Multi-monitor check (Xorg dummy driver)
+        # The desktop covers both monitors of a private Xorg and follows an
+        # unplug; see gershwin-filer/Tests/run-multihead.sh.
+        if: ${{ !cancelled() }}
+        run: |
+          sh gershwin-filer/Tests/ci-system-layer.sh load ci-system/filer.tar.zst
+          ${{ matrix.install }} ${{ matrix.multihead-packages }}
+          . /System/Library/Makefiles/GNUstep.sh
+          MULTIHEAD_REQUIRE=1 MULTIHEAD_KEEP="$GITHUB_WORKSPACE/multihead-logs" \
+            sh gershwin-filer/Tests/run-multihead.sh
+
+      - name: Upload multi-monitor logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multihead-logs-${{ matrix.distro }}-x86_64
+          path: multihead-logs
+          if-no-files-found: ignore
+
+  linux-contract:
+    name: ${{ matrix.name }} contract ${{ matrix.shard }}/3
+    needs: linux-build
+    if: ${{ !cancelled() && needs.linux-build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [archlinux, debian]
+        # Of about equal time (Tests/contract-shard.sh); CONTRACT_SHARD below
+        # names their number too.
+        shard: [1, 2, 3]
+        include:
+          - distro: archlinux
+            name: Arch x86_64
+            image: archlinux:latest
+            prep: pacman -Syu --noconfirm && pacman -S --noconfirm base-devel git zstd
+            install: pacman -S --noconfirm
+            # poppler: pdftoppm, which the Look Inside first-frame checks use
+            # to draw a PDF page (S-LOOK-103); without it they skip.
+            packages: >-
+              xorg-server-xvfb xorg-server xf86-video-dummy xorg-xrandr xorg-xwininfo xorg-xdpyinfo
+              xdotool xorg-xprop xorg-setxkbmap imagemagick unzip dbus libxfixes libxtst
+              xorg-xclock xorg-xeyes xorg-xmessage xterm poppler
+            # /bin/sh as on Debian: Arch's /etc/bash.bashrc retitles a terminal
+            # with its prompt, and the Dock checks find xterm by its -title.
+            useradd: useradd -m -s /bin/sh -d /home/contract contract
+          - distro: debian
+            name: Debian x86_64
+            image: debian:bookworm
+            prep: echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/ci-unsafe-io && apt-get update && apt-get -y install git zstd
+            install: apt-get -y install
+            # poppler-utils: pdftoppm, which the Look Inside first-frame checks
+            # use to draw a PDF page (S-LOOK-103); without it they skip.
+            # archivemount: Mount of an archive (S-OPS-707), tried where FUSE is.
+            packages: >-
+              xvfb libarchive-tools xserver-xorg-core xserver-xorg-video-dummy x11-xserver-utils
+              x11-utils xdotool imagemagick unzip dbus libxfixes-dev libxtst-dev x11-apps xterm
+              archivemount poppler-utils
+            useradd: useradd -m -d /home/contract contract
+    steps:
+      - name: Install git
+        run: ${{ matrix.prep }}
+
+      - uses: actions/checkout@v4
+        with:
+          path: gershwin-filer
+
+      - name: Download /System
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-system-${{ matrix.distro }}
+          path: ci-system
+
+      - name: Install the build and runtime packages
+        # gnustep-tests compiles the suites as they run, so they need what
+        # the stack was built with.
+        run: |
+          git clone --depth 1 --branch "$BRANCH" https://github.com/gershwin-desktop/gershwin-developer.git
+          (cd gershwin-developer && ./Library/Scripts/bootstrap.sh)
+          ${{ matrix.install }} ${{ matrix.packages }}
+          # A hook of the package (loading kernel modules) fails in a
+          # container on Arch although gdb is installed.
+          ${{ matrix.install }} gdb || command -v gdb
+
+      - name: Unpack the stack
+        run: |
+          sh gershwin-filer/Tests/ci-system-layer.sh load ci-system/base.tar.zst ci-system/filer.tar.zst
+          # The font cache, for every account.
+          (. /System/Library/Makefiles/GNUstep.sh && . gershwin-filer/Tests/ci-font-env.sh)
+
+      - name: Contract suites, shard ${{ matrix.shard }} of 3
+        # Tests/Contract drives the installed application over its test
+        # protocol, one fresh application per suite; see
+        # gershwin-filer/Tests/run-contract.sh.  The suites change files
+        # in the home directory, so they run as a scratch account.
+        run: |
+          ${{ matrix.useradd }}
+          touch /home/contract/.contract-scratch
+          logs="$GITHUB_WORKSPACE/contract-logs"
+          mkdir -p "$logs"
+          chmod a+rwx "$logs"
+          display=""
+          if [ "${{ matrix.distro }}" = archlinux ]; then
+            # Xvfb on Arch misreports its monitor; a dummy Xorg is the one
+            # 800x600 monitor instead (Tests/ci-contract-xorg.sh).
+            display=$(sh gershwin-filer/Tests/ci-contract-xorg.sh "$logs")
+          fi
+          runuser -u contract -- env CONTRACT_KEEP="$logs" CONTRACT_DISPLAY="$display" \
+            CONTRACT_SHARD="${{ matrix.shard }}/3" CONTRACT_GDB=1 \
+            sh gershwin-filer/Tests/run-contract.sh
+
+      - name: Upload contract logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-logs-${{ matrix.distro }}-x86_64-${{ matrix.shard }}of3
+          path: contract-logs
+          if-no-files-found: ignore
+
+  linux-summary:
+    name: Linux summary
+    needs: [linux-build, linux-unit, linux-contract]
+    # Also when a job failed, but not for a run a newer push cancelled.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every Linux build, unit suite and contract shard passed
+        env:
+          BUILD: ${{ needs.linux-build.result }}
+          UNIT: ${{ needs.linux-unit.result }}
+          CONTRACT: ${{ needs.linux-contract.result }}
+        run: |
+          echo "build: $BUILD, unit suites: $UNIT, contract shards: $CONTRACT"
+          [ "$BUILD" = success ] && [ "$UNIT" = success ] && [ "$CONTRACT" = success ]
+
+  build-freebsd-14-amd64:
+    name: FreeBSD x86_64
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gershwin-filer
+
+      - name: Build Filer inside a FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.4"
+          usesh: true
+          sync: rsync
+          copyback: false
+          cpu: 2
+          mem: 4096
+          prepare: |
+            pkg update
+            pkg install -y git xorg-vfbserver
+          run: |
+            set -e
+            BASE="$(pwd)"
+            BRANCH="${{ env.BRANCH }}"
+            git clone --depth 1 --branch "$BRANCH" https://github.com/gershwin-desktop/gershwin-developer.git
+            cd "$BASE/gershwin-developer"
+            ./Library/Scripts/bootstrap.sh
+            SKIP_REPOS="${{ env.SKIP_REPOS }}" BRANCH="$BRANCH" ./Library/Scripts/checkout.sh
+            make corelibs
+            sh "$BASE/gershwin-filer/Tests/ci-install-gershwin-fonts.sh" "$PWD"
+            # GNUstep.sh reads unset variables; gnustep-tests needs bash.
+            # The Item Flow view is built in when the ItemFlow framework of
+            # gershwin-components is installed (S-VIEW-344); where that does
+            # not build, Filer builds without the view.
+            (set +u; . /System/Library/Makefiles/GNUstep.sh &&
+              { { gmake -C "$BASE/gershwin-developer/Library/Sources/gershwin-components/ItemFlow" &&
+                  gmake -C "$BASE/gershwin-developer/Library/Sources/gershwin-components/ItemFlow" install; } ||
+                echo "NOTE ItemFlow did not build: Filer builds without Item Flow"; } &&
+              gmake -C "$BASE/gershwin-filer" &&
+              gmake -C "$BASE/gershwin-filer" install &&
+              if command -v bash >/dev/null 2>&1; then
+                cd "$BASE/gershwin-filer/Tests" && { gnustep-tests CoreServices Core ||
+                  { sh ./print-failed-tests.sh; exit 1; }; }
+              fi)
+            # Multi-monitor checks on a private Xorg with the dummy driver
+            # (16 RandR outputs); the script picks a free display from :200.
+            pkg install -y xorg-server xf86-video-dummy xrandr xwininfo xdpyinfo
+            MULTIHEAD_REQUIRE=1 sh "$BASE/gershwin-filer/Tests/run-multihead.sh"
+
+  build-openbsd-78-amd64:
+    name: OpenBSD x86_64
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gershwin-filer
+
+      - name: Build Filer inside an OpenBSD VM
+        uses: vmactions/openbsd-vm@v1
+        with:
+          release: "7.8"
+          usesh: true
+          sync: rsync
+          copyback: false
+          cpu: 2
+          mem: 4096
+          prepare: |
+            # pkg_add searches each PKG_PATH location in order. Using several
+            # mirrors keeps the job working through transient cdn.openbsd.org
+            # outages (which previously left gmake uninstalled and aborted
+            # "make corelibs" with "gmake: not found").
+            export PKG_PATH="https://ftp.openbsd.org/pub/OpenBSD/%v/packages/%a/:https://mirrors.gigenet.com/pub/OpenBSD/%v/packages/%a/:https://cdn.openbsd.org/pub/OpenBSD/%v/packages/%a/"
+            for i in 1 2 3 4 5; do
+              pkg_add -I git && exit 0
+              echo "pkg_add git failed (attempt $i), retrying..."
+              sleep 15
+            done
+            exit 1
+          run: |
+            set -e
+            BASE="$(pwd)"
+            export PKG_PATH="https://ftp.openbsd.org/pub/OpenBSD/%v/packages/%a/:https://mirrors.gigenet.com/pub/OpenBSD/%v/packages/%a/:https://cdn.openbsd.org/pub/OpenBSD/%v/packages/%a/"
+            BRANCH="${{ env.BRANCH }}"
+            git clone --depth 1 --branch "$BRANCH" https://github.com/gershwin-desktop/gershwin-developer.git
+            cd "$BASE/gershwin-developer"
+            ./Library/Scripts/bootstrap.sh
+            # bootstrap.sh tolerates per-package pkg_add failures, so a transient
+            # mirror outage can leave required build tools missing. Verify the
+            # critical ones and retry to ride out mirror flakiness.
+            for i in 1 2 3 4 5; do
+              command -v gmake >/dev/null 2>&1 && break
+              echo "gmake missing after bootstrap (attempt $i), retrying pkg_add..."
+              pkg_add -I gmake || true
+              sleep 15
+            done
+            command -v gmake >/dev/null 2>&1 || { echo "FATAL: gmake not installed"; exit 1; }
+            SKIP_REPOS="${{ env.SKIP_REPOS }}" BRANCH="$BRANCH" ./Library/Scripts/checkout.sh
+            make corelibs
+            # GNUstep.sh reads unset variables.
+            # The Item Flow view is built in when the ItemFlow framework of
+            # gershwin-components is installed (S-VIEW-344); where that does
+            # not build, Filer builds without the view.
+            # OpenGL and X11 live under /usr/X11R6, which the framework's
+            # makefile does not search.
+            (set +u; . /System/Library/Makefiles/GNUstep.sh &&
+              { { gmake -C "$BASE/gershwin-developer/Library/Sources/gershwin-components/ItemFlow" \
+                    ADDITIONAL_LIB_DIRS=-L/usr/X11R6/lib ADDITIONAL_INCLUDE_DIRS=-I/usr/X11R6/include &&
+                  gmake -C "$BASE/gershwin-developer/Library/Sources/gershwin-components/ItemFlow" install; } ||
+                echo "NOTE ItemFlow did not build: Filer builds without Item Flow"; } &&
+              gmake -C "$BASE/gershwin-filer" &&
+              # gnustep-tests is a bash script, and the image has no bash.
+              if command -v bash >/dev/null 2>&1; then
+                cd "$BASE/gershwin-filer/Tests" && { gnustep-tests CoreServices Core ||
+                  { sh ./print-failed-tests.sh; exit 1; }; }
+              fi)
+
+  build-netbsd-111-amd64:
+    name: NetBSD x86_64
+    # gershwin-developer's CI already builds a Gershwin for NetBSD, so
+    # nothing but Filer is compiled here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gershwin-filer
+
+      - name: Fetch the Gershwin that gershwin-developer built for NetBSD
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repo=gershwin-desktop/gershwin-developer
+          mkdir -p prebuilt
+          ids=$(gh api "/repos/$repo/actions/artifacts?name=gershwin-netbsd-111-amd64&per_page=50" \
+                  --jq '.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "dev") | .id' || true)
+          for id in $ids; do
+            rm -rf prebuilt.tmp && mkdir prebuilt.tmp
+            gh api "/repos/$repo/actions/artifacts/$id/zip" > prebuilt.tmp/a.zip || continue
+            unzip -q prebuilt.tmp/a.zip -d prebuilt.tmp || continue
+            if [ -s prebuilt.tmp/system.txz ] && [ ! -e prebuilt.tmp/BUILD-FAILED ]; then
+              mv prebuilt.tmp/system.txz prebuilt/system.txz
+              echo "Using gershwin-developer artifact $id"
+              break
+            fi
+          done
+          rm -rf prebuilt.tmp
+          [ -s prebuilt/system.txz ] || { echo "::error::no Gershwin built for NetBSD found in gershwin-developer's CI"; exit 1; }
+
+      - name: Build and test Filer inside a NetBSD VM
+        uses: vmactions/netbsd-vm@v1
+        with:
+          release: "11.1"
+          usesh: true
+          sync: rsync
+          copyback: false
+          cpu: 4
+          mem: 8192
+          prepare: |
+            PATH=$PATH:/usr/sbin:/usr/pkg/sbin:/usr/pkg/bin
+            export PATH
+            # The pkgsrc branch gershwin-developer's NetBSD build links against.
+            PKG_REPO=https://cdn.NetBSD.org/pub/pkgsrc/packages/NetBSD/x86_64/11.0_2026Q4/All
+            command -v pkgin >/dev/null 2>&1 || PKG_PATH=$PKG_REPO /usr/sbin/pkg_add pkgin
+            echo "$PKG_REPO" > /usr/pkg/etc/pkgin/repositories.conf
+            echo "PKG_PATH=$PKG_REPO" > /etc/pkg_install.conf
+            pkgin -y update
+            # bash: gnustep-tests is a bash script.
+            pkgin -y install git-base bash
+          run: |
+            set -e
+            PATH=$PATH:/sbin:/usr/sbin:/usr/pkg/sbin:/usr/pkg/bin:/usr/X11R7/bin
+            export PATH
+            BASE="$(pwd)"
+            # The packages and X11 sets a build of Gershwin needs, as
+            # gershwin-developer lists them.
+            git clone --depth 1 --branch dev https://github.com/gershwin-desktop/gershwin-developer.git
+            ( cd gershwin-developer && ./Library/Scripts/bootstrap.sh )
+            # Xvfb and its fonts, for starting Filer.
+            if ! command -v Xvfb >/dev/null 2>&1; then
+              sets_url="https://cdn.NetBSD.org/pub/NetBSD/NetBSD-$(uname -r | cut -d_ -f1)/$(uname -m)/binary/sets"
+              for set in xserver xfont; do
+                ftp -V -o "/tmp/$set.tar.xz" "$sets_url/$set.tar.xz"
+                tar -xpJf "/tmp/$set.tar.xz" -C /
+                rm -f "/tmp/$set.tar.xz"
+              done
+            fi
+            tar -xpJf "$BASE/prebuilt/system.txz" -C /
+            # clang searches neither pkgsrc nor the native X11 by itself: the
+            # same flags gershwin-developer's install-system-domain.sh
+            # builds everything with on NetBSD.
+            CPATH=/usr/pkg/include:/usr/X11R7/include
+            LDFLAGS="-L/usr/pkg/lib -Wl,-R/usr/pkg/lib -L/usr/X11R7/lib -Wl,-R/usr/X11R7/lib"
+            PKG_CONFIG_PATH=/usr/pkg/lib/pkgconfig:/usr/X11R7/lib/pkgconfig
+            export CPATH LDFLAGS PKG_CONFIG_PATH
+            set +u
+            . /System/Library/Makefiles/GNUstep.sh
+            cd "$BASE/gershwin-filer"
+            # -k first, so that one run lists everything that does not
+            # compile; the second call decides.
+            gmake -k -j4 || true
+            gmake
+            gmake install
+            # The suites keep extended attributes on files in /tmp, and the
+            # image's file system has none: /tmp becomes an FFSv2 with them.
+            dd if=/dev/zero of=/var/tmp/ea.img bs=1m count=2048 2>/dev/null
+            newfs -O 2ea -F /var/tmp/ea.img >/dev/null
+            vnconfig vnd0 /var/tmp/ea.img
+            mount /dev/vnd0a /tmp || mount /dev/vnd0d /tmp
+            chmod 1777 /tmp
+            mount | grep ' /tmp '
+            # File names are UTF-8.  GNUstep takes Latin-1 here whatever the
+            # locale says, unless it is told so.
+            export GNUSTEP_STRING_ENCODING=NSUTF8StringEncoding
+            # The desktop's fonts, as the Linux jobs set them up.
+            . "$BASE/gershwin-filer/Tests/ci-font-env.sh"
+            # Filer starts and stays up with a window on screen.
+            # Checked before the suites, and both are reported: the job
+            # fails at the end when either did.
+            started=yes
+            Xvfb :7 -screen 0 1280x800x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
+            sleep 5
+            DISPLAY=:7 xdpyinfo >/dev/null 2>&1 ||
+              { echo "FAIL: Xvfb did not start"; cat /tmp/xvfb.log; started=no; }
+            DISPLAY=:7 openapp Filer >/tmp/filer.log 2>&1 &
+            sleep 30
+            pgrep -lf Filer ||
+              { echo "FAIL: Filer is not running"; started=no; }
+            DISPLAY=:7 xwininfo -root -tree | grep -i desktop ||
+              { echo "FAIL: no Filer window"; DISPLAY=:7 xwininfo -root -tree || true; started=no; }
+            echo "--- Filer log ---"
+            tail -n 60 /tmp/filer.log || true
+            pkill Filer || true
+            pkill Xvfb || true
+            sleep 2
+            cd Tests
+            suites=passed
+            bash "$(command -v gnustep-tests)" CoreServices Core Platform Filer Extensions Tools ||
+              { sh ./print-failed-tests.sh; suites=failed; }
+            echo "Filer started: $started; suites: $suites"
+            [ "$started" = yes ] && [ "$suites" = passed ]

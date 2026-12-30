@@ -1,0 +1,176 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * Copyright (c) 2026 Simon Peter
+ */
+
+#import "GWMainMenuCommands.h"
+#import "GWCommandTable.h"
+#import "GWHistoryWindow.h"
+#import "GWInspector.h"
+#import "GWInspectorSummary.h"
+#import "GWPlaceCounterpart.h"
+#import "GWPrinting.h"
+
+static NSString *const DefaultSpatialKey = @"GWDefaultViewerSpatial";
+
+/* Declared by GWAppDelegate.m. */
+@interface GWAppDelegate (GWPlaces)
+- (void)goToPlace:(NSString *)path;
+- (void)goToPlaceOrCounterpart:(NSString *)path;
+@end
+
+@implementation GWAppDelegate (GWMainMenuCommands)
+
+- (void)attachToolkitMenus
+{
+  [NSApp setServicesMenu:[[GWCommandTable menuItemAtPath:@"Filer > Services"] submenu]];
+  [NSApp setWindowsMenu:[[GWCommandTable menuItemAtPath:@"Window"] submenu]];
+  __weak GWAppDelegate *weakSelf = self;
+  GWInspector *inspector = [GWInspector sharedInspector];
+  inspector.selectionSource = ^NSArray * {
+    return [weakSelf infoPaths];
+  };
+  [inspector attachToFileMenu:[[GWCommandTable menuItemAtPath:@"File"] submenu]];
+}
+
+#pragma mark - Go: the standard places
+
+/* A folder of the home folder, made when it is missing as the sidebar does
+ * (S-VIEW-345), so the item never opens nothing. */
+- (void)goToHomeFolderNamed:(NSString *)name
+{
+  NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:name];
+  [[NSFileManager defaultManager] createDirectoryAtPath:path
+                            withIntermediateDirectories:YES
+                                             attributes:nil
+                                                  error:NULL];
+  [self goToPlace:path];
+}
+
+- (void)goToDocuments:(id)sender
+{
+  [self goToHomeFolderNamed:@"Documents"];
+}
+
+- (void)goToDownloads:(id)sender
+{
+  [self goToHomeFolderNamed:@"Downloads"];
+}
+
+- (void)goToMusic:(id)sender
+{
+  [self goToHomeFolderNamed:@"Music"];
+}
+
+- (void)goToPictures:(id)sender
+{
+  [self goToHomeFolderNamed:@"Pictures"];
+}
+
+- (void)goToVideos:(id)sender
+{
+  [self goToHomeFolderNamed:@"Videos"];
+}
+
+- (void)goToUtilities:(id)sender
+{
+  /* The Utilities folder of the Applications folder in force: the system
+   * one, or with Option the user's. */
+  NSString *applications = GWSystemApplicationsPath();
+  if (applications != nil) {
+    [self goToPlaceOrCounterpart:[applications stringByAppendingPathComponent:@"Utilities"]];
+  }
+}
+
+- (void)goToRecents:(id)sender
+{
+  /* The Back and Forward list of the window in front (S-DESK-047a). */
+  [[GWHistoryWindow sharedHistory] showHistoryOf:[self activeViewer]];
+}
+
+#pragma mark - File
+
+/* What Get Summary Info and the live Inspector describe: the selection, or
+ * with nothing selected the window's folder, as Get Info does. */
+- (NSArray *)infoPaths
+{
+  id target = [self commandTarget];
+  NSArray *paths =
+      [target respondsToSelector:@selector(selectedPaths)] ? [target selectedPaths] : @[];
+  if ([paths count] == 0) {
+    NSString *folder = [target respondsToSelector:@selector(path)] ? [target path] : nil;
+    paths = @[ folder ?: [NSHomeDirectory() stringByAppendingPathComponent:@"Desktop"] ];
+  }
+  return paths;
+}
+
+- (void)getSummaryInfo:(id)sender
+{
+  [[GWInspectorSummary sharedSummary] showPaths:[self infoPaths]];
+}
+
+- (NSArray *)selectedPlainFiles
+{
+  id target = [self commandTarget];
+  NSArray *paths =
+      [target respondsToSelector:@selector(selectedPaths)] ? [target selectedPaths] : @[];
+  NSMutableArray *files = [NSMutableArray array];
+  for (NSString *path in paths) {
+    BOOL folder = NO;
+    if ([[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&folder] && !folder) {
+      [files addObject:path];
+    }
+  }
+  return files;
+}
+
+/* The standard Print panel for each chosen file (S-OPS-908), as a sheet
+ * of the window it was chosen in. */
+- (void)printFiles:(id)sender
+{
+  NSArray *files = [self selectedPlainFiles];
+  if ([files count] == 0) {
+    NSBeep();
+    return;
+  }
+  id target = [self commandTarget];
+  NSWindow *window = target == [self activeViewer] ? [target window] : nil;
+  [GWPrintJob printFiles:files window:window];
+}
+
+#pragma mark - View > View Behavior
+
+- (void)setSpatialAsDefault:(id)sender
+{
+  [[NSUserDefaults standardUserDefaults] setBool:YES forKey:DefaultSpatialKey];
+}
+
+#pragma mark - Validation
+
+- (BOOL)validateMainMenuItem:(NSMenuItem *)item answer:(BOOL *)answer
+{
+  SEL action = [item action];
+  if (sel_isEqual(action, @selector(setBrowsingAsDefault:)) ||
+      sel_isEqual(action, @selector(setSpatialAsDefault:))) {
+    BOOL spatial = [[NSUserDefaults standardUserDefaults] boolForKey:DefaultSpatialKey];
+    BOOL browsing = sel_isEqual(action, @selector(setBrowsingAsDefault:));
+    [item setState:spatial != browsing ? NSOnState : NSOffState];
+    *answer = YES;
+    return YES;
+  }
+  /* Print is always on offer, as in the old application; it prints the plain
+   * files of the selection and beeps when there are none. */
+  if (sel_isEqual(action, @selector(goToRecents:)) || sel_isEqual(action, @selector(printFiles:)) ||
+      sel_isEqual(action, @selector(goToDocuments:)) ||
+      sel_isEqual(action, @selector(goToDownloads:)) ||
+      sel_isEqual(action, @selector(goToMusic:)) || sel_isEqual(action, @selector(goToPictures:)) ||
+      sel_isEqual(action, @selector(goToVideos:)) ||
+      sel_isEqual(action, @selector(goToUtilities:)) ||
+      sel_isEqual(action, @selector(getSummaryInfo:))) {
+    *answer = YES;
+    return YES;
+  }
+  return NO;
+}
+
+@end

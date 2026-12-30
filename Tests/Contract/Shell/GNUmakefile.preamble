@@ -1,0 +1,158 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
+
+# gnustep-tests includes only ../GNUmakefile.super; this suite sits one
+# level deeper, so the fail-fast handler is pulled in from here.
+-include ../../GNUmakefile.super
+
+# The client and the protocol header sit one directory up.
+ADDITIONAL_INCLUDE_DIRS += -I..
+t_Completion_OBJC_FILES += ../WTPClient.m
+t_PanelPlace_OBJC_FILES += ../WTPClient.m
+t_AppData_OBJC_FILES += ../WTPClient.m
+t_Services_OBJC_FILES += ../WTPClient.m
+t_FilePanels_OBJC_FILES += ../WTPClient.m
+t_FilePanels_TOOL_LIBS += -lX11
+t_Menus_OBJC_FILES += ../WTPClient.m
+t_Dock_OBJC_FILES += ../WTPClient.m
+t_Desktop_OBJC_FILES += ../WTPClient.m
+t_Archive_OBJC_FILES += ../WTPClient.m
+t_ArchiveOps_OBJC_FILES += ../WTPClient.m
+t_Opening_OBJC_FILES += ../WTPClient.m
+t_MissingLibrary_OBJC_FILES += ../WTPClient.m
+t_MissingLibrary_TOOL_LIBS += -lgnustep-gui
+t_NeedsWTP_OBJC_FILES += ../WTPClient.m
+t_Extensions_OBJC_FILES += ../WTPClient.m
+t_OpenWith_OBJC_FILES += ../WTPClient.m
+t_Look_OBJC_FILES += ../WTPClient.m
+t_HelpMenu_OBJC_FILES += ../WTPClient.m
+t_PlaceCounterpart_OBJC_FILES += ../WTPClient.m
+t_DesktopClicks_OBJC_FILES += ../WTPClient.m
+t_MenuTree_OBJC_FILES += ../WTPClient.m
+t_DesktopMenus_OBJC_FILES += ../WTPClient.m
+t_ParityMenus_OBJC_FILES += ../WTPClient.m
+t_ParityMenus_TOOL_LIBS += -lgnustep-gui
+t_SftpLink_OBJC_FILES += ../WTPClient.m
+t_SftpLegacyServer_OBJC_FILES += ../WTPClient.m
+t_ConnectWebDAV_OBJC_FILES += ../WTPClient.m
+t_ConnectToServer_OBJC_FILES += ../WTPClient.m
+t_NetworkDevices_OBJC_FILES += ../WTPClient.m
+t_SftpLink_TOOL_LIBS += -lgnustep-gui
+t_DesktopLook_OBJC_FILES += ../WTPClient.m
+t_DockPrograms_OBJC_FILES += ../WTPClient.m
+t_DockMenus_OBJC_FILES += ../WTPClient.m
+t_SystemVolumes_OBJC_FILES += ../WTPClient.m
+t_DockDrop_OBJC_FILES += ../WTPClient.m
+t_ShortcutKeys_OBJC_FILES += ../WTPClient.m
+t_DockStackClick_OBJC_FILES += ../WTPClient.m
+t_DockClick_OBJC_FILES += ../WTPClient.m
+# (S-DOCK-031, S-EXT-107) A Dock click while a large Git tree is shown.
+t_DockClickBusy_OBJC_FILES += ../WTPClient.m
+t_DesktopBesideDock_OBJC_FILES += ../WTPClient.m
+t_DiskImages_OBJC_FILES += ../WTPClient.m
+t_DesktopVolumes_OBJC_FILES += ../WTPClient.m
+t_DesktopActivation_OBJC_FILES += ../WTPClient.m
+t_GitBadgeLook_OBJC_FILES += ../WTPClient.m
+# (S-LOOK-411) The AppImage test writes its images with ../AppImageFixture.h,
+# which uses zlib.
+t_AppImage_OBJC_FILES += ../WTPClient.m
+t_AppImage_TOOL_LIBS += -lz
+
+t_TrashFlightShadow_OBJC_FILES += ../WTPClient.m
+t_TrashFlightShadow_TOOL_LIBS += -lX11
+
+t_ProgramBit_OBJC_FILES += ../WTPClient.m
+
+# (S-SHELL-150) The open queue test registers its applications through
+# NSWorkspace.
+t_OpenQueue_OBJC_FILES += ../WTPClient.m
+t_OpenQueue_TOOL_LIBS += -lgnustep-gui
+
+t_LiveChanges_OBJC_FILES += ../WTPClient.m
+t_LiveVolumes_OBJC_FILES += ../WTPClient.m
+# The live change tests judge what is drawn by grabbing the screen.
+t_LiveChanges_TOOL_LIBS += -lX11
+t_LiveVolumes_TOOL_LIBS += -lX11
+
+# (S-SHELL-156) The launch request test asks through NSWorkspace.
+t_LaunchRequest_OBJC_FILES += ../WTPClient.m
+t_LaunchRequest_TOOL_LIBS += -lgnustep-gui
+
+t_DockLabelShadow_OBJC_FILES += ../WTPClient.m
+t_DockLabelShadow_TOOL_LIBS += -lX11
+# (S-EXT-209) Cloud Storage follows the Sharing preferences.
+t_CloudSharing_OBJC_FILES += ../WTPClient.m
+
+t_TrashFlight_OBJC_FILES += ../WTPClient.m
+t_TrashFlight_TOOL_LIBS += -lX11 -lXext
+
+# (S-PREF-001) Preferences comes to the front; judged from the X stacking order.
+t_PreferencesFront_OBJC_FILES += ../WTPClient.m
+t_PreferencesFront_TOOL_LIBS += -lX11
+t_PreferencesWindow_OBJC_FILES += ../WTPClient.m
+# (S-PREF-101, S-PREF-106, S-PREF-107) What the panes show, in either application.
+t_PreferencesPanes_OBJC_FILES += ../WTPClient.m
+
+t_DesktopIconSize_OBJC_FILES += ../WTPClient.m
+
+# (S-DESK-052) The pointer over the desktop: the window under it and the
+# picture of the cursor are read from the X server.
+t_DesktopPointer_OBJC_FILES += ../WTPClient.m
+t_DesktopPointer_TOOL_LIBS += -lXfixes -lX11
+t_LaunchBounce_OBJC_FILES += ../WTPClient.m
+t_LaunchBounce_TOOL_LIBS += -lgnustep-gui -lX11
+t_DockWrapperLaunch_OBJC_FILES += ../WTPClient.m
+t_DockWrapperLaunch_TOOL_LIBS += -lgnustep-gui -lX11
+
+# (S-PLAT-311) The open animation is watched on the screen; its icon is a
+# solid PNG written with ../AppImageFixture.h.
+t_OpenAnimation_OBJC_FILES += ../WTPClient.m
+t_OpenAnimation_TOOL_LIBS += -lX11 -lz -lgnustep-gui
+
+t_RunningMark_OBJC_FILES += ../WTPClient.m
+t_RunningMark_TOOL_LIBS += -lgnustep-gui -lX11
+t_DockHide_OBJC_FILES += ../WTPClient.m
+
+# (S-SHELL-340) A window the window manager focuses becomes key.
+t_KeyFocus_OBJC_FILES += ../WTPClient.m
+
+# (S-SHELL-103) The launch environment test writes an AppImage with
+# ../AppImageFixture.h, which uses zlib.
+t_LaunchEnvironment_OBJC_FILES += ../WTPClient.m
+t_LaunchEnvironment_TOOL_LIBS += -lz -lgnustep-gui
+
+# (S-SHELL-160) Open in Filer is asked for through the Services.
+t_OpenInService_OBJC_FILES += ../WTPClient.m
+t_OpenInService_TOOL_LIBS += -lgnustep-gui
+
+# (S-INSP-501, S-INSP-502) The live Inspector, switched on in the Preferences.
+t_LiveInspector_OBJC_FILES += ../WTPClient.m
+
+# (S-DOCK-002) The Dock on a root window that became smaller.
+t_DockScreenShrink_OBJC_FILES += ../WTPClient.m
+
+# (S-OPS-908) File > Print shows the standard Print panel.
+t_PrintPanel_OBJC_FILES += ../WTPClient.m
+
+# (S-SHELL-224) A global shortcut the user recorded runs its command.
+t_GlobalShortcutLine_OBJC_FILES += ../WTPClient.m
+
+# (S-PLAT-305) Hide Others and Show All reach plain X11 programs.
+t_HideOthersPrograms_OBJC_FILES += ../WTPClient.m
+
+# (S-PLAT-704) Other applications ask for the running and the active one.
+t_RunningApplications_OBJC_FILES += ../WTPClient.m
+
+# (S-PLAT-730) The wopen command against the application under test.
+t_WopenCommand_OBJC_FILES += ../WTPClient.m
+# (S-EXT-030) An extension of the older protocol, built here from
+# LegacyExtension/ and loaded after a restart.
+t_LegacyExtension_OBJC_FILES += ../WTPClient.m
+
+# (S-SHELL-141) Location files open the link they hold.
+t_LocationLinks_OBJC_FILES += ../WTPClient.m
+t_LocationLinks_TOOL_LIBS += -lgnustep-gui
+t_OpenInTerminal_OBJC_FILES += ../WTPClient.m

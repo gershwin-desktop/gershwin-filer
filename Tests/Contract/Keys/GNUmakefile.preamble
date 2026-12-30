@@ -1,0 +1,25 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
+
+# gnustep-tests includes only ../GNUmakefile.super; this suite sits two
+# levels deeper, so the fail-fast handler is pulled in from here.
+-include ../../GNUmakefile.super
+
+# The client and the protocol header sit one directory up.
+ADDITIONAL_INCLUDE_DIRS += -I.. -I../Viewers -I../Shell
+
+t_KeyScript_OBJC_FILES += ../WTPClient.m
+t_KeyRules_OBJC_FILES += ../WTPClient.m
+t_KeyCommands_OBJC_FILES += ../WTPClient.m
+t_NewWindow_OBJC_FILES += ../WTPClient.m
+t_SpatialArrows_OBJC_FILES += ../WTPClient.m
+t_DesktopKeys_OBJC_FILES += ../WTPClient.m
+t_RenamePlace_OBJC_FILES += ../WTPClient.m
+t_DesktopArrange_OBJC_FILES += ../WTPClient.m
+t_KeyWindows_OBJC_FILES += ../WTPClient.m
+t_GoDomainKeys_OBJC_FILES += ../WTPClient.m
+t_HiddenFiles_OBJC_FILES += ../WTPClient.m
+t_ReturnOpens_OBJC_FILES += ../WTPClient.m

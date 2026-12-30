@@ -1,0 +1,92 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
+
+# gnustep-tests includes only ../GNUmakefile.super; this suite sits two
+# levels deeper, so the fail-fast handler is pulled in from here.
+-include ../../GNUmakefile.super
+
+# The client and the protocol header sit one directory up.
+ADDITIONAL_INCLUDE_DIRS += -I..
+# The reference store engine (StoreEngine.m).
+ADDITIONAL_INCLUDE_DIRS += -I../../Core/Interop/Reference
+
+t_Browsing_OBJC_FILES += ../WTPClient.m
+t_FrontWindow_OBJC_FILES += ../WTPClient.m
+t_Keyboard_OBJC_FILES += ../WTPClient.m
+t_ItemFlow_OBJC_FILES += ../WTPClient.m
+t_NeedsWTP_OBJC_FILES += ../WTPClient.m
+t_SpatialWindows_OBJC_FILES += ../WTPClient.m
+t_ViewStateStore_OBJC_FILES += ../WTPClient.m
+t_Pointer_OBJC_FILES += ../WTPClient.m
+t_ListView_OBJC_FILES += ../WTPClient.m
+t_Arranging_OBJC_FILES += ../WTPClient.m
+t_ArrangeLogically_OBJC_FILES += ../WTPClient.m
+t_Rewind_OBJC_FILES += ../WTPClient.m
+t_FolderLook_OBJC_FILES += ../WTPClient.m
+t_WindowPlacement_OBJC_FILES += ../WTPClient.m
+t_WindowParity_OBJC_FILES += ../WTPClient.m
+t_ToolbarCustomize_OBJC_FILES += ../WTPClient.m
+t_LookInsideMenu_OBJC_FILES += ../WTPClient.m
+t_PathBarItem_OBJC_FILES += ../WTPClient.m
+t_Validation_OBJC_FILES += ../WTPClient.m
+t_ListParity_OBJC_FILES += ../WTPClient.m
+t_FindParity_OBJC_FILES += ../WTPClient.m
+t_ViewSwitchParity_OBJC_FILES += ../WTPClient.m
+t_ListSweep_OBJC_FILES += ../WTPClient.m
+t_SelectionPointer_OBJC_FILES += ../WTPClient.m
+t_ListSelection_OBJC_FILES += ../WTPClient.m
+t_ListHeaderSort_OBJC_FILES += ../WTPClient.m
+t_FullScreen_OBJC_FILES += ../WTPClient.m
+t_HangingMount_OBJC_FILES += ../WTPClient.m
+t_ToolbarPaletteClose_OBJC_FILES += ../WTPClient.m
+t_SearchField_OBJC_FILES += ../WTPClient.m
+t_ColumnScroll_OBJC_FILES += ../WTPClient.m
+t_ColumnDrop_OBJC_FILES += ../WTPClient.m
+# (S-LOOK-012) The animations asked of the window manager are watched with
+# the RECORD extension.
+t_LookInsideZoom_OBJC_FILES += ../WTPClient.m
+t_LookInsideZoom_TOOL_LIBS += -lX11 -lXtst
+
+# (S-VIEW-214, S-CORE-112) Packages in columns.
+t_ColumnPackages_OBJC_FILES += ../WTPClient.m
+
+# (S-VIEW-382) The pictures of the fixture are written with AppKit, its view
+# record with the store library.
+t_ScrollerThreshold_OBJC_FILES += ../WTPClient.m
+t_ScrollerThreshold_OBJC_FILES += ../StoreEngine.m
+t_ScrollerThreshold_TOOL_LIBS += -lgnustep-gui
+
+# (S-VIEW-025) The folder's view record is written with the store library.
+t_IconLabels_OBJC_FILES += ../WTPClient.m
+t_IconLabels_OBJC_FILES += ../StoreEngine.m
+t_IconLabels_TOOL_LIBS += -lgnustep-gui
+
+# (S-VIEW-373, S-PREF-304) A folder's own view style; the stores are read
+# and written with the Items suite's strict reader of the format.
+t_FolderViewStyle_OBJC_FILES += ../WTPClient.m
+t_ZRestartViewStyle_OBJC_FILES += ../WTPClient.m
+ADDITIONAL_INCLUDE_DIRS += -I../Items
+
+
+# (S-LOOK-009) How large Look Inside opens: the picture is written with
+# AppKit, the screen's size read with Xlib.
+t_LookInsideFrame_OBJC_FILES += ../WTPClient.m
+t_LookInsideFrame_TOOL_LIBS += -lX11 -lgnustep-gui
+
+# (S-LOOK-013) What Look Inside shows first: the picture is written with
+# AppKit, the window read back from the X server.
+t_LookInsideFirstFrame_OBJC_FILES += ../WTPClient.m
+t_LookInsideFirstFrame_TOOL_LIBS += -lX11 -lgnustep-gui
+
+# (S-SRCH-017) The search bar's layout at several window widths.
+t_SearchBarLayout_OBJC_FILES += ../WTPClient.m
+
+# (S-PREF-300, S-VIEW-304) Show/Hide View Options and a quick switch to Spatial.
+t_ViewToggles_OBJC_FILES += ../WTPClient.m
+
+# (S-PLAT-652) Closed folder windows leave no X windows behind.
+t_ZRestartWindowsFreed_OBJC_FILES += ../WTPClient.m
+t_ZRestartWindowsFreed_TOOL_LIBS += -lX11

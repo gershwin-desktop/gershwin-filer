@@ -1,0 +1,2325 @@
+﻿/***
+German.lproj/Localizable.strings
+updated by make_strings 2026-12-25 21:59:04 +0000
+add comments above this one
+***/
+
+
+/*** Keys found in multiple places ***/
+
+/* File: GWCommandTable.m:134 */
+/* Comment: menu item */
+/* File: GWOperations.m:482 */
+/* Comment: name of a new folder */
+/* File: GWViewerChrome.m:137 */
+/* Comment: toolbar item */
+"New Folder" = "Neuer Ordner";
+
+/* File: GWCommandTable.m:155 */
+/* Comment: menu item */
+/* File: GWOperations.m:909 */
+/* Comment: button */
+"Duplicate" = "Duplizieren";
+
+/* File: GWCommandTable.m:156 */
+/* Comment: menu item */
+/* File: GWOperations.m:893 */
+/* Comment: button */
+"Make Alias" = "Alias erzeugen";
+
+/* File: GWCommandTable.m:162 */
+/* Comment: menu item */
+/* File: GWOperations.m:454 */
+/* Comment: button */
+/* File: GWOperations.m:837 */
+/* Comment: button */
+/* File: GWViewerWindowController.m:1947 */
+/* Comment: menu item */
+"Move to Trash" = "In den Papierkorb legen";
+
+/* File: GWCommandTable.m:185 */
+/* Comment: menu item */
+/* File: GWOperations.m:125 */
+/* Comment: Edit menu */
+/* File: GWOperations.m:132 */
+/* Comment: Edit menu */
+"Undo" = "Rückgängig";
+
+/* File: GWCommandTable.m:186 */
+/* Comment: menu item */
+/* File: GWOperations.m:125 */
+/* Comment: Edit menu */
+/* File: GWOperations.m:132 */
+/* Comment: Edit menu */
+"Redo" = "Wiederholen";
+
+/* File: GWCommandTable.m:189 */
+/* Comment: menu item */
+/* File: GWOperations.m:861 */
+/* Comment: button */
+"Copy" = "Kopieren";
+
+/* File: GWLookInsidePreview.m:298 */
+/* Comment: Look Inside button */
+/* File: GWOperations.m:982 */
+/* Comment: button */
+/* File: GWOperations.m:1046 */
+/* Comment: button */
+/* File: GWOperationsProgress.m:295 */
+/* Comment: button */
+/* File: GWSearchController.m:364 */
+/* Comment: search bar button */
+"Stop" = "Stoppen";
+
+/* File: GWAppDelegate.m:819 */
+/* Comment: button */
+/* File: GWConnectToServerPanel.m:275 */
+/* Comment: button */
+/* File: GWDesktopWindowController.m:591 */
+/* Comment: button */
+/* File: GWDesktopWindowController.m:1215 */
+/* Comment: button */
+/* File: GWGoToFolderPanel.m:84 */
+/* Comment: button */
+/* File: GWImageWriteOperation.m:431 */
+/* Comment: button */
+/* File: GWImageWriteOperation.m:439 */
+/* Comment: button */
+/* File: GWImageWriteOperation.m:477 */
+/* Comment: button */
+/* File: GWItemCollectionController.m:840 */
+/* Comment: button */
+/* File: GWItemCollectionController.m:843 */
+/* Comment: button */
+/* File: GWLauncher.m:101 */
+/* Comment: button */
+/* File: GWNetworkCommands.m:546 */
+/* Comment: button */
+/* File: GWNetworkCommands.m:870 */
+/* Comment: button */
+/* File: GWOpenWith.m:315 */
+/* Comment: button */
+/* File: GWOpenWith.m:573 */
+/* Comment: button */
+/* File: GWOperations.m:1027 */
+/* Comment: button */
+/* File: GWOperationsQuestion.m:121 */
+/* Comment: button */
+/* File: GWOperationsQuestion.m:177 */
+/* Comment: button */
+/* File: GWOperationsQuestion.m:187 */
+/* Comment: button */
+/* File: GWPreferencesWindow.m:932 */
+/* Comment: button */
+/* File: GWPreferencesWindow.m:963 */
+/* Comment: button */
+/* File: GWRewindWindow.m:67 */
+/* Comment: button */
+/* File: GWShellServices.m:132 */
+/* Comment: button */
+/* File: GWShellServices.m:144 */
+/* Comment: button */
+"OK" = "OK";
+
+/* File: GWGoToFolderPanel.m:93 */
+/* Comment: button */
+/* File: GWImageWriteOperation.m:379 */
+/* Comment: button */
+/* File: GWImageWriteOperation.m:469 */
+/* Comment: button */
+/* File: GWImageWriteOperation.m:550 */
+/* Comment: button */
+/* File: GWItemCollectionController.m:884 */
+/* Comment: button */
+/* File: GWItemCollectionController.m:921 */
+/* Comment: button */
+/* File: GWLauncher.m:282 */
+/* Comment: button */
+/* File: GWNetworkCommands.m:117 */
+/* Comment: button */
+/* File: GWOpenWith.m:590 */
+/* Comment: button */
+/* File: GWOperations.m:454 */
+/* Comment: button */
+/* File: GWOperations.m:818 */
+/* Comment: button */
+/* File: GWOperations.m:824 */
+/* Comment: button */
+/* File: GWOperations.m:837 */
+/* Comment: button */
+/* File: GWOperations.m:849 */
+/* Comment: button */
+/* File: GWOperations.m:861 */
+/* Comment: button */
+/* File: GWOperations.m:877 */
+/* Comment: button */
+/* File: GWOperations.m:895 */
+/* Comment: button */
+/* File: GWOperations.m:909 */
+/* Comment: button */
+/* File: GWOperations.m:921 */
+/* Comment: button */
+/* File: GWOperations.m:1068 */
+/* Comment: button */
+/* File: GWRewindWindow.m:603 */
+/* Comment: button */
+/* File: GWRunPanel.m:83 */
+/* Comment: button */
+"Cancel" = "Abbrechen";
+
+/* File: GWConnectToServerPanel.m:128 */
+/* Comment: window title */
+/* File: GWConnectToServerPanel.m:274 */
+/* Comment: window title */
+/* File: GWNetworkCommands.m:278 */
+/* Comment: window title */
+/* File: GWNetworkCommands.m:340 */
+/* Comment: window title */
+/* File: GWNetworkCommands.m:372 */
+/* Comment: window title */
+/* File: GWNetworkCommands.m:544 */
+/* Comment: window title */
+/* File: GWNetworkCommands.m:869 */
+/* Comment: window title */
+"Connect to Server" = "Mit Server verbinden";
+
+/* File: GWConnectToServerPanel.m:204 */
+/* Comment: button */
+/* File: GWNetworkCommands.m:279 */
+/* Comment: button */
+/* File: GWNetworkCommands.m:341 */
+/* Comment: button */
+/* File: GWNetworkCommands.m:373 */
+/* Comment: button */
+/* File: GWViewerChrome.m:148 */
+/* Comment: toolbar item */
+"Connect" = "Verbinden";
+
+/* File: GWNetworkCommands.m:239 */
+/* Comment: radio button: connect as a guest */
+/* File: GWNetworkHeader.m:79 */
+/* Comment: connected as a guest */
+"Guest" = "Gast";
+
+/* File: GWCommandTable.m:256 */
+/* Comment: menu item */
+/* File: GWViewerChrome.m:36 */
+/* Comment: toolbar item */
+/* File: GWViewerChrome.m:160 */
+/* Comment: toolbar segment */
+"Back" = "Zurück";
+
+/* File: GWCommandTable.m:176 */
+/* Comment: menu item */
+/* File: GWInspectorViews.m:445 */
+/* Comment: label color */
+/* File: GWListLayout.m:106 */
+/* Comment: label color */
+"Blue" = "Blau";
+
+/* File: GWCommandTable.m:218 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:231 */
+/* Comment: menu item */
+/* File: GWListLayout.m:46 */
+/* Comment: list column title */
+/* File: GWViewOptionsPanel.m:35 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:57 */
+/* Comment: view options */
+"Date Created" = "Erstellungsdatum";
+
+/* File: GWCommandTable.m:216 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:229 */
+/* Comment: menu item */
+/* File: GWDockWindowController.m:3745 */
+/* Comment: Dock menu item */
+/* File: GWListLayout.m:45 */
+/* Comment: list column title */
+/* File: GWViewOptionsPanel.m:34 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:56 */
+/* Comment: view options */
+"Date Modified" = "Änderungsdatum";
+
+/* File: GWCommandTable.m:182 */
+/* Comment: menu item */
+/* File: GWDesktopWindowController.m:1215 */
+/* Comment: alert title */
+/* File: GWViewerChrome.m:145 */
+/* Comment: toolbar item */
+"Eject" = "Auswerfen";
+
+/* File: GWCommandTable.m:254 */
+/* Comment: menu item */
+/* File: GWViewerWindowController.m:1937 */
+/* Comment: menu item */
+"Enter Full Screen" = "Vollbild";
+
+/* File: GWCommandTable.m:147 */
+/* Comment: menu item */
+/* File: GWViewerChrome.m:143 */
+/* Comment: toolbar item */
+"Get Info" = "Informationen";
+
+/* File: GWCommandTable.m:179 */
+/* Comment: menu item */
+/* File: GWInspectorViews.m:443 */
+/* Comment: label color */
+/* File: GWListLayout.m:105 */
+/* Comment: label color */
+"Gray" = "Grau";
+
+/* File: GWCommandTable.m:175 */
+/* Comment: menu item */
+/* File: GWInspectorViews.m:444 */
+/* Comment: label color */
+/* File: GWListLayout.m:105 */
+/* Comment: label color */
+"Green" = "Grün";
+
+/* File: GWCommandTable.m:245 */
+/* Comment: menu item */
+/* File: GWViewerWindowController.m:1921 */
+/* Comment: menu item */
+"Hide Toolbar" = "Werkzeugleiste ausblenden";
+
+/* File: GWColumnLayout.m:745 */
+/* Comment: list column title */
+/* File: GWCommandTable.m:215 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:227 */
+/* Comment: menu item */
+/* File: GWDockWindowController.m:3746 */
+/* Comment: Dock menu item */
+/* File: GWListLayout.m:48 */
+/* Comment: list column title */
+/* File: GWLookInsidePreview.m:31 */
+/* Comment: fact in Look Inside */
+/* File: GWLookInsidePreview.m:32 */
+/* Comment: fact in Look Inside */
+/* File: GWViewOptionsPanel.m:38 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:55 */
+/* Comment: view options */
+"Kind" = "Art";
+
+/* File: GWCommandTable.m:221 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:235 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:21 */
+/* Comment: submenu of File */
+/* File: GWListLayout.m:51 */
+/* Comment: list column title */
+/* File: GWViewOptionsPanel.m:39 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:59 */
+/* Comment: view options */
+"Label" = "Etikett";
+
+/* File: GWCommandTable.m:158 */
+/* Comment: menu item */
+/* File: GWViewerChrome.m:128 */
+/* Comment: toolbar item */
+"Look Inside" = "Übersicht";
+
+/* File: GWColumnLayout.m:744 */
+/* Comment: list column title */
+/* File: GWCommandTable.m:214 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:225 */
+/* Comment: menu item */
+/* File: GWDockWindowController.m:3743 */
+/* Comment: Dock menu item */
+/* File: GWListLayout.m:44 */
+/* Comment: list column title */
+/* File: GWRewindWindow.m:255 */
+/* Comment: Rewind column title */
+/* File: GWViewOptionsPanel.m:54 */
+/* Comment: view options */
+"Name" = "Name";
+
+/* File: GWCommandTable.m:169 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:212 */
+/* Comment: menu item */
+/* File: GWInspectorViews.m:443 */
+/* Comment: label color */
+/* File: GWViewOptionsPanel.m:49 */
+/* Comment: view options */
+"None" = "Keine";
+
+/* File: GWCommandTable.m:171 */
+/* Comment: menu item */
+/* File: GWInspectorViews.m:446 */
+/* Comment: label color */
+/* File: GWListLayout.m:108 */
+/* Comment: label color */
+"Orange" = "Orange";
+
+/* File: GWCommandTable.m:177 */
+/* Comment: menu item */
+/* File: GWInspectorViews.m:444 */
+/* Comment: label color */
+/* File: GWListLayout.m:106 */
+/* Comment: label color */
+"Purple" = "Lila";
+
+/* File: GWCommandTable.m:170 */
+/* Comment: menu item */
+/* File: GWInspectorViews.m:446 */
+/* Comment: label color */
+/* File: GWListLayout.m:107 */
+/* Comment: label color */
+"Red" = "Rot";
+
+/* File: GWColumnLayout.m:746 */
+/* Comment: list column title */
+/* File: GWCommandTable.m:220 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:233 */
+/* Comment: menu item */
+/* File: GWListLayout.m:47 */
+/* Comment: list column title */
+/* File: GWLookInsidePreview.m:31 */
+/* Comment: fact in Look Inside */
+/* File: GWLookInsidePreview.m:32 */
+/* Comment: fact in Look Inside */
+/* File: GWViewOptionsPanel.m:37 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:58 */
+/* Comment: view options */
+"Size" = "Größe";
+
+/* File: GWCommandTable.m:15 */
+/* Comment: menu */
+/* File: GWViewerChrome.m:278 */
+/* Comment: toolbar item */
+/* File: GWViewerChrome.m:525 */
+/* Comment: toolbar item */
+"View" = "Ansicht";
+
+/* File: GWCommandTable.m:173 */
+/* Comment: menu item */
+/* File: GWInspectorViews.m:445 */
+/* Comment: label color */
+/* File: GWListLayout.m:107 */
+/* Comment: label color */
+"Yellow" = "Gelb";
+
+/* File: GWConnectToServerPanel.m:201 */
+/* Comment: button */
+/* File: GWItemCollectionController.m:910 */
+/* Comment: button */
+/* File: GWPreferencesWindow.m:673 */
+/* Comment: Preferences */
+"Remove" = "Entfernen";
+
+/* File: GWOperations.m:818 */
+/* Comment: button */
+/* File: GWViewerChrome.m:140 */
+/* Comment: toolbar item */
+"Delete" = "Löschen";
+
+/* File: GWOperations.m:921 */
+/* Comment: button */
+/* File: GWViewerWindowController.m:1946 */
+/* Comment: menu item */
+"Put Back" = "Zurücklegen";
+
+/* File: GWListLayout.m:52 */
+/* Comment: list column title */
+/* File: GWViewOptionsPanel.m:40 */
+/* Comment: view options */
+"Version" = "Version";
+
+/* File: GWInspectorWindowController.m:60 */
+/* Comment: section of the Info window */
+/* File: GWListLayout.m:53 */
+/* Comment: list column title */
+/* File: GWViewOptionsPanel.m:41 */
+/* Comment: view options */
+"Comments" = "Kommentare";
+
+/* File: GWListLayout.m:54 */
+/* Comment: list column title */
+/* File: GWViewOptionsPanel.m:36 */
+/* Comment: view options */
+"Date Last Opened" = "Zuletzt geöffnet";
+
+/* File: GWDockWindowController.m:2590 */
+/* Comment: Dock tile */
+/* File: GWSidebar.m:111 */
+/* Comment: sidebar row */
+/* File: GWViewerChrome.m:730 */
+/* Comment: title of the Trash bar */
+/* File: GWViewerWindowController.m:621 */
+/* Comment: title of the Trash window */
+"Trash" = "Papierkorb";
+
+/* File: GWCommandTable.m:257 */
+/* Comment: menu item */
+/* File: GWViewerChrome.m:161 */
+/* Comment: toolbar segment */
+"Forward" = "Vorwärts";
+
+/* File: GWInspectorSummary.m:180 */
+/* Comment: item count */
+/* File: GWInspectorSummary.m:189 */
+/* Comment: item count */
+/* File: GWLookInsidePreview.m:88 */
+/* Comment: item count */
+/* File: GWViewerChrome.m:841 */
+/* Comment: preview pane */
+"%lu items" = "%lu Objekte";
+
+/* File: GWInspectorSummary.m:166 */
+/* Comment: label of several items that differ */
+/* File: GWInspectorViews.m:438 */
+/* Comment: label of several items that differ */
+"Mixed" = "Gemischt";
+
+/* File: GWInspectorSummary.m:218 */
+/* Comment: caption in Summary Info */
+/* File: GWInspectorWindowController.m:406 */
+/* Comment: caption in the Info window */
+"Label:" = "Etikett:";
+
+/* File: GWItemCollectionController.m:921 */
+/* Comment: button */
+/* File: GWPreferencesWindow.m:670 */
+/* Comment: Preferences */
+"Add" = "Hinzufügen";
+
+/* File: GWPreferencesWindow.m:686 */
+/* Comment: Preferences */
+/* File: GWViewOptionsPanel.m:493 */
+/* Comment: view options */
+"Background:" = "Hintergrund:";
+
+/* File: GWPreferencesWindow.m:637 */
+/* Comment: Preferences */
+/* File: GWPreferencesWindow.m:694 */
+/* Comment: Preferences */
+/* File: GWViewOptionsPanel.m:512 */
+/* Comment: view options */
+"Choose..." = "Auswählen ...";
+
+/* File: GWCommandTable.m:132 */
+/* Comment: menu item */
+/* File: GWDockWindowController.m:3018 */
+/* Comment: Dock menu item */
+"New Filer Window" = "Neues Filer-Fenster";
+
+/* File: GWCommandTable.m:136 */
+/* Comment: menu item */
+/* File: GWDockWindowController.m:3024 */
+/* Comment: Dock menu item */
+/* File: GWDockWindowController.m:3036 */
+/* Comment: Dock menu item */
+/* File: GWDockWindowController.m:3113 */
+/* Comment: Dock menu item */
+/* File: GWLookInsidePanel.m:250 */
+/* Comment: Look Inside button */
+/* File: GWLookInsidePanel.m:646 */
+/* Comment: Look Inside button */
+/* File: GWOpenWith.m:291 */
+/* Comment: button */
+"Open" = "Öffnen";
+
+/* File: GWCommandTable.m:23 */
+/* Comment: submenu of View */
+/* File: GWDockWindowController.m:3088 */
+/* Comment: Dock menu item */
+"Show" = "Anzeigen";
+
+/* File: GWDockWindowController.m:3028 */
+/* Comment: Dock menu item */
+/* File: GWOperations.m:824 */
+/* Comment: button */
+"Empty Trash" = "Papierkorb leeren";
+
+/* File: GWDesktopWindowController.m:800 */
+/* Comment: desktop menu item */
+/* File: GWPreferencesWindow.m:208 */
+/* Comment: window title */
+/* File: GWPreferencesWindow.m:931 */
+/* Comment: window title */
+/* File: GWPreferencesWindow.m:961 */
+/* Comment: window title */
+"Filer Preferences" = "Filer-Einstellungen";
+
+/* File: GWDockWindowController.m:3267 */
+/* Comment: Dock menu item */
+/* File: GWViewOptionsPanel.m:474 */
+/* Comment: view options */
+"Bottom" = "Unten";
+
+/* File: GWDockWindowController.m:3268 */
+/* Comment: Dock menu item */
+/* File: GWViewOptionsPanel.m:474 */
+/* Comment: view options */
+"Right" = "Rechts";
+
+/* File: GWDockWindowController.m:3737 */
+/* Comment: Dock menu item */
+/* File: GWViewerChrome.m:166 */
+/* Comment: toolbar segment */
+"List" = "Liste";
+
+/* File: GWColumnLayout.m:749 */
+/* Comment: fact in the preview column */
+/* File: GWLookInsidePreview.m:31 */
+/* Comment: fact in Look Inside */
+/* File: GWLookInsidePreview.m:32 */
+/* Comment: fact in Look Inside */
+"Modified" = "Geändert";
+
+/* File: GWAppDelegate.m:853 */
+/* Comment: help topic */
+/* File: GWCommandTable.m:265 */
+/* Comment: menu item */
+"Desktop" = "Schreibtisch";
+
+/* File: GWAppDelegate.m:618 */
+/* Comment: window title */
+/* File: GWCommandTable.m:274 */
+/* Comment: menu item */
+"Network" = "Netzwerk";
+
+/* File: GWCommandTable.m:20 */
+/* Comment: submenu of File */
+/* File: GWOpenWith.m:314 */
+/* Comment: menu item and alert title */
+/* File: GWOpenWith.m:445 */
+/* Comment: menu item and alert title */
+/* File: GWOpenWith.m:448 */
+/* Comment: menu item and alert title */
+/* File: GWOpenWith.m:572 */
+/* Comment: menu item and alert title */
+"Open With" = "Öffnen mit";
+
+/* File: GWCommandTable.m:138 */
+/* Comment: menu item */
+/* File: GWOpenWith.m:16 */
+/* Comment: Open With menu item */
+"Other..." = "Andere...";
+
+/* File: GWAppDelegate.m:819 */
+/* Comment: alert title */
+/* File: GWCommandTable.m:296 */
+/* Comment: menu item */
+"Filer Help" = "Filer-Hilfe";
+
+/* File: GWAppDelegate.m:237 */
+/* Comment: button */
+/* File: GWDockWindowController.m:3106 */
+/* Comment: Dock menu item */
+"Quit" = "Beenden";
+
+/* File: GWLookInsidePanel.m:649 */
+/* Comment: Look Inside button */
+/* File: GWViewerWindowController.m:1936 */
+/* Comment: menu item */
+"Exit Full Screen" = "Vollbild beenden";
+
+/* File: GWCommandTable.m:142 */
+/* Comment: menu item */
+/* File: GWShellServices.m:130 */
+/* Comment: alert title */
+/* File: GWShellServices.m:142 */
+/* Comment: alert title */
+"Open in Terminal" = "Im Terminal öffnen";
+
+/* File: GWDockWindowController.m:3050 */
+/* Comment: Dock menu item */
+/* File: GWRewindWindow.m:264 */
+/* Comment: button */
+"Restore" = "Wiederherstellen";
+
+/* File: GWImageWriteOperation.m:384 */
+/* Comment: button */
+/* File: GWOpenWith.m:590 */
+/* Comment: button */
+"Continue" = "Fortfahren";
+
+/* File: GWRewindWindow.m:597 */
+/* Comment: button */
+/* File: GWSearchController.m:366 */
+/* Comment: search bar button */
+"Save" = "Sichern";
+
+/* File: GWLauncher.m:613 */
+/* Comment: alert: program */
+/* File: GWShellServices.m:131 */
+/* Comment: alert: program */
+"The terminal program \"%@\" cannot be found." = "Das Terminalprogramm „%@“ wurde nicht gefunden.";
+
+
+/*** Strings from GWAliasCommands.m ***/
+/* File: GWAliasCommands.m:89 */
+/* Comment: alert title */
+"The alias %@ could not be opened, because the original item cannot be found." = "Der Alias %@ konnte nicht geöffnet werden, weil das Original nicht gefunden wurde.";
+/* File: GWAliasCommands.m:63 */
+/* Comment: alert title */
+"The original of %@ could not be found." = "Das Original von %@ wurde nicht gefunden.";
+
+
+/*** Strings from GWAppDelegate.m ***/
+/* File: GWAppDelegate.m:850 */
+/* Comment: help topic */
+"Folder Window" = "Ordnerfenster";
+/* File: GWAppDelegate.m:847 */
+/* Comment: help on the Dock */
+"Holds the applications and folders you use often, and the Trash.  Click a tile to open it; drag a tile along the Dock to move it, and drag items onto the Trash to move them to the Trash." = "Enthält die Programme und Ordner, die Sie oft verwenden, und den Papierkorb.  Klicken Sie auf ein Symbol, um es zu öffnen; ziehen Sie ein Symbol im Dock, um es zu verschieben, und ziehen Sie Objekte auf den Papierkorb, um sie in den Papierkorb zu legen.";
+/* File: GWAppDelegate.m:838 */
+/* Comment: help on a folder window */
+"Shows the items in one folder.  Double-click an item to open it.  The toolbar goes back and forward, shows the items as icons, in a list, in columns or in Item Flow, and searches.  The sidebar lists the places you use often, and the path bar shows where the folder is.  Drag items to another folder, a sidebar place or the Trash to move them there." = "Zeigt die Objekte eines Ordners.  Doppelklicken Sie auf ein Objekt, um es zu öffnen.  Mit der Werkzeugleiste gehen Sie zurück und vorwärts, zeigen die Objekte als Symbole, als Liste, in Spalten oder als Item Flow und suchen.  Die Seitenleiste zeigt die Orte, die Sie oft verwenden, die Pfadleiste zeigt, wo sich der Ordner befindet.  Ziehen Sie Objekte in einen anderen Ordner, auf einen Ort in der Seitenleiste oder auf den Papierkorb, um sie dorthin zu bewegen.";
+/* File: GWAppDelegate.m:842 */
+/* Comment: help on the desktop */
+"Shows your disks and the items in your Desktop folder.  Double-click an item to open it; drag items here to move them to the Desktop folder." = "Zeigt Ihre Volumes und die Objekte in Ihrem Schreibtischordner.  Doppelklicken Sie auf ein Objekt, um es zu öffnen; ziehen Sie Objekte hierher, um sie in den Schreibtischordner zu bewegen.";
+/* File: GWAppDelegate.m:236 */
+/* Comment: alert */
+"The folder %@ cannot be created." = "Der Ordner %@ kann nicht erstellt werden.";
+/* File: GWAppDelegate.m:824 */
+/* Comment: help */
+"You can get help on any part of a window by holding down the Help key (the Super key on most keyboards; the pointer becomes a question mark) and clicking it." = "Hilfe zu jedem Teil eines Fensters erhalten Sie, indem Sie die Hilfetaste gedrückt halten (auf den meisten Tastaturen die Super-Taste; der Zeiger wird zum Fragezeichen) und darauf klicken.";
+
+
+/*** Strings from GWColumnLayout.m ***/
+/* File: GWColumnLayout.m:758 */
+/* Comment: a fact: title and value */
+"%@: %@" = "%@: %@";
+/* File: GWColumnLayout.m:747 */
+/* Comment: fact in the preview column */
+"Created" = "Erstellt";
+
+
+/*** Strings from GWCommandTable.m ***/
+/* File: GWCommandTable.m:115 */
+/* Comment: menu item */
+"About Filer" = "Über Filer";
+/* File: GWCommandTable.m:275 */
+/* Comment: menu item */
+"Applications" = "Programme";
+/* File: GWCommandTable.m:238 */
+/* Comment: menu item */
+"Arrange Logically" = "Logisch anordnen";
+/* File: GWCommandTable.m:294 */
+/* Comment: menu item */
+"Bring All to Front" = "Alle nach vorne bringen";
+/* File: GWCommandTable.m:199 */
+/* Comment: menu item */
+"Browsing" = "Browseransicht";
+/* File: GWCommandTable.m:224 */
+/* Comment: menu item */
+"Clean Up" = "Aufräumen";
+/* File: GWCommandTable.m:25 */
+/* Comment: submenu of View */
+"Clean Up By" = "Aufräumen nach";
+/* File: GWCommandTable.m:280 */
+/* Comment: menu item */
+"Clear Menu" = "Menü löschen";
+/* File: GWCommandTable.m:145 */
+/* Comment: menu item */
+"Close Window" = "Fenster schließen";
+/* File: GWCommandTable.m:151 */
+/* Comment: menu item */
+/* File: GWCommandTable.m:456 */
+/* Comment: menu item */
+"Compress" = "Komprimieren";
+/* File: GWCommandTable.m:459 */
+/* Comment: menu item for one item */
+"Compress %C%@%C" = "%C%@%C komprimieren";
+/* File: GWCommandTable.m:462 */
+/* Comment: menu item for items */
+"Compress %lu Items" = "%lu Objekte komprimieren";
+/* File: GWCommandTable.m:271 */
+/* Comment: menu item */
+"Computer" = "Computer";
+/* File: GWCommandTable.m:284 */
+/* Comment: menu item */
+"Connect to Server..." = "Mit Server verbinden...";
+/* File: GWCommandTable.m:248 */
+/* Comment: menu item */
+"Customize Toolbar..." = "Werkzeugleiste anpassen...";
+/* File: GWCommandTable.m:188 */
+/* Comment: menu item */
+"Cut" = "Ausschneiden";
+/* File: GWCommandTable.m:291 */
+/* Comment: menu item */
+"Cycle Through Windows" = "Fenster durchschalten";
+/* File: GWCommandTable.m:165 */
+/* Comment: menu item */
+"Delete Immediately..." = "Sofort löschen...";
+/* File: GWCommandTable.m:264 */
+/* Comment: menu item */
+"Documents" = "Dokumente";
+/* File: GWCommandTable.m:266 */
+/* Comment: menu item */
+"Downloads" = "Downloads";
+/* File: GWCommandTable.m:14 */
+/* Comment: menu */
+"Edit" = "Bearbeiten";
+/* File: GWCommandTable.m:121 */
+/* Comment: menu item */
+"Empty Trash..." = "Papierkorb leeren...";
+/* File: GWCommandTable.m:260 */
+/* Comment: menu item */
+"Enclosing Folder" = "Übergeordneter Ordner";
+/* File: GWCommandTable.m:153 */
+/* Comment: menu item */
+"Extract" = "Entpacken";
+/* File: GWCommandTable.m:300 */
+/* Comment: menu item */
+"Feedback" = "Rückmeldung";
+/* File: GWCommandTable.m:13 */
+/* Comment: menu */
+"File" = "Ablage";
+/* File: GWCommandTable.m:168 */
+/* Comment: menu item */
+"Find" = "Suchen";
+/* File: GWCommandTable.m:297 */
+/* Comment: menu item */
+"Gershwin Help" = "Gershwin-Hilfe";
+/* File: GWCommandTable.m:148 */
+/* Comment: menu item */
+"Get Summary Info" = "Übersichtsinformationen";
+/* File: GWCommandTable.m:16 */
+/* Comment: menu */
+"Go" = "Gehe zu";
+/* File: GWCommandTable.m:282 */
+/* Comment: menu item */
+"Go to Folder..." = "Gehe zu Ordner...";
+/* File: GWCommandTable.m:19 */
+/* Comment: menu */
+"Help" = "Hilfe";
+/* File: GWCommandTable.m:128 */
+/* Comment: menu item */
+"Hide Others" = "Andere ausblenden";
+/* File: GWCommandTable.m:127 */
+/* Comment: menu item */
+"Hide Filer" = "Filer ausblenden";
+/* File: GWCommandTable.m:270 */
+/* Comment: menu item */
+"Home" = "Benutzerordner";
+/* File: GWCommandTable.m:302 */
+/* Comment: menu item */
+"Legal & Regulatory" = "Rechtliches";
+/* File: GWCommandTable.m:288 */
+/* Comment: menu item */
+"Minimize" = "Im Dock ablegen";
+/* File: GWCommandTable.m:154 */
+/* Comment: menu item */
+"Mount" = "Einhängen";
+/* File: GWCommandTable.m:267 */
+/* Comment: menu item */
+"Music" = "Musik";
+/* File: GWCommandTable.m:140 */
+/* Comment: menu item */
+"Open as Folder" = "Als Ordner öffnen";
+/* File: GWCommandTable.m:190 */
+/* Comment: menu item */
+"Paste" = "Einsetzen";
+/* File: GWCommandTable.m:268 */
+/* Comment: menu item */
+"Pictures" = "Bilder";
+/* File: GWCommandTable.m:118 */
+/* Comment: menu item */
+"Preferences..." = "Einstellungen...";
+/* File: GWCommandTable.m:144 */
+/* Comment: menu item */
+"Print" = "Drucken";
+/* File: GWCommandTable.m:26 */
+/* Comment: submenu of Go */
+"Recent Folders" = "Zuletzt benutzte Ordner";
+/* File: GWCommandTable.m:263 */
+/* Comment: menu item */
+"Recents" = "Zuletzt benutzt";
+/* File: GWCommandTable.m:210 */
+/* Comment: menu item */
+"Role" = "Funktion";
+/* File: GWCommandTable.m:287 */
+/* Comment: menu item */
+"Run..." = "Ausführen...";
+/* File: GWCommandTable.m:191 */
+/* Comment: menu item */
+"Select All" = "Alles auswählen";
+/* File: GWCommandTable.m:125 */
+/* Comment: menu item */
+"Services" = "Dienste";
+/* File: GWCommandTable.m:204 */
+/* Comment: menu item */
+"Set Browsing as Default" = "Browseransicht als Standard";
+/* File: GWCommandTable.m:206 */
+/* Comment: menu item */
+"Set Spatial as Default" = "Räumliche Ansicht als Standard";
+/* File: GWCommandTable.m:160 */
+/* Comment: menu item */
+"Share" = "Teilen";
+/* File: GWCommandTable.m:130 */
+/* Comment: menu item */
+"Show All" = "Alle einblenden";
+/* File: GWCommandTable.m:157 */
+/* Comment: menu item */
+"Show Original" = "Original zeigen";
+/* File: GWInspector.m */
+/* Comment: menu item */
+"Show Inspector" = "Inspektor einblenden";
+/* File: GWCommandTable.m:242 */
+/* Comment: menu item */
+"Show Path Bar" = "Pfadleiste einblenden";
+/* File: GWCommandTable.m:197 */
+/* Comment: menu item */
+"Show Preview" = "Vorschau einblenden";
+/* File: GWCommandTable.m:241 */
+/* Comment: menu item */
+"Show Sidebar" = "Seitenleiste einblenden";
+/* File: GWCommandTable.m:243 */
+/* Comment: menu item */
+"Show Status Bar" = "Statusleiste einblenden";
+/* File: GWViewerWindowController.m */
+/* Comment: menu item */
+"Hide View Options" = "Ansichtsoptionen ausblenden";
+
+/* File: GWCommandTable.m */
+/* Comment: menu item */
+/* File: GWAppDelegate.m */
+/* Comment: menu item */
+"Show Hidden Files" = "Versteckte Dateien einblenden";
+/* File: GWAppDelegate.m */
+/* Comment: menu item */
+"Hide Hidden Files" = "Versteckte Dateien ausblenden";
+/* File: GWCommandTable.m:251 */
+/* Comment: menu item */
+"Show View Options" = "Ansichtsoptionen einblenden";
+/* File: GWCommandTable.m:24 */
+/* Comment: submenu of View */
+"Sort By" = "Sortieren nach";
+/* File: GWCommandTable.m:201 */
+/* Comment: menu item */
+"Spatial" = "Räumliche Ansicht";
+/* File: GWCommandTable.m:17 */
+/* Comment: menu */
+"Tools" = "Werkzeuge";
+/* File: GWCommandTable.m:273 */
+/* Comment: menu item */
+"Transfer" = "Übertragung";
+/* File: GWCommandTable.m:277 */
+/* Comment: menu item */
+"Utilities" = "Dienstprogramme";
+/* File: GWCommandTable.m:269 */
+/* Comment: menu item */
+"Videos" = "Filme";
+/* File: GWCommandTable.m:22 */
+/* Comment: submenu of View */
+"View Behavior" = "Ansichtsverhalten";
+/* File: GWCommandTable.m:18 */
+/* Comment: menu */
+"Window" = "Fenster";
+/* File: GWCommandTable.m:183 */
+/* Comment: menu item */
+"Write Image to Disk..." = "Image auf Datenträger schreiben...";
+/* File: GWCommandTable.m:289 */
+/* Comment: menu item */
+"Zoom" = "Zoomen";
+/* File: GWCommandTable.m:194 */
+/* Comment: menu item */
+"as Columns" = "als Spalten";
+/* File: GWCommandTable.m:192 */
+/* Comment: menu item */
+"as Icons" = "als Symbole";
+/* File: GWCommandTable.m:195 */
+/* Comment: menu item */
+"as Item Flow" = "als Item Flow";
+/* File: GWCommandTable.m:193 */
+/* Comment: menu item */
+"as List" = "als Liste";
+
+
+/*** Strings from GWConnectToServerPanel.m ***/
+/* File: GWConnectToServerPanel.m:169 */
+/* Comment: tooltip */
+"Add to Favorite Servers" = "Zu bevorzugten Servern hinzufügen";
+/* File: GWConnectToServerPanel.m:208 */
+/* Comment: button */
+"Browse" = "Durchsuchen";
+/* File: GWConnectToServerPanel.m:230 */
+/* Comment: menu item */
+"Clear Recent Servers" = "Benutzte Server löschen";
+/* File: GWConnectToServerPanel.m:178 */
+/* Comment: label */
+"Favorite Servers:" = "Bevorzugte Server:";
+/* File: GWConnectToServerPanel.m:174 */
+/* Comment: tooltip */
+"Recent Servers" = "Benutzte Server";
+/* File: GWConnectToServerPanel.m:149 */
+/* Comment: label */
+"Server Address:" = "Serveradresse:";
+/* File: GWConnectToServerPanel.m:276 */
+/* Comment: alert */
+"The address names no server." = "Die Adresse nennt keinen Server.";
+
+
+/*** Strings from GWDesktopWindowController.m ***/
+/* File: GWDesktopWindowController.m:792 */
+/* Comment: desktop menu item */
+"Change Desktop Background..." = "Schreibtischhintergrund ändern ...";
+/* File: GWDesktopWindowController.m:91 */
+/* Comment: kind of a disk */
+"Volume" = "Volume";
+/* File: GWDesktopWindowController.m:590 */
+/* Comment: alert title */
+"Volume Removed Unexpectedly" = "Volume unerwartet entfernt";
+
+
+/*** Strings from GWDiskImageOpen.m ***/
+/* File: GWDiskImageOpen.m:71 */
+/* Comment: alert title */
+"The archive \u201c%@\u201d could not be mounted." = "Das Archiv „%@“ konnte nicht eingehängt werden.";
+/* File: GWDiskImageOpen.m:101 */
+/* Comment: alert title */
+"The disk image \u201c%@\u201d could not be opened." = "Das Image „%@“ konnte nicht geöffnet werden.";
+
+
+/*** Strings from GWDiskRename.m ***/
+/* File: GWDiskRename.m:105 */
+/* Comment: disk rename rule */
+"Names of disks in this format are in capitals, without accents." = "Namen von Medien in diesem Format bestehen aus Großbuchstaben ohne Akzente.";
+/* File: GWDiskRename.m:109 */
+/* Comment: disk rename rule */
+"Names of disks in this format hold only letters, digits, - _ and dots." = "Namen von Medien in diesem Format enthalten nur Buchstaben, Ziffern, - _ und Punkte.";
+/* File: GWDiskRename.m:113 */
+/* Comment: disk rename rule */
+"Disks in this format take shorter names." = "Medien in diesem Format haben kürzere Namen.";
+/* File: GWDiskRename.m:117 */
+/* Comment: disk rename question */
+"Rename the disk to \"%@\"?" = "Das Medium in „%@“ umbenennen?";
+/* File: GWDiskRename.m:121 */
+/* Comment: disk rename question */
+"%@ Other computers show the new name too." = "%@ Andere Computer zeigen den neuen Namen ebenfalls.";
+/* File: GWDiskRename.m:139 */
+/* Comment: disk rename refusal */
+"This name cannot be used for this disk." = "Dieser Name kann für dieses Medium nicht verwendet werden.";
+/* File: GWDiskRename.m:94 */
+/* Comment: alert */
+"The disk could not be found." = "Das Medium wurde nicht gefunden.";
+/* File: GWDiskRename.m:66 */
+/* Comment: alert */
+"The disk could not be renamed." = "Das Medium konnte nicht umbenannt werden.";
+
+
+/*** Strings from GWDockStack.m ***/
+/* File: GWDockStack.m:527 */
+/* Comment: Dock stack item */
+"%lu More in Filer" = "%lu weitere in Filer";
+/* File: GWDockStack.m:529 */
+/* Comment: Dock stack item */
+/* File: GWDockStack.m:700 */
+/* Comment: Dock stack item */
+/* File: GWDockStack.m:723 */
+/* Comment: Dock stack item */
+"Open in Filer" = "In Filer öffnen";
+
+
+/*** Strings from GWDockWindowController.m ***/
+/* File: GWDockWindowController.m:3290 */
+/* Comment: Dock menu item */
+"3D" = "3D";
+/* File: GWDockWindowController.m:3735 */
+/* Comment: Dock menu item */
+"Automatic" = "Automatisch";
+/* File: GWDockWindowController.m:3094 */
+/* Comment: Dock menu item */
+"Bring to Front" = "Nach vorne bringen";
+/* File: GWDockWindowController.m:3289 */
+/* Comment: Dock menu item */
+"Classic" = "Klassisch";
+/* File: GWDockWindowController.m:3054 */
+/* Comment: Dock menu item */
+"Close" = "Schließen";
+/* File: GWDockWindowController.m:3744 */
+/* Comment: Dock menu item */
+"Date Added" = "Hinzugefügt am";
+/* File: GWDockWindowController.m:3750 */
+/* Comment: Dock menu item */
+"Display as" = "Anzeigen als";
+/* File: GWDockWindowController.m:3311 */
+/* Comment: Dock menu item */
+"Dock Preferences..." = "Dock-Einstellungen ...";
+/* File: GWDockWindowController.m:3736 */
+/* Comment: Dock menu item */
+"Fan" = "Fächer";
+/* File: GWDockWindowController.m:3752 */
+/* Comment: Dock menu item */
+"Folder" = "Ordner";
+/* File: GWDockWindowController.m:3100 */
+/* Comment: Dock menu item */
+"Force Quit" = "Sofort beenden";
+/* File: GWDockWindowController.m:3736 */
+/* Comment: Dock menu item */
+"Grid" = "Raster";
+/* File: GWDockWindowController.m:3089 */
+/* Comment: Dock menu item */
+"Hide" = "Ausblenden";
+/* File: GWDockWindowController.m:3126 */
+/* Comment: Dock menu item */
+"Keep in Dock" = "Im Dock behalten";
+/* File: GWDockWindowController.m:3267 */
+/* Comment: Dock menu item */
+"Left" = "Links";
+/* File: GWDockWindowController.m:3289 */
+/* Comment: Dock menu item */
+"Modern" = "Modern";
+/* File: GWDockWindowController.m:3264 */
+/* Comment: Dock menu item */
+"Position on Screen" = "Position auf dem Bildschirm";
+/* File: GWDockWindowController.m:3044 */
+/* Comment: Dock menu item */
+/* File: GWDockWindowController.m:3120 */
+/* Comment: Dock menu item */
+"Remove from Dock" = "Aus dem Dock entfernen";
+/* File: GWDockWindowController.m:3040 */
+/* Comment: Dock menu item */
+/* File: GWDockWindowController.m:3080 */
+/* Comment: Dock menu item */
+"Show In File Viewer" = "Im Dateiviewer zeigen";
+/* File: GWDockWindowController.m:3741 */
+/* Comment: Dock menu item */
+"Sort Content by" = "Inhalt sortieren nach";
+/* File: GWDockWindowController.m:3753 */
+/* Comment: Dock menu item */
+"Stack" = "Stapel";
+/* File: GWDockWindowController.m:3285 */
+/* Comment: Dock menu item */
+"Style" = "Stil";
+/* File: GWDockWindowController.m:3305 */
+/* Comment: Dock menu item */
+"Turn Magnification Off" = "Vergrößerung ausschalten";
+/* File: GWDockWindowController.m:3306 */
+/* Comment: Dock menu item */
+"Turn Magnification On" = "Vergrößerung einschalten";
+/* File: GWDockWindowController.m:3733 */
+/* Comment: Dock menu item */
+"View Content as" = "Inhalt anzeigen als";
+
+
+/*** Strings from GWFilePanels.m ***/
+/* File: GWFilePanels.m:134 */
+/* Comment: file panel filter label */
+"Show:" = "Zeigen:";
+
+/*** Strings from GWGoToFolderPanel.m ***/
+/* File: GWGoToFolderPanel.m:65 */
+/* Comment: label */
+"Go to Folder:" = "Gehe zu Ordner:";
+
+
+/*** Strings from GWHistoryWindow.m ***/
+/* File: GWHistoryWindow.m:50 */
+/* Comment: window title */
+"History" = "Verlauf";
+/* File: GWHistoryWindow.m:18 */
+/* Comment: History entry of the Network window */
+"Network - /" = "Netzwerk - /";
+
+
+/*** Strings from GWImageWriteOperation.m ***/
+/* File: GWImageWriteOperation.m:476 */
+/* Comment: alert: reason */
+/* File: GWImageWriteOperation.m:564 */
+/* Comment: alert: reason */
+"%@ Nothing was written." = "%@ Es wurde nichts geschrieben.";
+/* File: GWImageWriteOperation.m:479 */
+/* Comment: alert */
+/* File: GWImageWriteOperation.m:568 */
+/* Comment: alert */
+"A volume of the disk could not be unmounted." = "Ein Volume des Mediums konnte nicht ausgehängt werden.";
+/* File: GWImageWriteOperation.m:365 */
+/* Comment: write image panel */
+"Choose the disk to write \"%@\" to." = "Wählen Sie das Medium, auf das „%@“ geschrieben werden soll.";
+/* File: GWImageWriteOperation.m:452 */
+/* Comment: question: disk, image */
+/* File: GWImageWriteOperation.m:547 */
+/* Comment: question: disk, image */
+"Erase \"%@\" and write \"%@\" to it?" = "„%@“ löschen und „%@“ darauf schreiben?";
+/* File: GWImageWriteOperation.m:470 */
+/* Comment: button */
+/* File: GWImageWriteOperation.m:550 */
+/* Comment: button */
+"Erase and Write" = "Löschen und schreiben";
+/* File: GWImageWriteOperation.m:461 */
+/* Comment: question: disk, volumes */
+/* File: GWImageWriteOperation.m:542 */
+/* Comment: question: disk, volumes */
+"Everything on the disk %@ will be erased, including the volumes \"%@\".  This cannot be undone." = "Alles auf dem Medium %@ wird gelöscht, auch die Volumes „%@“.  Dies kann nicht widerrufen werden.";
+/* File: GWImageWriteOperation.m:466 */
+/* Comment: question: disk */
+"Everything on the disk %@ will be erased.  This cannot be undone." = "Alles auf dem Medium %@ wird gelöscht.  Dies kann nicht widerrufen werden.";
+/* File: GWImageWriteOperation.m:429 */
+/* Comment: alert title */
+"No Disk Can Take the Image" = "Kein Medium kann das Image aufnehmen";
+/* File: GWImageWriteOperation.m:430 */
+/* Comment: alert: image, reasons */
+"No connected disk can take \"%@\".\n\n%@" = "Kein angeschlossenes Medium kann „%@“ aufnehmen.\n\n%@";
+/* File: GWImageWriteOperation.m:432 */
+/* Comment: alert */
+"No disks were found." = "Es wurden keine Medien gefunden.";
+/* File: GWImageWriteOperation.m:376 */
+/* Comment: checkbox */
+/* File: GWImageWriteOperation.m:552 */
+/* Comment: checkbox */
+"Verify after writing" = "Nach dem Schreiben überprüfen";
+/* File: GWImageWriteOperation.m:309 */
+/* Comment: alert title */
+"Write Complete" = "Schreiben abgeschlossen";
+/* File: GWImageWriteOperation.m:327 */
+/* Comment: alert title */
+"Write Failed" = "Schreiben fehlgeschlagen";
+/* File: GWImageWriteOperation.m:362 */
+/* Comment: window and alert title */
+/* File: GWImageWriteOperation.m:437 */
+/* Comment: window and alert title */
+/* File: GWImageWriteOperation.m:475 */
+/* Comment: window and alert title */
+/* File: GWImageWriteOperation.m:505 */
+/* Comment: window and alert title */
+/* File: GWImageWriteOperation.m:521 */
+/* Comment: window and alert title */
+/* File: GWImageWriteOperation.m:528 */
+/* Comment: window and alert title */
+/* File: GWImageWriteOperation.m:561 */
+/* Comment: window and alert title */
+"Write Image to Disk" = "Image auf Medium schreiben";
+/* File: GWImageWriteOperation.m:318 */
+/* Comment: alert title */
+"Write Stopped" = "Schreiben gestoppt";
+/* File: GWImageWriteOperation.m:322 */
+/* Comment: alert */
+"Writing \"%@\" was stopped.  The disk may be unusable until it is erased." = "Das Schreiben von „%@“ wurde gestoppt.  Das Medium ist möglicherweise unbrauchbar, bis es gelöscht wird.";
+/* File: GWImageWriteOperation.m:438 */
+/* Comment: alert: program */
+/* File: GWImageWriteOperation.m:532 */
+/* Comment: alert: program */
+"Writing images needs %@, which is not installed." = "Zum Schreiben von Images wird %@ benötigt, es ist aber nicht installiert.";
+/* File: GWImageWriteOperation.m:329 */
+/* Comment: alert: image, disk, reason */
+"\"%@\" could not be written to %@: %@" = "„%@“ konnte nicht auf %@ geschrieben werden: %@";
+/* File: GWImageWriteOperation.m:313 */
+/* Comment: alert: image, disk */
+"\"%@\" was written to %@.  Its volumes appear when the system has read the disk again." = "„%@“ wurde auf %@ geschrieben.  Seine Volumes erscheinen, sobald das System das Medium neu gelesen hat.";
+
+
+/*** Strings from GWInspector.m ***/
+/* File: GWInspector.m:138 */
+/* Comment: Info window */
+"Locking this item needs administrator rights." = "Zum Schützen dieses Objekts sind Administratorrechte erforderlich.";
+
+
+/*** Strings from GWInspectorSummary.m ***/
+/* File: GWInspectorSummary.m:146 */
+/* Comment: a kind and its count */
+"%@: %lu" = "%@: %lu";
+/* File: GWInspectorSummary.m:192 */
+/* Comment: caption in Summary Info */
+"Items:" = "Objekte:";
+/* File: GWInspectorSummary.m:201 */
+/* Comment: caption in Summary Info */
+"Kinds:" = "Arten:";
+/* File: GWInspectorSummary.m:224 */
+/* Comment: caption in Summary Info */
+"Locked:" = "Geschützt:";
+/* File: GWInspectorSummary.m:163 */
+/* Comment: locked: none of the items */
+"No" = "Nein";
+/* File: GWInspectorSummary.m:197 */
+/* Comment: caption in Summary Info */
+"Size:" = "Größe:";
+/* File: GWInspectorSummary.m:55 */
+/* Comment: window title */
+/* File: GWInspectorSummary.m:267 */
+/* Comment: window title */
+"Summary Info" = "Übersichtsinformationen";
+/* File: GWInspectorSummary.m:270 */
+/* Comment: Summary Info */
+"The label could not be set on %lu items." = "Das Etikett konnte für %lu Objekte nicht gesetzt werden.";
+/* File: GWInspectorSummary.m:165 */
+/* Comment: locked: all of the items */
+"Yes" = "Ja";
+/* File: GWInspectorSummary.m:141 */
+/* Comment: kind in Summary Info */
+"symbolic link" = "symbolischer Link";
+
+
+/*** Strings from GWInspectorViews.m ***/
+/* File: GWInspectorViews.m:329 */
+/* Comment: size of a folder in the Info window: size, count */
+"%@ for %@ items" = "%@ für %@ Objekte";
+
+
+/*** Strings from GWInspectorWindowController.m ***/
+/* File: GWInspectorWindowController.m:243 */
+/* Comment: title of the Info window */
+"%@ Info" = "Informationen zu %@";
+/* File: GWInspectorWindowController.m:499 */
+/* Comment: caption in the Info window */
+/* File: GWInspectorWindowController.m:500 */
+/* Comment: caption in the Info window */
+"Access:" = "Zugriff:";
+/* File: GWInspectorWindowController.m:567 */
+/* Comment: caption in the Info window */
+"Execute:" = "Ausführen:";
+/* File: GWInspectorWindowController.m:61 */
+/* Comment: section of the Info window */
+"General" = "Allgemein";
+/* File: GWInspectorWindowController.m:563 */
+/* Comment: checkbox: execute bit */
+"Group" = "Gruppe";
+/* File: GWInspectorWindowController.m:495 */
+/* Comment: caption in the Info window */
+"Group:" = "Gruppe:";
+/* File: GWInspectorWindowController.m:452 */
+/* Comment: checkbox in the Info window */
+"Hide extension" = "Endung ausblenden";
+/* File: GWInspectorWindowController.m:420 */
+/* Comment: checkbox in the Info window */
+"Locked" = "Geschützt";
+/* File: GWInspectorWindowController.m:558 */
+/* Comment: caption in the Info window */
+"Mode:" = "Modus:";
+/* File: GWInspectorWindowController.m:258 */
+/* Comment: header of the Info window */
+"Modified: %@" = "Geändert: %@";
+/* File: GWInspectorWindowController.m:62 */
+/* Comment: section of the Info window */
+"Name & Extension" = "Name & Endung";
+/* File: GWInspectorWindowController.m:564 */
+/* Comment: checkbox: execute bit */
+"Others" = "Andere";
+/* File: GWInspectorWindowController.m:501 */
+/* Comment: caption in the Info window */
+"Others:" = "Andere:";
+/* File: GWInspectorWindowController.m:562 */
+/* Comment: checkbox: execute bit */
+"Owner" = "Eigentümer";
+/* File: GWInspectorWindowController.m:494 */
+/* Comment: caption in the Info window */
+"Owner:" = "Eigentümer:";
+/* File: GWInspectorWindowController.m:64 */
+/* Comment: section of the Info window */
+"Ownership & Permissions" = "Eigentümer & Zugriffsrechte";
+/* File: GWInspectorWindowController.m:63 */
+/* Comment: section of the Info window */
+"Preview" = "Vorschau";
+/* File: GWInspectorWindowController.m:573 */
+/* Comment: caption in the Info window */
+"Special:" = "Spezial:";
+/* File: GWInspectorWindowController.m:411 */
+/* Comment: checkbox in the Info window */
+"Stationery Pad" = "Formularblock";
+/* File: GWInspectorWindowController.m:586 */
+/* Comment: Info window */
+"The change could not be made." = "Die Änderung konnte nicht vorgenommen werden.";
+/* File: GWInspectorWindowController.m:733 */
+/* Comment: Info window */
+"The mode must be three or four octal digits, such as 755 or 4755." = "Der Modus muss aus drei oder vier Oktalziffern bestehen, etwa 755 oder 4755.";
+/* File: GWInspectorWindowController.m:65 */
+/* Comment: section of the Info window */
+"Unix" = "Unix";
+/* File: GWInspectorWindowController.m:488 */
+/* Comment: caption in the Info window */
+"You can:" = "Sie dürfen:";
+
+
+/*** Strings from GWInteractionRules.m ***/
+/* File: GWInteractionRules.m:244 */
+/* Comment: alert */
+"\"%@\" cannot be ejected, because the system runs from it." = "„%@“ kann nicht ausgeworfen werden, weil das System davon läuft.";
+/* File: GWInteractionRules.m:236 */
+/* Comment: alert */
+"\"%@\" was removed without being ejected first.\n\nAlways eject removable volumes before unplugging them to prevent data loss and avoid crashes." = "„%@“ wurde entfernt, ohne vorher ausgeworfen zu werden.\n\nWerfen Sie Wechselmedien immer aus, bevor Sie sie abziehen, um Datenverlust und Abstürze zu vermeiden.";
+
+
+/*** Strings from GWItemCollectionController.m ***/
+/* File: GWItemCollectionController.m:920 */
+/* Comment: rename question */
+"Are you sure you want to add the extension %C.%@%C to the end of the name? The folder may then appear as a single file." = "Möchten Sie die Endung %C.%@%C wirklich an den Namen anhängen? Der Ordner wird dann möglicherweise als einzelne Datei angezeigt.";
+/* File: GWItemCollectionController.m:899 */
+/* Comment: rename question */
+"Are you sure you want to change the extension from %C.%@%C to %C.%@%C? The item may then open in a different application." = "Möchten Sie die Endung wirklich von %C.%@%C in %C.%@%C ändern? Das Objekt wird dann möglicherweise mit einem anderen Programm geöffnet.";
+/* File: GWItemCollectionController.m:909 */
+/* Comment: rename question */
+"Are you sure you want to remove the extension %C.%@%C? The item may then open in a different application." = "Möchten Sie die Endung %C.%@%C wirklich entfernen? Das Objekt wird dann möglicherweise mit einem anderen Programm geöffnet.";
+/* File: GWItemCollectionController.m:883 */
+/* Comment: rename question */
+"Are you sure you want to use a name that begins with a dot? Such names are hidden, so %C%@%C will no longer be shown." = "Möchten Sie wirklich einen Namen verwenden, der mit einem Punkt beginnt? Solche Namen sind unsichtbar, %C%@%C wird daher nicht mehr angezeigt.";
+/* File: GWItemCollectionController.m:892 */
+/* Comment: button: keep the extension */
+"Keep .%@" = ".%@ behalten";
+/* File: GWItemCollectionController.m:880 */
+/* Comment: alert title */
+/* File: GWItemCollectionController.m:896 */
+/* Comment: alert title */
+/* File: GWItemCollectionController.m:906 */
+/* Comment: alert title */
+/* File: GWItemCollectionController.m:917 */
+/* Comment: alert title */
+"Rename" = "Umbenennen";
+/* File: GWItemCollectionController.m:902 */
+/* Comment: button: use the new extension */
+"Use .%@" = ".%@ verwenden";
+/* File: GWItemCollectionController.m:884 */
+/* Comment: button */
+"Use Name" = "Namen verwenden";
+
+
+/*** Strings from GWLauncher.m ***/
+/* Comment: alert title */
+"Application Failed to Launch" = "Programmstart fehlgeschlagen";
+/* File: GWLauncher.m:482 */
+/* Comment: alert title */
+"Application Error" = "Programmfehler";
+/* Comment: alert: application */
+"The application \"%@\" could not be launched." = "Das Programm \"%@\" konnte nicht gestartet werden.";
+
+
+/*** Strings from GWListLayout.m ***/
+/* File: GWListLayout.m:50 */
+/* Comment: list column title */
+"Description" = "Beschreibung";
+/* File: GWListLayout.m:56 */
+/* Comment: list column title */
+"Where" = "Ort";
+
+
+/*** Strings from GWLookInsidePanel.m ***/
+/* File: GWLookInsidePanel.m:630 */
+/* Comment: Look Inside: the item shown of all */
+"%ld of %ld" = "%ld von %ld";
+/* File: GWLookInsidePanel.m:246 */
+/* Comment: Look Inside button */
+"All Items" = "Alle Objekte";
+/* File: GWLookInsidePanel.m:248 */
+/* Comment: Look Inside button */
+/* File: GWLookInsidePanel.m:650 */
+/* Comment: Look Inside button */
+"Full Screen" = "Vollbild";
+/* File: GWLookInsidePanel.m:643 */
+/* Comment: Look Inside button: application */
+"Open with %@" = "Mit %@ öffnen";
+
+
+/*** Strings from GWLookInsidePreview.m ***/
+/* File: GWLookInsidePreview.m:87 */
+/* Comment: item count */
+"1 item" = "1 Objekt";
+/* File: GWLookInsidePreview.m:31 */
+/* Comment: fact in Look Inside */
+"Contents" = "Inhalt";
+/* File: GWLookInsidePreview.m:293 */
+/* Comment: Look Inside button */
+/* File: GWLookInsidePreview.m:325 */
+/* Comment: Look Inside button */
+"Play" = "Abspielen";
+
+
+/*** Strings from GWLowDiskWarning.m ***/
+/* File: GWLowDiskWarning.m:22 */
+/* Comment: alert */
+"The startup disk has less than %d%% free space.\n\nOnly %.1f%% (%llu MB) available." = "Auf dem Startvolume sind weniger als %d%% frei.\n\nNur %.1f%% (%llu MB) verfügbar.";
+
+
+/*** Strings from GWNetworkCommands.m ***/
+/* File: GWNetworkCommands.m:244 */
+/* Comment: label */
+"Connect as:" = "Verbinden als:";
+/* File: GWNetworkCommands.m:256 */
+/* Comment: password dialog */
+"Enter your name and password for the server \"%@\"." = "Geben Sie Ihren Namen und Ihr Kennwort für den Server „%@“ ein.";
+/* File: GWNetworkCommands.m:222 */
+/* Comment: label */
+"Name:" = "Name:";
+/* File: GWNetworkCommands.m:217 */
+/* Comment: label */
+"Password:" = "Kennwort:";
+/* File: GWNetworkCommands.m:241 */
+/* Comment: radio button: connect with a user name */
+"Registered User" = "Registrierter Benutzer";
+/* File: GWNetworkCommands.m:322 */
+/* Comment: checkbox of the SFTP consent question */
+"Remember for this server" = "Für diesen Server merken";
+/* File: GWNetworkCommands.m:360 */
+/* Comment: share dialog */
+"Select the share to connect to on \"%@\"." = "Wählen Sie die Freigabe auf „%@“, mit der Sie sich verbinden möchten.";
+/* File: GWNetworkCommands.m:545 */
+/* Comment: alert */
+"The server \"%@\" cannot be connected: %@" = "Zum Server „%@“ kann keine Verbindung hergestellt werden: %@";
+/* File: GWNetworkCommands.m:364 */
+/* Comment: share dialog */
+"Type the name of the share to connect to on \"%@\"." = "Geben Sie den Namen der Freigabe auf „%@“ ein, mit der Sie sich verbinden möchten.";
+
+
+/*** Strings from GWNetworkHeader.m ***/
+/* File: GWNetworkHeader.m:30 */
+/* Comment: button */
+"Connect As..." = "Verbinden als ...";
+/* File: GWNetworkHeader.m:78 */
+/* Comment: header of a server window */
+"Connected as: %@" = "Verbunden als: %@";
+
+
+/*** Strings from GWOpenWith.m ***/
+/* File: GWOpenWith.m:538 */
+/* Comment: Open With: the default application */
+"%@ (default)" = "%@ (Standard)";
+/* File: GWOpenWith.m:298 */
+/* Comment: checkbox */
+"Always Open With" = "Immer öffnen mit";
+/* File: GWOpenWith.m:587 */
+/* Comment: alert title */
+"Change All" = "Alle ändern";
+/* File: GWOpenWith.m:522 */
+/* Comment: button */
+"Change All..." = "Alle ändern ...";
+/* File: GWOpenWith.m:290 */
+/* Comment: window title */
+"Choose Application" = "Programm auswählen";
+/* File: GWOpenWith.m:506 */
+/* Comment: Open With note in the Info window */
+"Files without an extension open as the system decides." = "Dateien ohne Endung werden so geöffnet, wie das System es festlegt.";
+/* File: GWOpenWith.m:589 */
+/* Comment: question: extension, application */
+"Open all documents with the extension %C.%@%C with %@?" = "Alle Dokumente mit der Endung %C.%@%C mit %@ öffnen?";
+/* File: GWOpenWith.m:507 */
+/* Comment: Open With note in the Info window */
+"Opens in Filer." = "Wird in Filer geöffnet.";
+/* File: GWOpenWith.m:575 */
+/* Comment: Open With refusal */
+"The application cannot be found." = "Das Programm wurde nicht gefunden.";
+/* File: GWOpenWith.m:99 */
+/* Comment: Open With refusal */
+"The application's path is too long." = "Der Pfad des Programms ist zu lang.";
+/* File: GWOpenWith.m:105 */
+/* Comment: Open With refusal */
+"The file keeps other Finder data that a binding would replace." = "Die Datei enthält weitere Metadaten, die eine Zuordnung ersetzen würde.";
+/* File: GWOpenWith.m:114 */
+/* Comment: Open With refusal */
+"The file's Finder data cannot be written." = "Die Metadaten der Datei können nicht geschrieben werden.";
+/* File: GWOpenWith.m:548 */
+/* Comment: Open With note in the Info window */
+"Use this application to open all documents like this one." = "Dieses Programm zum Öffnen aller Dokumente dieser Art verwenden.";
+
+
+/*** Strings from GWOperations.m ***/
+/* File: GWOperations.m:78 */
+/* Comment: refusal */
+"%@ cannot be put into itself." = "%@ kann nicht in sich selbst abgelegt werden.";
+/* File: GWOperations.m:64 */
+/* Comment: refusal */
+"%@ does not exist." = "%@ ist nicht vorhanden.";
+/* File: GWOperations.m:68 */
+/* Comment: refusal */
+"%@ is a protected folder and cannot be changed." = "%@ ist ein geschützter Ordner und kann nicht geändert werden.";
+/* File: GWOperations.m:84 */
+/* Comment: refusal */
+"%@ is a volume and cannot be moved to the Trash." = "%@ ist ein Volume und kann nicht in den Papierkorb gelegt werden.";
+/* File: GWOperations.m:137 */
+/* Comment: Edit menu */
+"%lu Items" = "%lu Objekten";
+/* File: GWOperations.m:949 */
+/* Comment: conflict question */
+"A folder named %@ already exists in this location. Do you want to merge it with the one you\u2019re copying?" = "An diesem Ort ist bereits ein Ordner mit dem Namen %@ vorhanden. Möchten Sie ihn mit dem Ordner zusammenführen, den Sie kopieren?";
+/* File: GWOperations.m:952 */
+/* Comment: conflict question */
+"A folder named %@ already exists in this location. Do you want to merge it with the one you\u2019re moving?" = "An diesem Ort ist bereits ein Ordner mit dem Namen %@ vorhanden. Möchten Sie ihn mit dem Ordner zusammenführen, den Sie bewegen?";
+/* File: GWOperations.m:963 */
+/* Comment: conflict question */
+"An item named %@ already exists in this location. Do you want to replace it with the one you\u2019re copying?" = "An diesem Ort ist bereits ein Objekt mit dem Namen %@ vorhanden. Möchten Sie es durch das Objekt ersetzen, das Sie kopieren?";
+/* File: GWOperations.m:966 */
+/* Comment: conflict question */
+"An item named %@ already exists in this location. Do you want to replace it with the one you\u2019re moving?" = "An diesem Ort ist bereits ein Objekt mit dem Namen %@ vorhanden. Möchten Sie es durch das Objekt ersetzen, das Sie bewegen?";
+/* File: GWOperations.m:999 */
+/* Comment: checkbox */
+"Apply to All" = "Für alle übernehmen";
+/* File: GWOperations.m:855 */
+/* Comment: question */
+"Are you sure you want to copy %@ to %@?" = "Möchten Sie %@ wirklich nach %@ kopieren?";
+/* File: GWOperations.m:859 */
+/* Comment: question */
+"Are you sure you want to copy these %lu items to %@?" = "Möchten Sie diese %lu Objekte wirklich nach %@ kopieren?";
+/* File: GWOperations.m:803 */
+/* Comment: question */
+"Are you sure you want to delete %@?" = "Möchten Sie %@ wirklich löschen?";
+/* File: GWOperations.m:812 */
+/* Comment: question */
+"Are you sure you want to delete these %lu items?" = "Möchten Sie diese %lu Objekte wirklich löschen?";
+/* File: GWOperations.m:902 */
+/* Comment: question */
+"Are you sure you want to duplicate %@?" = "Möchten Sie %@ wirklich duplizieren?";
+/* File: GWOperations.m:907 */
+/* Comment: question */
+"Are you sure you want to duplicate these %lu items?" = "Möchten Sie diese %lu Objekte wirklich duplizieren?";
+/* File: GWOperations.m:868 */
+/* Comment: question */
+"Are you sure you want to make a link to %@ in %@?" = "Möchten Sie wirklich einen Link auf %@ in %@ erzeugen?";
+/* File: GWOperations.m:890 */
+/* Comment: question */
+"Are you sure you want to make aliases of these %lu items?" = "Möchten Sie wirklich Aliasse dieser %lu Objekte erzeugen?";
+/* File: GWOperations.m:885 */
+/* Comment: question */
+"Are you sure you want to make an alias of %@?" = "Möchten Sie wirklich einen Alias von %@ erzeugen?";
+/* File: GWOperations.m:873 */
+/* Comment: question */
+"Are you sure you want to make links to these %lu items in %@?" = "Möchten Sie wirklich Links auf diese %lu Objekte in %@ erzeugen?";
+/* File: GWOperations.m:843 */
+/* Comment: question */
+"Are you sure you want to move %@ to %@?" = "Möchten Sie %@ wirklich nach %@ bewegen?";
+/* File: GWOperations.m:831 */
+/* Comment: question */
+"Are you sure you want to move %@ to the Trash?" = "Möchten Sie %@ wirklich in den Papierkorb legen?";
+/* File: GWOperations.m:847 */
+/* Comment: question */
+"Are you sure you want to move these %lu items to %@?" = "Möchten Sie diese %lu Objekte wirklich nach %@ bewegen?";
+/* File: GWOperations.m:835 */
+/* Comment: question */
+"Are you sure you want to move these %lu items to the Trash?" = "Möchten Sie diese %lu Objekte wirklich in den Papierkorb legen?";
+/* File: GWOperations.m:822 */
+/* Comment: question */
+"Are you sure you want to permanently erase the items in the Trash?" = "Möchten Sie die Objekte im Papierkorb wirklich endgültig löschen?";
+/* File: GWOperations.m:914 */
+/* Comment: question */
+"Are you sure you want to put back %@?" = "Möchten Sie %@ wirklich zurücklegen?";
+/* File: GWOperations.m:919 */
+/* Comment: question */
+"Are you sure you want to put back these %lu items?" = "Möchten Sie diese %lu Objekte wirklich zurücklegen?";
+/* File: GWOperations.m:1068 */
+/* Comment: button */
+"Authenticate" = "Identifizieren";
+/* File: GWOperations.m:449 */
+/* Comment: question */
+"Do you also want to move the data of %@ to the Trash?" = "Möchten Sie auch die Daten von %@ in den Papierkorb legen?";
+/* File: GWOperations.m:979 */
+/* Comment: button */
+"Keep Both" = "Beide behalten";
+/* File: GWOperations.m:975 */
+/* Comment: conflict question */
+"Keep Both keeps the existing item and gives the new one another name." = "Mit „Beide behalten“ bleibt das vorhandene Objekt erhalten und das neue erhält einen anderen Namen.";
+/* File: GWOperations.m:973 */
+/* Comment: conflict question */
+"Keep Both keeps the existing item and gives the new one another name. Replace deletes the existing item and, if it is a folder, everything in it." = "Mit „Beide behalten“ bleibt das vorhandene Objekt erhalten und das neue erhält einen anderen Namen. „Ersetzen“ löscht das vorhandene Objekt und, wenn es ein Ordner ist, seinen ganzen Inhalt.";
+/* File: GWOperations.m:763 */
+/* Comment: alert */
+"Low Disk Space" = "Wenig Speicherplatz";
+/* File: GWOperations.m:894 */
+/* Comment: button */
+"Make Aliases" = "Aliasse erzeugen";
+/* File: GWOperations.m:876 */
+/* Comment: button */
+"Make Link" = "Link erzeugen";
+/* File: GWOperations.m:876 */
+/* Comment: button */
+"Make Links" = "Links erzeugen";
+/* File: GWOperations.m:978 */
+/* Comment: button */
+"Merge" = "Zusammenführen";
+/* File: GWOperations.m:957 */
+/* Comment: conflict question */
+"Merge keeps the items in the existing folder and adds the new ones. Replace deletes the existing folder and everything in it." = "„Zusammenführen“ behält die Objekte im vorhandenen Ordner und fügt die neuen hinzu. „Ersetzen“ löscht den vorhandenen Ordner und seinen ganzen Inhalt.";
+/* File: GWOperations.m:849 */
+/* Comment: button */
+"Move" = "Bewegen";
+/* File: GWOperations.m:485 */
+/* Comment: name of a new folder when the first is taken */
+"New Folder %lu" = "Neuer Ordner %lu";
+/* File: GWOperations.m:100 */
+/* Comment: Edit menu */
+"Redo Copy of %@" = "Kopieren von %@ wiederholen";
+/* File: GWOperations.m:107 */
+/* Comment: Edit menu */
+"Redo Duplicate of %@" = "Duplizieren von %@ wiederholen";
+/* File: GWOperations.m:114 */
+/* Comment: Edit menu */
+"Redo Make Alias of %@" = "Alias von %@ wiederholen";
+/* File: GWOperations.m:104 */
+/* Comment: Edit menu */
+"Redo Move of %@" = "Bewegen von %@ wiederholen";
+/* File: GWOperations.m:110 */
+/* Comment: Edit menu */
+"Redo Move of %@ to Trash" = "Ablegen von %@ im Papierkorb wiederholen";
+/* File: GWOperations.m:123 */
+/* Comment: Edit menu */
+"Redo New File" = "Neue Datei wiederholen";
+/* File: GWOperations.m:120 */
+/* Comment: Edit menu */
+"Redo New Folder" = "Neuer Ordner wiederholen";
+/* File: GWOperations.m:117 */
+/* Comment: Edit menu */
+"Redo Rename of %@" = "Umbenennen von %@ wiederholen";
+/* File: GWOperations.m:981 */
+/* Comment: button */
+"Replace" = "Ersetzen";
+/* File: GWOperations.m:980 */
+/* Comment: button */
+/* File: GWOperations.m:1045 */
+/* Comment: button */
+"Skip" = "Überspringen";
+/* File: GWOperations.m:1045 */
+/* Comment: button */
+"Skip All" = "Alle überspringen";
+/* File: GWOperations.m:80 */
+/* Comment: refusal */
+"Some files are in use by another operation!" = "Einige Dateien werden von einem anderen Vorgang verwendet!";
+/* File: GWOperations.m:75 */
+/* Comment: refusal */
+"The items are already in this folder." = "Die Objekte befinden sich bereits in diesem Ordner.";
+/* File: GWOperations.m:525 */
+/* Comment: refusal of a name */
+"The name %@ can\u2019t be used.\nTry using a name with fewer characters or no punctuation marks." = "Der Name %@ kann nicht verwendet werden.\nVerwenden Sie einen Namen mit weniger Zeichen oder ohne Satzzeichen.";
+/* File: GWOperations.m:541 */
+/* Comment: refusal of a name */
+"The name %@ is already taken. Please choose a different name." = "Der Name %@ ist bereits vergeben. Bitte wählen Sie einen anderen Namen.";
+/* File: GWOperations.m:1039 */
+/* Comment: alert */
+"The operation can\u2019t be completed because of a problem with %@." = "Der Vorgang kann wegen eines Problems mit %@ nicht abgeschlossen werden.";
+/* File: GWOperations.m:1181 */
+/* Comment: alert */
+"The operation can\u2019t be completed." = "Der Vorgang kann nicht abgeschlossen werden.";
+/* File: GWOperations.m:593 */
+/* Comment: alert */
+"The operation can\u2019t be redone." = "Der Vorgang kann nicht wiederholt werden.";
+/* File: GWOperations.m:584 */
+/* Comment: alert */
+"The operation can\u2019t be undone." = "Der Vorgang kann nicht widerrufen werden.";
+/* File: GWOperations.m:453 */
+/* Comment: question */
+"These items belong to the application. Keeping or removing them is harmless." = "Diese Objekte gehören zum Programm. Sie zu behalten oder zu entfernen ist unbedenklich.";
+/* File: GWOperations.m:816 */
+/* Comment: question */
+"These items will be deleted immediately. You can\u2019t undo this action." = "Diese Objekte werden sofort gelöscht. Dieser Vorgang kann nicht widerrufen werden.";
+/* File: GWOperations.m:807 */
+/* Comment: question */
+"This item will be deleted immediately. You can\u2019t undo this action." = "Dieses Objekt wird sofort gelöscht. Dieser Vorgang kann nicht widerrufen werden.";
+/* File: GWOperations.m:1067 */
+/* Comment: question */
+"To go on, authenticate as an administrator." = "Identifizieren Sie sich als Administrator, um fortzufahren.";
+/* File: GWOperations.m:99 */
+/* Comment: Edit menu */
+"Undo Copy of %@" = "Kopieren von %@ widerrufen";
+/* File: GWOperations.m:106 */
+/* Comment: Edit menu */
+"Undo Duplicate of %@" = "Duplizieren von %@ widerrufen";
+/* File: GWOperations.m:113 */
+/* Comment: Edit menu */
+"Undo Make Alias of %@" = "Alias von %@ widerrufen";
+/* File: GWOperations.m:103 */
+/* Comment: Edit menu */
+"Undo Move of %@" = "Bewegen von %@ widerrufen";
+/* File: GWOperations.m:109 */
+/* Comment: Edit menu */
+"Undo Move of %@ to Trash" = "Ablegen von %@ im Papierkorb widerrufen";
+/* File: GWOperations.m:122 */
+/* Comment: Edit menu */
+"Undo New File" = "Neue Datei widerrufen";
+/* File: GWOperations.m:119 */
+/* Comment: Edit menu */
+"Undo New Folder" = "Neuer Ordner widerrufen";
+/* File: GWOperations.m:116 */
+/* Comment: Edit menu */
+"Undo Rename of %@" = "Umbenennen von %@ widerrufen";
+/* File: GWOperations.m:823 */
+/* Comment: question */
+"You can\u2019t undo this action." = "Dieser Vorgang kann nicht widerrufen werden.";
+/* File: GWOperations.m:72 */
+/* Comment: refusal */
+"You do not have write permission for %@." = "Sie haben keine Schreibberechtigung für %@.";
+/* File: GWOperations.m:1065 */
+/* Comment: question */
+"You don\u2019t have permission to change %@." = "Sie haben keine Berechtigung, %@ zu ändern.";
+
+
+/*** Strings from GWOperationsProgress.m ***/
+/* File: GWOperationsProgress.m:359 */
+/* Comment: progress: size done of total */
+"%@ of %@" = "%@ von %@";
+/* File: GWOperationsProgress.m:164 */
+/* Comment: time left */
+"About %ld hours" = "Etwa %ld Stunden";
+/* File: GWOperationsProgress.m:158 */
+/* Comment: time left */
+"About %ld minutes" = "Etwa %ld Minuten";
+/* File: GWOperationsProgress.m:152 */
+/* Comment: time left */
+"About %ld seconds" = "Etwa %ld Sekunden";
+/* File: GWOperationsProgress.m:155 */
+/* Comment: time left */
+"About a minute" = "Etwa eine Minute";
+/* File: GWOperationsProgress.m:162 */
+/* Comment: time left */
+"About an hour" = "Etwa eine Stunde";
+/* File: GWOperationsProgress.m:89 */
+/* Comment: progress */
+"Compressing %@" = "%@ wird komprimiert";
+/* File: GWOperationsProgress.m:135 */
+/* Comment: progress */
+"Compressing %lu of %lu items" = "%lu von %lu Objekten werden komprimiert";
+/* File: GWOperationsProgress.m:70 */
+/* Comment: progress */
+"Copying %@ to %@" = "%@ wird nach %@ kopiert";
+/* File: GWOperationsProgress.m:106 */
+/* Comment: progress */
+"Copying %lu of %lu items to %@" = "%lu von %lu Objekten werden nach %@ kopiert";
+/* File: GWOperationsProgress.m:85 */
+/* Comment: progress */
+"Deleting %@" = "%@ wird gelöscht";
+/* File: GWOperationsProgress.m:128 */
+/* Comment: progress */
+"Deleting %lu of %lu items" = "%lu von %lu Objekten werden gelöscht";
+/* File: GWOperationsProgress.m:78 */
+/* Comment: progress */
+"Duplicating %@" = "%@ wird dupliziert";
+/* File: GWOperationsProgress.m:117 */
+/* Comment: progress */
+"Duplicating %lu of %lu items" = "%lu von %lu Objekten werden dupliziert";
+/* File: GWOperationsProgress.m:87 */
+/* Comment: progress */
+"Emptying the Trash" = "Der Papierkorb wird geleert";
+/* File: GWOperationsProgress.m:132 */
+/* Comment: progress */
+"Emptying the Trash: %lu of %lu items" = "Der Papierkorb wird geleert: %lu von %lu Objekten";
+/* File: GWOperationsProgress.m:91 */
+/* Comment: progress */
+"Extracting %@" = "%@ wird entpackt";
+/* File: GWOperationsProgress.m:139 */
+/* Comment: progress */
+"Extracting %lu of %lu items from %@" = "%lu von %lu Objekten werden aus %@ entpackt";
+/* File: GWOperationsProgress.m:81 */
+/* Comment: progress */
+"Linking %@ into %@" = "%@ wird in %@ verlinkt";
+/* File: GWOperationsProgress.m:121 */
+/* Comment: progress */
+"Linking %lu of %lu items into %@" = "%lu von %lu Objekten werden in %@ verlinkt";
+/* File: GWOperationsProgress.m:125 */
+/* Comment: progress */
+"Making aliases of %lu of %lu items" = "Aliasse für %lu von %lu Objekten werden erzeugt";
+/* File: GWOperationsProgress.m:83 */
+/* Comment: progress */
+"Making an alias of %@" = "Ein Alias von %@ wird erzeugt";
+/* File: GWOperationsProgress.m:73 */
+/* Comment: progress */
+"Moving %@ to %@" = "%@ wird nach %@ bewegt";
+/* File: GWOperationsProgress.m:76 */
+/* Comment: progress */
+"Moving %@ to the Trash" = "%@ wird in den Papierkorb gelegt";
+/* File: GWOperationsProgress.m:110 */
+/* Comment: progress */
+"Moving %lu of %lu items to %@" = "%lu von %lu Objekten werden nach %@ bewegt";
+/* File: GWOperationsProgress.m:114 */
+/* Comment: progress */
+"Moving %lu of %lu items to the Trash" = "%lu von %lu Objekten werden in den Papierkorb gelegt";
+/* File: GWOperationsProgress.m:46 */
+/* Comment: progress */
+"Preparing to compress..." = "Komprimieren wird vorbereitet ...";
+/* File: GWOperationsProgress.m:29 */
+/* Comment: progress */
+"Preparing to copy..." = "Kopieren wird vorbereitet ...";
+/* File: GWOperationsProgress.m:40 */
+/* Comment: progress */
+"Preparing to delete..." = "Löschen wird vorbereitet ...";
+/* File: GWOperationsProgress.m:34 */
+/* Comment: progress */
+"Preparing to duplicate..." = "Duplizieren wird vorbereitet ...";
+/* File: GWOperationsProgress.m:44 */
+/* Comment: progress */
+"Preparing to empty the Trash..." = "Leeren des Papierkorbs wird vorbereitet ...";
+/* File: GWOperationsProgress.m:48 */
+/* Comment: progress */
+"Preparing to extract..." = "Entpacken wird vorbereitet ...";
+/* File: GWOperationsProgress.m:36 */
+/* Comment: progress */
+"Preparing to link..." = "Verlinken wird vorbereitet ...";
+/* File: GWOperationsProgress.m:38 */
+/* Comment: progress */
+"Preparing to make aliases..." = "Erzeugen von Aliassen wird vorbereitet ...";
+/* File: GWOperationsProgress.m:42 */
+/* Comment: progress */
+"Preparing to move to the Trash..." = "Ablegen im Papierkorb wird vorbereitet ...";
+/* File: GWOperationsProgress.m:32 */
+/* Comment: progress */
+"Preparing to move..." = "Bewegen wird vorbereitet ...";
+/* File: GWOperationsProgress.m:50 */
+/* Comment: progress */
+"Preparing..." = "Vorbereiten ...";
+/* File: GWOperationsProgress.m:443 */
+/* Comment: window title */
+"Progress" = "Fortschritt";
+/* File: GWOperationsProgress.m:335 */
+/* Comment: progress */
+"Stopping..." = "Wird gestoppt ...";
+
+
+/*** Strings from GWPreferencesWindow.m ***/
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences: Hidden Files */
+"Activate changes" = "Änderungen aktivieren";
+/* File: GWPreferencesWindow.m */
+/* Comment: tab of the Hidden Files pane */
+"Files" = "Dateien";
+/* File: GWPreferencesWindow.m */
+/* Comment: tab of the Hidden Files pane */
+"Folders" = "Ordner";
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences: Hidden Files */
+"Hidden files" = "Unsichtbare Dateien";
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences: Hidden Files */
+"Load" = "Laden";
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences: Hidden Files */
+"Select and move the files to hide or to show" = "Wählen Sie Dateien aus und verschieben Sie sie, um sie aus- oder einzublenden";
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences: Hidden Files */
+"Shown files" = "Sichtbare Dateien";
+/* File: GWPreferencesWindow.m */
+/* Comment: Preferences: Hidden Files */
+"The hidden files of %@ could not be saved." = "Die unsichtbaren Dateien von %@ konnten nicht gesichert werden.";
+/* File: GWPreferencesWindow.m:962 */
+/* Comment: Preferences */
+"%@ is not a valid application!" = "%@ ist kein gültiges Programm!";
+/* File: GWPreferencesWindow.m:932 */
+/* Comment: Preferences */
+"%@ is not valid." = "%@ ist ungültig.";
+/* File: GWPreferencesWindow.m:842 */
+/* Comment: Preferences */
+"%@ seems not a valid application!" = "%@ scheint kein gültiges Programm zu sein!";
+/* File: GWPreferencesWindow.m:714 */
+/* Comment: Preferences */
+"Center" = "Zentriert";
+/* File: GWPreferencesWindow.m:723 */
+/* Comment: Preferences */
+"Drop a picture file here" = "Bilddatei hierher ziehen";
+/* File: GWPreferencesWindow.m:714 */
+/* Comment: Preferences */
+"Fit" = "Einpassen";
+/* File: GWPreferencesWindow.m:631 */
+/* Comment: Preferences */
+"No Default Editor" = "Kein Standard-Editor";
+/* File: GWPreferencesWindow.m:712 */
+/* Comment: Preferences */
+"Placement:" = "Anordnung:";
+/* File: GWPreferencesWindow.m:715 */
+/* Comment: Preferences */
+"Scale" = "Skalieren";
+/* File: GWPreferencesWindow.m:715 */
+/* Comment: Preferences */
+"Tile" = "Kacheln";
+/* File: GWPreferencesWindow.m:699 */
+/* Comment: Preferences */
+"Use image" = "Bild verwenden";
+
+
+/*** Strings from GWPrinting.m ***/
+/* File: GWPrinting.m:164 */
+/* Comment: alert */
+"It could not be read." = "Es konnte nicht gelesen werden.";
+/* File: GWPrinting.m:163 */
+/* Comment: alert */
+"Only text documents and pictures can be printed." = "Nur Textdokumente und Bilder können gedruckt werden.";
+/* File: GWPrinting.m:159 */
+/* Comment: alert */
+"The document %C%@%C cannot be printed." = "Das Dokument %C%@%C kann nicht gedruckt werden.";
+
+
+/*** Strings from GWRewindWindow.m ***/
+/* File: GWRewindWindow.m:565 */
+/* Comment: Rewind: keep snapshots for */
+"1 Week" = "1 Woche";
+/* File: GWRewindWindow.m:566 */
+/* Comment: Rewind: keep snapshots for */
+"2 Weeks" = "2 Wochen";
+/* File: GWRewindWindow.m:567 */
+/* Comment: Rewind: keep snapshots for */
+"30 Days" = "30 Tage";
+/* File: GWRewindWindow.m:568 */
+/* Comment: Rewind: keep snapshots for */
+"90 Days" = "90 Tage";
+/* File: GWRewindWindow.m:697 */
+/* Comment: status */
+"A snapshot will be taken within a minute." = "Innerhalb einer Minute wird ein Snapshot erstellt.";
+/* File: GWRewindWindow.m:574 */
+/* Comment: checkbox */
+"After two days, keep one snapshot a day" = "Nach zwei Tagen einen Snapshot pro Tag behalten";
+/* File: GWRewindWindow.m:556 */
+/* Comment: label */
+"At:" = "Um:";
+/* File: GWRewindWindow.m:549 */
+/* Comment: Rewind schedule */
+"Every 15 Minutes" = "Alle 15 Minuten";
+/* File: GWRewindWindow.m:550 */
+/* Comment: Rewind schedule */
+"Every Day" = "Täglich";
+/* File: GWRewindWindow.m:550 */
+/* Comment: Rewind schedule */
+"Every Hour" = "Stündlich";
+/* File: GWRewindWindow.m:551 */
+/* Comment: Rewind schedule */
+"Every Week" = "Wöchentlich";
+/* File: GWRewindWindow.m:563 */
+/* Comment: label */
+"Keep them for:" = "Aufbewahren für:";
+/* File: GWRewindWindow.m:298 */
+/* Comment: Rewind: folder */
+"Past versions of %@" = "Frühere Versionen von %@";
+/* File: GWRewindWindow.m:584 */
+/* Comment: checkbox */
+"Remove the oldest when the disk is almost full" = "Die ältesten entfernen, wenn das Volume fast voll ist";
+/* File: GWRewindWindow.m:66 */
+/* Comment: window and alert title */
+/* File: GWRewindWindow.m:238 */
+/* Comment: window and alert title */
+"Rewind" = "Zurückspulen";
+/* File: GWRewindWindow.m:537 */
+/* Comment: window title */
+"Rewind Schedule" = "Zeitplan für Zurückspulen";
+/* File: GWRewindWindow.m:106 */
+/* Comment: Go menu item */
+"Rewind Schedule..." = "Zeitplan für Zurückspulen ...";
+/* File: GWRewindWindow.m:100 */
+/* Comment: Go menu item */
+"Rewind..." = "Zurückspulen ...";
+/* File: GWRewindWindow.m:260 */
+/* Comment: button */
+"Schedule..." = "Zeitplan ...";
+/* File: GWRewindWindow.m:270 */
+/* Comment: button */
+"Show Snapshot" = "Snapshot zeigen";
+/* File: GWRewindWindow.m:250 */
+/* Comment: Rewind column title */
+"Snapshot" = "Snapshot";
+/* File: GWRewindWindow.m:593 */
+/* Comment: button */
+"Snapshot Now" = "Jetzt Snapshot";
+/* File: GWRewindWindow.m:579 */
+/* Comment: checkbox */
+"Take a snapshot before each system update" = "Vor jeder Systemaktualisierung einen Snapshot erstellen";
+/* File: GWRewindWindow.m:547 */
+/* Comment: label */
+"Take one:" = "Erstellen:";
+/* File: GWRewindWindow.m:541 */
+/* Comment: checkbox */
+"Take snapshots of my home folder" = "Snapshots meines Benutzerordners erstellen";
+/* File: GWRewindWindow.m:560 */
+/* Comment: tooltip */
+"The time of day, as HH:MM" = "Die Uhrzeit, als HH:MM";
+
+
+/*** Strings from GWRunPanel.m ***/
+/* File: GWRunPanel.m:79 */
+/* Comment: button */
+"Run" = "Ausführen";
+/* File: GWRunPanel.m:63 */
+/* Comment: label */
+"Type the command to execute:" = "Geben Sie den auszuführenden Befehl ein:";
+
+
+/*** Strings from GWSavedSearchCommands.m ***/
+/* File: GWSavedSearchCommands.m:47 */
+/* Comment: checkbox */
+"Add to sidebar" = "Zur Seitenleiste hinzufügen";
+/* File: GWSavedSearchCommands.m:41 */
+/* Comment: window title */
+"Save Search" = "Suche sichern";
+/* File: GWSavedSearchCommands.m:91 */
+/* Comment: alert title */
+"The saved search %@ cannot be shown." = "Die gesicherte Suche %@ kann nicht angezeigt werden.";
+/* File: GWSavedSearchCommands.m:31 */
+/* Comment: alert title */
+/* File: GWSavedSearchCommands.m:61 */
+/* Comment: alert title */
+"The search cannot be saved." = "Die Suche kann nicht gesichert werden.";
+/* File: GWSavedSearchCommands.m:52 */
+/* Comment: name of a new saved search */
+"Untitled" = "Ohne Titel";
+
+
+/*** Strings from GWSearchController.m ***/
+/* File: GWSearchController.m:507 */
+/* Comment: unit of a size */
+"KB" = "KB";
+/* File: GWSearchController.m:343 */
+/* Comment: search bar */
+"Search:" = "Suchen:";
+/* File: GWSearchController.m:299 */
+/* Comment: window title */
+"Searching %@" = "Suche in %@";
+/* File: GWSearchController.m:294 */
+/* Comment: window title */
+"Searching This Computer" = "Suche auf diesem Computer";
+/* File: GWSearchController.m:347 */
+/* Comment: search scope */
+"This Computer" = "Dieser Computer";
+
+
+/*** Strings from GWShellServices.m ***/
+/* File: GWShellServices.m:143 */
+/* Comment: alert: program */
+"The terminal program \"%@\" cannot be started." = "Das Terminalprogramm „%@“ kann nicht gestartet werden.";
+
+
+/*** Strings from GWSidebar.m ***/
+/* File: GWSidebar.m:61 */
+/* Comment: sidebar row: all shared servers */
+"All..." = "Alle ...";
+/* File: GWSidebar.m:241 */
+/* Comment: sidebar section */
+"DOMAINS" = "DOMÄNEN";
+/* File: GWSidebar.m:240 */
+/* Comment: sidebar section */
+"LOCAL USER" = "BENUTZER";
+/* File: GWSidebar.m:493 */
+/* Comment: context menu item */
+"Remove from Sidebar" = "Aus der Seitenleiste entfernen";
+/* File: GWSidebar.m:247 */
+/* Comment: sidebar section */
+"SEARCH FOR" = "SUCHEN NACH";
+/* File: GWSidebar.m:243 */
+/* Comment: sidebar section */
+"SHARED" = "FREIGABEN";
+/* File: GWSidebar.m:100 */
+/* Comment: name of the disk the system runs from */
+"System Disk" = "Systemvolume";
+/* File: GWSidebar.m:242 */
+/* Comment: sidebar section */
+"VOLUMES" = "VOLUMES";
+
+
+/*** Strings from GWSidebarSearches.m ***/
+/* File: GWSidebarSearches.m:96 */
+/* Comment: sidebar search */
+"All Documents" = "Alle Dokumente";
+/* File: GWSidebarSearches.m:94 */
+/* Comment: sidebar search */
+"All Images" = "Alle Bilder";
+/* File: GWSidebarSearches.m:95 */
+/* Comment: sidebar search */
+"All Movies" = "Alle Filme";
+/* File: GWSidebarSearches.m:93 */
+/* Comment: sidebar search */
+"Past Week" = "Letzte Woche";
+/* File: GWSidebarSearches.m:92 */
+/* Comment: sidebar search */
+"Today" = "Heute";
+/* File: GWSidebarSearches.m:92 */
+/* Comment: sidebar search */
+"Yesterday" = "Gestern";
+
+
+/*** Strings from GWViewOptionsPanel.m ***/
+/* File: GWViewOptionsPanel.m:433 */
+/* Comment: window title: name of the folder */
+"%@ View Options" = "Ansichtsoptionen für %@";
+/* File: GWViewOptionsPanel.m:393 */
+/* Comment: text size in points */
+"%d pt" = "%d pt";
+/* File: GWViewOptionsPanel.m:436 */
+/* Comment: view options checkbox */
+"Always open in %@" = "Immer in der %@ öffnen";
+/* File: GWViewOptionsPanel.m:486 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:570 */
+/* Comment: view options */
+"Arrange by:" = "Anordnen nach:";
+/* File: GWViewOptionsPanel.m:549 */
+/* Comment: view options */
+"Calculate all sizes" = "Alle Größen berechnen";
+/* File: GWViewOptionsPanel.m:490 */
+/* Comment: view options */
+"Color" = "Farbe";
+/* File: GWViewOptionsPanel.m:464 */
+/* Comment: view options */
+"Grid spacing:" = "Rasterabstand:";
+/* File: GWViewOptionsPanel.m:459 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:530 */
+/* Comment: view options */
+"Icon size:" = "Symbolgröße:";
+/* File: GWViewOptionsPanel.m:623 */
+/* Comment: view options */
+"Icon size: %d x %d" = "Symbolgröße: %d x %d";
+/* File: GWViewOptionsPanel.m:404 */
+/* Comment: in: Always open in %@ */
+"Item Flow view" = "Item-Flow-Ansicht";
+/* File: GWViewOptionsPanel.m:476 */
+/* Comment: view options */
+"Label position:" = "Position der Beschriftung:";
+/* File: GWViewOptionsPanel.m:528 */
+/* Comment: view options */
+"Large" = "Groß";
+/* File: GWViewOptionsPanel.m:427 */
+/* Comment: view options */
+"Nothing to edit" = "Nichts zu bearbeiten";
+/* File: GWViewOptionsPanel.m:491 */
+/* Comment: view options */
+"Picture" = "Bild";
+/* File: GWViewOptionsPanel.m:533 */
+/* Comment: view options */
+"Show columns:" = "Spalten anzeigen:";
+/* File: GWViewOptionsPanel.m:482 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:563 */
+/* Comment: view options */
+"Show icon preview" = "Symbolvorschau anzeigen";
+/* File: GWViewOptionsPanel.m:560 */
+/* Comment: view options */
+"Show icons" = "Symbole anzeigen";
+/* File: GWViewOptionsPanel.m:479 */
+/* Comment: view options */
+"Show item info" = "Objektinformationen anzeigen";
+/* File: GWViewOptionsPanel.m:566 */
+/* Comment: view options */
+"Show preview column" = "Vorschauspalte anzeigen";
+/* File: GWViewOptionsPanel.m:528 */
+/* Comment: view options */
+"Small" = "Klein";
+/* File: GWViewOptionsPanel.m:51 */
+/* Comment: view options */
+"Snap to Grid" = "Am Raster ausrichten";
+/* File: GWViewOptionsPanel.m:470 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:524 */
+/* Comment: view options */
+/* File: GWViewOptionsPanel.m:557 */
+/* Comment: view options */
+"Text size:" = "Schriftgröße:";
+/* File: GWViewOptionsPanel.m:546 */
+/* Comment: view options */
+"Use relative dates" = "Relative Datumsangaben verwenden";
+/* File: GWViewOptionsPanel.m:169 */
+/* Comment: window title */
+/* File: GWViewOptionsPanel.m:424 */
+/* Comment: window title */
+"View Options" = "Ansichtsoptionen";
+/* File: GWViewOptionsPanel.m:490 */
+/* Comment: view options */
+"White" = "Weiß";
+/* File: GWViewOptionsPanel.m:403 */
+/* Comment: in: Always open in %@ */
+"column view" = "Spaltenansicht";
+/* File: GWViewOptionsPanel.m:401 */
+/* Comment: in: Always open in %@ */
+"icon view" = "Symbolansicht";
+/* File: GWViewOptionsPanel.m:402 */
+/* Comment: in: Always open in %@ */
+"list view" = "Listenansicht";
+
+
+/*** Strings from GWViewerChrome.m ***/
+/* File: GWViewerChrome.m:566 */
+/* Comment: status bar */
+/* File: GWViewerChrome.m:588 */
+/* Comment: status bar */
+"%lu of %lu selected" = "%lu von %lu ausgewählt";
+/* File: GWViewerChrome.m:571 */
+/* Comment: status bar: after the item count */
+", %@ available" = ", %@ verfügbar";
+/* File: GWViewerChrome.m:132 */
+/* Comment: toolbar item */
+"Action" = "Aktion";
+/* File: GWViewerChrome.m:280 */
+/* Comment: toolbar item in the palette */
+"Back/Forward" = "Zurück/Vorwärts";
+/* File: GWViewerChrome.m:167 */
+/* Comment: toolbar segment */
+"Columns" = "Spalten";
+/* File: GWViewerChrome.m:702 */
+/* Comment: button of the Trash bar */
+"Empty" = "Entleeren";
+/* File: GWViewerChrome.m:165 */
+/* Comment: toolbar segment */
+"Icons" = "Symbole";
+/* File: GWViewerChrome.m:168 */
+/* Comment: toolbar segment */
+"Item Flow" = "Item Flow";
+/* File: GWViewerChrome.m:624 */
+/* Comment: status bar */
+"Loading..." = "Laden ...";
+/* File: GWViewerChrome.m:798 */
+/* Comment: button of the preview pane */
+"More Info..." = "Weitere Informationen ...";
+/* File: GWViewerChrome.m:135 */
+/* Comment: toolbar item */
+"Path" = "Pfad";
+/* File: GWViewerChrome.m:286 */
+/* Comment: toolbar item */
+/* File: GWViewerChrome.m:298 */
+/* Comment: toolbar item */
+"Search" = "Suchen";
+
+
+/*** Strings from GWViewerWindowController.m ***/
+/* File: GWViewerWindowController.m:1920 */
+/* Comment: menu item */
+"Show Toolbar" = "Werkzeugleiste einblenden";
+
+/* Format Disk (S-ISO-501 to S-ISO-505) */
+"Format Disk..." = "Datenträger formatieren...";
+"Format Disk" = "Datenträger formatieren";
+"Erasing \"%@\"" = "„%@“ wird gelöscht";
+"Format Complete" = "Formatierung abgeschlossen";
+"%@ was formatted as FAT32 named \"%@\"." = "%@ wurde als FAT32 mit dem Namen „%@“ formatiert.";
+"Format Failed" = "Formatierung fehlgeschlagen";
+"Formatting failed." = "Formatierung fehlgeschlagen.";
+"It is not on a disk that can be erased." = "Es liegt auf keinem Datenträger, der gelöscht werden kann.";
+"\"%@\" cannot be formatted.  %@" = "„%@“ kann nicht formatiert werden.  %@";
+"Formatting needs %@, which is not installed." = "Zum Formatieren wird %@ benötigt, es ist aber nicht installiert.";
+"- \"%@\" (%@) at %@\n" = "- „%@“ (%@) unter %@\n";
+"Format \"%@\"?" = "„%@“ formatieren?";
+"Erases all data on %@ and formats it as FAT32 named \"%@\".\n\nDevice: %@%@\n\nVolumes:\n%@\nThis cannot be undone." = "Löscht alle Daten auf %@ und formatiert ihn als FAT32 mit dem Namen „%@“.\n\nGerät: %@%@\n\nVolumes:\n%@\nDies kann nicht widerrufen werden.";
+", removable" = ", wechselbar";
+"Format" = "Formatieren";
+"%@ Nothing was erased." = "%@ Es wurde nichts gelöscht.";
+
+/*** Strings from GWLibraryOffer.m ***/
+/* File: GWLibraryOffer.m */
+/* Comment: alert: program name */
+"\"%@\" cannot be opened because software it needs is missing." = "„%@“ kann nicht geöffnet werden, weil Software fehlt, die es benötigt.";
+
+/* File: GWLibraryOffer.m */
+/* Comment: alert: the missing libraries */
+"It needs %@, which cannot be found on this computer." = "Es benötigt %@, das auf diesem Computer nicht gefunden wird.";
+
+/* File: GWLibraryOffer.m */
+/* Comment: alert */
+"No package that provides it is known." = "Es ist kein Paket bekannt, das es bereitstellt.";
+
+/* File: GWLibraryOffer.m */
+/* Comment: alert: package names */
+"PackageManager can install %@." = "Die Paketverwaltung kann %@ installieren.";
+
+/* File: GWLibraryOffer.m */
+/* Comment: button */
+"Install" = "Installieren";
+
+/* File: GWLibraryOffer.m */
+/* Comment: alert */
+"PackageManager cannot be found." = "Die Paketverwaltung wurde nicht gefunden.";
+
+/* File: GWLibraryOffer.m */
+/* Comment: alert */
+"Its installer, OnDemand, is not installed on this computer." = "Ihr Installationsprogramm OnDemand ist auf diesem Computer nicht installiert.";
+/* File: GWClassicOpen.m */
+/* Comment: alert */
+"\u201c%@\u201d is the resource fork of a classic file." = "„%@“ ist der Ressourcenzweig einer Classic-Datei.";
+/* File: GWClassicOpen.m */
+/* Comment: alert */
+"It is an application, and Blue is needed to run it." = "Es ist ein Programm; zum Ausführen wird Blue benötigt.";
+/* File: GWClassicOpen.m */
+/* Comment: alert */
+"It is an application whose program is in its other file, which is missing." = "Es ist ein Programm, dessen Code in der zugehörigen Datei steht, die fehlt.";
+/* File: GWClassicOpen.m */
+/* Comment: alert */
+"It holds these kinds of resources: %@. There is no file next to it that they belong to." = "Sie enthält diese Arten von Ressourcen: %@. Daneben liegt keine Datei, zu der sie gehören.";
+/* File: GWClassicOpen.m */
+/* Comment: button */
+"Open in Blue" = "In Blue öffnen";

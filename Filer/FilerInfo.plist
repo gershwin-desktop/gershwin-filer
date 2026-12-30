@@ -1,0 +1,63 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+/* Copyright (c) 2026 Simon Peter */
+{
+  /* The toolkit names the application menu by this and, when no menu of
+   * that name exists, puts one of its own in front (S-DESK-047). */
+  ApplicationName = "Filer";
+  ApplicationDescription = "The Gershwin Desktop Experience";
+  ApplicationRelease = 20261221;
+  Authors = ("Simon Peter");
+  /* The defaults domain.  It keeps the name the earlier Workspace gave it:
+   * the user's settings are in it, the window manager reads the desktop
+   * picture from it, and the system's global defaults fill it. */
+  CFBundleIdentifier = "org.gnustep.Workspace";
+  Copyright = "Copyright (c) 2026 Simon Peter";
+  CopyrightDescription = "Released under the BSD 2-Clause License";
+  ApplicationIcon = "Filer.png";
+  NSIcon = "Filer.png";
+  NSRole = Viewer;
+  /* The earlier Workspace, where it is still installed, has the same bundle
+   * identifier, and the services cache builder then reads the first of the
+   * two bundles it finds for both, so this plist declares every type and
+   * service that one declares (Filer/t_InfoDeclarations.m holds the list).
+   * Saved searches open as smart folders in a viewer; web location files
+   * open the link they hold (S-SHELL-141).  The earlier Workspace ships the
+   * web location picture under this name; this bundle has none, so its
+   * files keep the plain document picture here. */
+  NSTypes = (
+    {
+      NSIcon = "SmartFolder.tiff";
+      NSUnixExtensions = (savedSearch);
+    },
+    {
+      NSIcon = "FileIcon_WebLink.tiff";
+      NSUnixExtensions = (webloc);
+    }
+  );
+  /* Open in Filer in the Services menu of every application
+   * (S-SHELL-160).  The port is the request service's name, which Filer
+   * and the earlier Workspace both serve, so the entry works with
+   * whichever of the two runs. */
+  NSServices = (
+    {
+      NSMenuItem = {
+        default = "Open in Filer";
+        English = "Open in Filer";
+        French = "Ouvrir dans Filer";
+        German = "In Filer \U00F6ffnen";
+        Italian = "Aprire in Filer";
+      };
+      NSMessage = openInWorkspace;
+      NSPortName = Workspace;
+      NSSendTypes = (NSStringPboardType, NSFilenamesPboardType);
+    }
+  );
+  /* sftp links open the Connect to Server dialog (S-NET-206). */
+  CFBundleURLTypes = (
+    {
+      CFBundleTypeRole = Viewer;
+      CFBundleURLSchemes = (sftp);
+    }
+  );
+  URL = "https://github.com/gershwin-desktop/gershwin-filer";
+}

@@ -1,0 +1,4 @@
+# Lets clangd read the sources without a build: they are Objective-C against
+# the installed system's headers.
+CompileFlags:
+  Add: [-xobjective-c, -fblocks, -I/System/Library/Headers, -F/System/Library/Frameworks]

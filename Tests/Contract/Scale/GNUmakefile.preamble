@@ -1,0 +1,69 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
+
+# gnustep-tests includes only ../GNUmakefile.super; this suite sits one
+# level deeper, so the fail-fast handler is pulled in from here.
+-include ../../GNUmakefile.super
+
+# The client, the protocol header and the Shell suite's helpers sit one
+# directory up.
+ADDITIONAL_INCLUDE_DIRS += -I.. -I../Shell
+# The reference store engine (StoreEngine.m).
+ADDITIONAL_INCLUDE_DIRS += -I../../Core/Interop/Reference
+t_ScaledShell_OBJC_FILES += ../WTPClient.m
+
+t_ScaledTrashFlight_OBJC_FILES += ../WTPClient.m
+t_ScaledTrashFlight_TOOL_LIBS += -lX11 -lXext
+
+t_ScaledDockClick_OBJC_FILES += ../WTPClient.m
+t_ScaledDockTrash_OBJC_FILES += ../WTPClient.m
+
+t_ScaledPreferencesFront_OBJC_FILES += ../WTPClient.m
+t_ScaledPreferencesFront_TOOL_LIBS += -lX11
+t_ScaledPreferencesWindow_OBJC_FILES += ../WTPClient.m
+
+t_ScaledDesktopIconSize_OBJC_FILES += ../WTPClient.m
+t_ScaledConnectToServer_OBJC_FILES += ../WTPClient.m
+
+t_ScaledLookInsideZoom_OBJC_FILES += ../WTPClient.m
+t_ScaledLookInsideZoom_TOOL_LIBS += -lX11 -lXtst
+
+# (S-VIEW-381) The Item Flow test of the Viewers suite, scaled.
+t_ScaledItemFlow_OBJC_FILES += ../WTPClient.m
+t_ScaledItemFlow_INCLUDE_DIRS += -I../Viewers
+
+# (S-PLAT-311) The open animation test of the Shell suite, scaled.
+t_ScaledOpenAnimation_OBJC_FILES += ../WTPClient.m
+t_ScaledOpenAnimation_TOOL_LIBS += -lX11 -lz -lgnustep-gui
+
+t_ScaledRunningMark_OBJC_FILES += ../WTPClient.m
+t_ScaledRunningMark_TOOL_LIBS += -lgnustep-gui -lX11
+
+# (S-VIEW-382) The scroller threshold test of the Viewers suite, scaled.
+t_ScaledScrollerThreshold_OBJC_FILES += ../WTPClient.m
+t_ScaledScrollerThreshold_INCLUDE_DIRS += -I../Viewers
+t_ScaledScrollerThreshold_OBJC_FILES += ../StoreEngine.m
+t_ScaledScrollerThreshold_TOOL_LIBS += -lgnustep-gui
+
+# (S-VIEW-025) The names of the icon view test of the Viewers suite, scaled.
+t_ScaledIconLabels_OBJC_FILES += ../WTPClient.m
+t_ScaledIconLabels_INCLUDE_DIRS += -I../Viewers
+t_ScaledIconLabels_OBJC_FILES += ../StoreEngine.m
+t_ScaledIconLabels_TOOL_LIBS += -lgnustep-gui
+
+# (S-LOOK-009) The Look Inside frame test of the Viewers suite, scaled.
+t_ScaledLookInsideFrame_OBJC_FILES += ../WTPClient.m
+t_ScaledLookInsideFrame_INCLUDE_DIRS += -I../Viewers
+t_ScaledLookInsideFrame_TOOL_LIBS += -lX11 -lgnustep-gui
+
+# (S-LOOK-013) The Look Inside first frame test of the Viewers suite, scaled.
+t_ScaledLookInsideFirstFrame_OBJC_FILES += ../WTPClient.m
+t_ScaledLookInsideFirstFrame_INCLUDE_DIRS += -I../Viewers
+t_ScaledLookInsideFirstFrame_TOOL_LIBS += -lX11 -lgnustep-gui
+
+# (S-SRCH-017) The search bar layout test of the Viewers suite, scaled.
+t_ScaledSearchBarLayout_OBJC_FILES += ../WTPClient.m
+t_ScaledSearchBarLayout_INCLUDE_DIRS += -I../Viewers

@@ -1,0 +1,13 @@
+# How the sources of Filer are laid out: the LLVM style, with these changes.
+BasedOnStyle: LLVM
+ColumnLimit: 100
+BreakBeforeBraces: Stroustrup
+IndentCaseLabels: true
+AllowShortFunctionsOnASingleLine: Inline
+Cpp11BracedListStyle: false
+SpacesBeforeTrailingComments: 1
+ObjCSpaceAfterProperty: true
+# Imports are sorted by name within their block, ours and the system's alike.
+IncludeBlocks: Preserve
+IncludeCategories:
+  - { Regex: '.*', Priority: 1 }

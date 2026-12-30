@@ -1,0 +1,68 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
+
+# gnustep-tests includes only ../GNUmakefile.super; this suite sits two
+# levels deep, so the fail-fast handler is pulled in from here.
+-include ../../GNUmakefile.super
+
+# The client and the protocol header sit one directory up.
+ADDITIONAL_INCLUDE_DIRS += -I..
+# The reference store engine (StoreEngine.m).
+ADDITIONAL_INCLUDE_DIRS += -I../../Core/Interop/Reference
+t_DSStoreState_OBJC_FILES += ../WTPClient.m
+t_DSStoreState_OBJC_FILES += ../StoreEngine.m
+t_DSStoreState_TOOL_LIBS += -lgnustep-gui
+t_Navigation_OBJC_FILES += ../WTPClient.m
+t_Navigation_OBJC_FILES += ../StoreEngine.m
+t_Navigation_TOOL_LIBS += -lgnustep-gui
+t_Thumbnails_OBJC_FILES += ../WTPClient.m
+t_Thumbnails_OBJC_FILES += ../StoreEngine.m
+t_Thumbnails_TOOL_LIBS += -lgnustep-gui
+t_Settings_OBJC_FILES += ../WTPClient.m
+t_Settings_OBJC_FILES += ../StoreEngine.m
+t_Settings_TOOL_LIBS += -lgnustep-gui
+t_NeedsWTP_OBJC_FILES += ../WTPClient.m
+t_NeedsWTP_OBJC_FILES += ../StoreEngine.m
+t_NeedsWTP_TOOL_LIBS += -lgnustep-gui
+t_Drops_OBJC_FILES += ../WTPClient.m
+t_Drops_OBJC_FILES += ../StoreEngine.m
+t_Drops_TOOL_LIBS += -lgnustep-gui
+t_ViewOptionsPanel_OBJC_FILES += ../WTPClient.m
+t_ViewOptionsPanel_OBJC_FILES += ../StoreEngine.m
+t_ViewOptionsPanel_TOOL_LIBS += -lgnustep-gui -lX11
+t_QuestionPlacement_OBJC_FILES += ../WTPClient.m
+t_QuestionPlacement_OBJC_FILES += ../StoreEngine.m
+t_QuestionPlacement_TOOL_LIBS += -lgnustep-gui
+t_ConflictAlert_OBJC_FILES += ../WTPClient.m
+t_ConflictAlert_OBJC_FILES += ../StoreEngine.m
+t_ConflictAlert_TOOL_LIBS += -lgnustep-gui
+t_DockMenuLabel_OBJC_FILES += ../WTPClient.m
+t_DockMenuLabel_OBJC_FILES += ../StoreEngine.m
+t_DockMenuLabel_TOOL_LIBS += -lgnustep-gui
+t_DragGestures_OBJC_FILES += ../WTPClient.m
+t_DragGestures_OBJC_FILES += ../StoreEngine.m
+t_DragGestures_TOOL_LIBS += -lgnustep-gui -lXfixes -lX11
+t_TerminalDrop_OBJC_FILES += ../WTPClient.m
+t_TerminalDrop_OBJC_FILES += ../StoreEngine.m
+t_TerminalDrop_TOOL_LIBS += -lgnustep-gui
+t_ColumnDrag_OBJC_FILES += ../WTPClient.m
+t_ColumnDrag_OBJC_FILES += ../StoreEngine.m
+t_ColumnDrag_TOOL_LIBS += -lgnustep-gui
+t_DragEscape_OBJC_FILES += ../WTPClient.m
+t_DragEscape_OBJC_FILES += ../StoreEngine.m
+t_DragEscape_TOOL_LIBS += -lgnustep-gui
+t_SpringNested_OBJC_FILES += ../WTPClient.m
+t_SpringNested_OBJC_FILES += ../StoreEngine.m
+t_SpringNested_TOOL_LIBS += -lgnustep-gui
+t_ZQuitPreferences_OBJC_FILES += ../WTPClient.m
+t_ZQuitPreferences_OBJC_FILES += ../StoreEngine.m
+t_ZQuitPreferences_TOOL_LIBS += -lgnustep-gui
+t_FolderInfoState_OBJC_FILES += ../WTPClient.m
+t_FolderInfoState_OBJC_FILES += ../StoreEngine.m
+t_FolderInfoState_TOOL_LIBS += -lgnustep-gui
+t_ThumbnailWindowsBounded_OBJC_FILES += ../WTPClient.m
+t_ThumbnailWindowsBounded_OBJC_FILES += ../StoreEngine.m
+t_ThumbnailWindowsBounded_TOOL_LIBS += -lgnustep-gui -lX11

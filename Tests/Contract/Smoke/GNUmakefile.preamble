@@ -1,0 +1,13 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
+
+# gnustep-tests includes only ../GNUmakefile.super; this suite sits one
+# level deeper, so the fail-fast handler is pulled in from here.
+-include ../../GNUmakefile.super
+
+# The client and the protocol header sit one directory up.
+ADDITIONAL_INCLUDE_DIRS += -I..
+t_WTPSmoke_OBJC_FILES += ../WTPClient.m

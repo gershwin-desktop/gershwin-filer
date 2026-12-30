@@ -1,0 +1,474 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+
+name: Build Filer (Windows)
+
+# Builds Filer for Windows against the patched GNUstep of
+# gershwin-developer: its bootstrap.sh installs the MSYS2 packages, and the
+# core libraries come built.
+#
+# The core libraries change rarely and take most of the time, so they are
+# not built here: gershwin-developer's Windows CI publishes the built,
+# self-contained /System as Gershwin-System-Windows-x86_64-<id>.zip on its
+# "windows-system" release, <id> being a hash of everything that produced it
+# (Library/Scripts/windows-system-id.sh).  This workflow downloads the zip
+# with the id of the gershwin-developer checkout it builds with, and only
+# builds the stack itself when no such zip has been published yet.
+#
+# What a run needs again is cached: the downloaded MSYS2 packages, compiled
+# objects (ccache), and a core system that had to be built here.  The sources
+# of the core libraries are only cloned when they are built.
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch at a time for pushes.  A running push build always
+# finishes; GitHub keeps only the newest waiting push, so a burst of pushes
+# still yields complete runs without piling up.  Pull requests and manual
+# runs each get a group of their own.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  # The gershwin-developer branch to build with.
+  DEVELOPER_BRANCH: dev
+
+  # What checkout.sh should not clone: nothing beyond the core libraries is
+  # needed (see gershwin-developer's build-windows.yml for the same list).
+  SKIP_REPOS: >-
+    gershwin-workspace
+    swift-corelibs-libdispatch
+    libs-av
+    libs-steptalk
+    gershwin-system
+    gershwin-systempreferences
+    gershwin-eau-theme
+    gershwin-terminal
+    gershwin-textedit
+    gershwin-windowmanager
+    gershwin-components
+    docs
+    gershwin-desktop.wiki
+
+jobs:
+  build-windows-x86_64:
+    name: Windows x86_64
+    runs-on: windows-latest
+    timeout-minutes: 240
+    env:
+      # ccache is a native Windows program: it needs a Windows path.
+      CCACHE_DIR: ${{ github.workspace }}\.ccache
+      CCACHE_MAXSIZE: 200M
+      # A new compiler package with the same size and date must not be
+      # taken for the old one.
+      CCACHE_COMPILERCHECK: content
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # Git for Windows converts LF to CRLF on checkout by default, which
+      # breaks every shell script and patch in the tree.
+      - name: Keep LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - name: Clone gershwin-developer
+        uses: actions/checkout@v5
+        with:
+          repository: gershwin-desktop/gershwin-developer
+          ref: ${{ env.DEVELOPER_BRANCH }}
+          path: gershwin-developer
+
+      - uses: actions/checkout@v5
+        with:
+          path: gershwin-filer
+
+      - name: Set up MSYS2
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          # Must match the environment of gershwin-developer's
+          # Library/OSSupport/windows.txt, whose packages bootstrap.sh installs.
+          msystem: UCRT64
+          update: false
+          # Its cache is saved before bootstrap.sh installs anything, so it
+          # would always be empty; the packages are cached below.
+          cache: false
+          # No packages here: gershwin-developer's bootstrap.sh installs them
+          # all (git and make included) and retries a failed download, which
+          # this action does not.
+
+      # pacman checks every cached package and downloads those that are
+      # missing or outdated, so an older cache is safe to start from.
+      - name: Restore the MSYS2 packages
+        id: packages
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.msys2.outputs.msys2-location }}\var\cache\pacman\pkg
+          key: msys2-packages-${{ hashFiles('gershwin-developer/Library/OSSupport/windows.txt') }}-
+          restore-keys: msys2-packages-
+
+      - name: Bootstrap
+        working-directory: gershwin-developer
+        run: |
+          ./Library/Scripts/bootstrap.sh
+          pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-ccache
+
+      # The key names the exact packages, so a new cache is stored only when
+      # one of them changed.  Packages no longer installed are left out.
+      - name: List the MSYS2 packages
+        id: package-list
+        run: |
+          paccache -r -u -k0
+          paccache -r -k1
+          LIST=$(cd /var/cache/pacman/pkg && ls | LC_ALL=C sort | sha256sum | cut -c1-16)
+          echo "key=msys2-packages-${{ hashFiles('gershwin-developer/Library/OSSupport/windows.txt') }}-$LIST" >> "$GITHUB_OUTPUT"
+
+      - name: Save the MSYS2 packages
+        if: steps.package-list.outputs.key != steps.packages.outputs.cache-matched-key
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ steps.msys2.outputs.msys2-location }}\var\cache\pacman\pkg
+          key: ${{ steps.package-list.outputs.key }}
+
+      - name: Fetch the published core system
+        id: system
+        working-directory: gershwin-developer
+        run: |
+          ID=$(sh ./Library/Scripts/windows-system-id.sh)
+          URL="https://github.com/gershwin-desktop/gershwin-developer/releases/download/windows-system/Gershwin-System-Windows-x86_64-${ID}.zip"
+          echo "Core system id: $ID"
+          if curl -fsSL -o "$RUNNER_TEMP/system.zip" "$URL"; then
+            mkdir -p /System
+            ( cd /System && unzip -qo "$RUNNER_TEMP/system.zip" )
+            echo "Unpacked $URL into /System"
+            echo "fetched=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No published core system for id $ID at $URL; using one built by this workflow."
+            echo "fetched=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
+      - name: Restore a core system built here
+        id: built-system
+        if: steps.system.outputs.fetched != 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.msys2.outputs.msys2-location }}\System
+          key: core-system-windows-${{ steps.system.outputs.id }}
+
+      - name: Checkout sources
+        if: steps.system.outputs.fetched != 'true' && steps.built-system.outputs.cache-hit != 'true'
+        working-directory: gershwin-developer
+        run: ./Library/Scripts/checkout.sh
+
+      - name: Build core libraries
+        if: steps.system.outputs.fetched != 'true' && steps.built-system.outputs.cache-hit != 'true'
+        working-directory: gershwin-developer
+        run: make corelibs
+
+      # Before Filer is installed into it.
+      - name: Save the core system built here
+        if: steps.system.outputs.fetched != 'true' && steps.built-system.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ steps.msys2.outputs.msys2-location }}\System
+          key: core-system-windows-${{ steps.system.outputs.id }}
+
+      # Any earlier run's objects help: ccache itself decides what still fits
+      # by the content of the sources, headers, flags and compiler.
+      - name: Restore the compiled objects
+        uses: actions/cache/restore@v5
+        with:
+          path: .ccache
+          key: ccache-windows-${{ steps.system.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ccache-windows-${{ steps.system.outputs.id }}-
+            ccache-windows-
+
+      - name: Build Filer
+        run: |
+          set +u
+          . /System/Library/Makefiles/GNUstep.sh
+          ccache --zero-stats
+          make -j4 -C gershwin-filer CC='ccache clang'
+          ccache --show-stats
+          make -C gershwin-filer install CC='ccache clang'
+
+      # Saved even when the build or a later step fails: the next run then
+      # compiles only what changed.
+      - name: Save the compiled objects
+        if: always() && steps.system.outputs.id != ''
+        uses: actions/cache/save@v5
+        with:
+          path: .ccache
+          key: ccache-windows-${{ steps.system.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Copy the MinGW runtime DLLs and a fontconfig setup into /System and
+      # add a launcher, so the zip runs on a stock Windows (the run job below
+      # checks exactly that).
+      - name: Bundle the runtime
+        working-directory: gershwin-developer
+        run: |
+          sh ./Library/Scripts/windows-bundle-runtime.sh
+          # %~dp0 is the directory the launcher lives in; CRLF for cmd.exe.
+          printf '%s\r\n' '@echo off' 'rem Starts Filer from this self-contained tree.' \
+            'set "PATH=%~dp0Library\Tools;%PATH%"' \
+            'start "" "%~dp0Applications\Filer.app\Filer.exe" %*' >/System/Filer.cmd
+
+      # Run Filer once under gdb here, where the toolchain's gdb and
+      # the debug info are at hand: a crash prints a symbolized backtrace
+      # into gdb.log (uploaded below). The pass/fail verdict is the run job
+      # on a stock machine further down; this is the diagnostic for it.
+      # gdnc is started by Filer and crashes on stock Windows (exit
+      # 0xC0000005 with no output); a backtrace from here shows where.
+      - name: gdnc under gdb
+        run: |
+          export PATH="/System/Library/Tools:$PATH"
+          cd /System
+          timeout 60 gdb -q -batch -ex run -ex "bt 30" -ex "info registers rip" \
+            --args Library/Tools/gdnc.exe > "$GITHUB_WORKSPACE/gdnc-gdb.log" 2>&1 || true
+          tail -60 "$GITHUB_WORKSPACE/gdnc-gdb.log"
+
+      - name: Smoke test under gdb
+        run: |
+          export PATH="/System/Library/Tools:$PATH"
+          export FONTCONFIG_FILE=/System/Library/Preferences/fontconfig/fonts.conf
+          cd /System
+          timeout 90 gdb -q -batch -ex run -ex "bt 40" -ex "thread apply all bt 15" \
+            --args Applications/Filer.app/Filer.exe > "$GITHUB_WORKSPACE/gdb.log" 2>&1 || true
+          tail -100 "$GITHUB_WORKSPACE/gdb.log"
+
+      - name: Upload gdb log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filer-windows-gdb
+          path: |
+            gdb.log
+            gdnc-gdb.log
+          if-no-files-found: ignore
+
+      - name: Package
+        run: |
+          mkdir -p artifacts/Windows/x86_64
+          TIMESTAMP=$(date +%y%m%d%H%M%S)
+          ( cd /System && zip -qr "$GITHUB_WORKSPACE/artifacts/Windows/x86_64/Gershwin-Filer-Windows-${TIMESTAMP}.zip" . )
+          ls -l artifacts/Windows/x86_64
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: gershwin-filer-windows-x86_64
+          path: artifacts/Windows/x86_64
+          if-no-files-found: error
+
+  # Start the built Filer on a fresh runner, the way a user would on a
+  # machine that has nothing of the build environment: only the unpacked zip,
+  # with PATH cut down to Windows itself plus the tree's Library\Tools. The
+  # app has to stay alive, every DLL it loaded has to come from the tree or
+  # from Windows, and a screenshot of the desktop is uploaded along with the
+  # app's output.
+  run-windows-x86_64:
+    name: Run on stock Windows
+    needs: build-windows-x86_64
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: gershwin-filer-windows-x86_64
+          path: dist
+
+      - name: Unpack
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dist -Filter *.zip | Select-Object -First 1
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\System" | Out-Null
+          Expand-Archive -Path $zip.FullName -DestinationPath "$env:RUNNER_TEMP\System"
+          Get-ChildItem "$env:RUNNER_TEMP\System"
+
+      # Filer needs gdnc (distributed notifications).  Start it alone
+      # first, with the same cut-down PATH, so a gdnc that cannot start (a DLL
+      # missing from the tree, a crash) shows its exit code and output here
+      # instead of as "unable to contact GDNC server" in Filer.
+      - name: Probe gdnc
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $root = "$env:RUNNER_TEMP\System"
+          $env:PATH = "C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;$root\Library\Tools"
+          $g = Start-Process -FilePath "$root\Library\Tools\gdnc.exe" -PassThru -NoNewWindow `
+                 -RedirectStandardOutput "$env:RUNNER_TEMP\gdnc.out" -RedirectStandardError "$env:RUNNER_TEMP\gdnc.err"
+          Start-Sleep -Seconds 10
+          $g.Refresh()
+          if ($g.HasExited) {
+            Write-Host ("gdnc exited with code 0x{0:X}" -f $g.ExitCode)
+          } else {
+            Write-Host "gdnc is running (pid $($g.Id))"
+            Stop-Process -Id $g.Id -Force
+          }
+          Get-Content "$env:RUNNER_TEMP\gdnc.out","$env:RUNNER_TEMP\gdnc.err" -ErrorAction SilentlyContinue
+          Get-Process gdomap -ErrorAction SilentlyContinue | Format-Table -AutoSize
+          Get-ChildItem "$root\Library\Tools" -Filter *.exe | Select-Object -ExpandProperty Name
+
+      - name: Run Filer
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP\System"
+          $out = New-Item -ItemType Directory -Force "$env:GITHUB_WORKSPACE\run-log"
+          # Stock Windows: nothing the runner has preinstalled may be found.
+          $env:PATH = "C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;$root\Library\Tools"
+          $exe = "$root\Applications\Filer.app\Filer.exe"
+          $p = Start-Process -FilePath $exe -PassThru -NoNewWindow `
+                 -RedirectStandardOutput "$out\stdout.log" -RedirectStandardError "$out\stderr.log"
+          Start-Sleep -Seconds 45
+          $p.Refresh()
+          if ($p.HasExited) {
+            Write-Host "Filer exited with code $($p.ExitCode)"
+            Get-Content "$out\stdout.log","$out\stderr.log" -ErrorAction SilentlyContinue
+            exit 1
+          }
+          Write-Host "Filer is running (pid $($p.Id))"
+          Get-Process | Where-Object { $_.MainWindowTitle } |
+            Select-Object ProcessName, MainWindowTitle | Format-Table -AutoSize
+          # Every loaded module has to come from the tree or from Windows.
+          $foreign = @()
+          foreach ($m in (Get-Process -Id $p.Id).Modules) {
+            $f = $m.FileName
+            if (-not ($f.StartsWith($root, 'OrdinalIgnoreCase') -or $f.StartsWith('C:\Windows', 'OrdinalIgnoreCase'))) { $foreign += $f }
+          }
+          (Get-Process -Id $p.Id).Modules | Select-Object -ExpandProperty FileName | Set-Content "$out\modules.txt"
+          # Get the runner's own windows (the terminal running this job, in
+          # particular) out of the picture: minimize every top-level window
+          # that is not Filer's or one of its daemons'.
+          Add-Type -Namespace Win32 -Name User32 -MemberDefinition @'
+            [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr hWnd, int nCmdShow);
+          '@
+          $ours = @("Filer", "gdnc", "gpbs", "gdomap")
+          foreach ($w in (Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $ours -notcontains $_.ProcessName })) {
+            Write-Host "Minimizing window of $($w.ProcessName): $($w.MainWindowTitle)"
+            [Win32.User32]::ShowWindowAsync($w.MainWindowHandle, 6) | Out-Null   # SW_MINIMIZE
+          }
+          Start-Sleep -Seconds 3
+          # Screenshot of the whole desktop.
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$out\filer-windows.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Get-Process Filer -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-Content "$out\stdout.log","$out\stderr.log" -ErrorAction SilentlyContinue | Select-Object -First 200
+          if ($foreign.Count -gt 0) {
+            Write-Host "DLLs loaded from outside the tree and Windows:"
+            $foreign | ForEach-Object { Write-Host "  $_" }
+            exit 1
+          }
+
+      - name: Upload run log and screenshot
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filer-windows-run
+          path: run-log
+          if-no-files-found: warn
+
+  # The lightweight counterpart of the job above: the same zip under Wine on
+  # a Linux runner, through gershwin-developer's windows-wine-test.sh, which
+  # is also what a developer runs locally without any Windows at hand.
+  run-wine-x86_64:
+    name: Run under Wine
+    needs: build-windows-x86_64
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the Wine test script
+        uses: actions/checkout@v5
+        with:
+          repository: gershwin-desktop/gershwin-developer
+          ref: ${{ env.DEVELOPER_BRANCH }}
+          path: gershwin-developer
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: gershwin-filer-windows-x86_64
+          path: dist
+
+      - name: Install Wine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wine64 xvfb imagemagick
+
+      # As root: gdomap, GNUstep's name server that the Wine run needs,
+      # binds the privileged port 538 and sets up its sockets in ways the
+      # runner's user is not allowed to.
+      # Ubuntu 26.04 ships wineserver only in Wine's library directory; the
+      # script stops the server with it when it ends.
+      - name: Run Filer under Wine
+        run: |
+          mkdir -p run-log-wine
+          # The script names the application of the repository it is from.
+          sed 's/Workspace/Filer/g' gershwin-developer/Library/Scripts/windows-wine-test.sh > filer-wine-test.sh
+          chmod +x filer-wine-test.sh
+          sudo env "PATH=/usr/lib/x86_64-linux-gnu/wine:$PATH" HOME=/root ./filer-wine-test.sh dist/Gershwin-Filer-Windows-*.zip 45 "$PWD/run-log-wine/filer-wine.png"
+          sudo chown -R "$(id -u):$(id -g)" run-log-wine
+
+      - name: Upload Wine run log and screenshot
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filer-windows-wine-run
+          path: run-log-wine
+          if-no-files-found: warn
+          overwrite: true
+
+  # Both screenshots in one place: the run's summary page lists them, and the
+  # "filer-screenshots" artifact holds the two PNGs side by side.
+  screenshots:
+    name: Screenshots
+    needs: [run-windows-x86_64, run-wine-x86_64]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: filer-windows-run
+          path: windows
+        continue-on-error: true
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: filer-windows-wine-run
+          path: wine
+        continue-on-error: true
+
+      - name: Collect
+        run: |
+          mkdir -p screenshots
+          [ -f windows/filer-windows.png ] && cp windows/filer-windows.png screenshots/filer-on-windows.png
+          [ -f wine/filer-wine.png ] && cp wine/filer-wine.png screenshots/filer-under-wine.png
+          ls -l screenshots
+          {
+            echo "## Filer screenshots"
+            echo
+            echo "| Stock Windows (windows-latest) | Wine (ubuntu-latest) |"
+            echo "|---|---|"
+            echo "| $([ -f screenshots/filer-on-windows.png ] && echo 'filer-on-windows.png' || echo 'not produced') | $([ -f screenshots/filer-under-wine.png ] && echo 'filer-under-wine.png' || echo 'not produced') |"
+            echo
+            echo "Download them from the **filer-screenshots** artifact of this run."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: filer-screenshots
+          path: screenshots
+          if-no-files-found: warn

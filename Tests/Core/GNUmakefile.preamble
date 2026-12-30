@@ -1,0 +1,34 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+
+# The tests link the built GWCore framework (build ../../Core first).  They
+# use manual reference counting because the ObjectTesting macros do.
+FRAMEWORK_DIR = $(CURDIR)/../../Core/GWCore.framework/Versions/1
+ADDITIONAL_INCLUDE_DIRS += -I../../Core
+ADDITIONAL_LIB_DIRS += -L$(FRAMEWORK_DIR)
+ADDITIONAL_TOOL_LIBS += -lGWCore
+ADDITIONAL_LDFLAGS += -Wl,-rpath,$(FRAMEWORK_DIR)
+# GWCore links GWCoreServices, which is found the same way.  A RUNPATH of
+# the tool would not apply to the libraries GWCore loads, so the classic
+# RPATH tag is used.
+EVENTS_DIR = $(CURDIR)/../../CoreServices/GWCoreServices.framework/Versions/1
+ADDITIONAL_INCLUDE_DIRS += -I../../CoreServices
+ADDITIONAL_LDFLAGS += -Wl,-rpath,$(EVENTS_DIR) -L$(EVENTS_DIR) -Wl,--disable-new-dtags
+
+# The store tests check the files they write with the contract suite's
+# own strict reader of the format.
+ADDITIONAL_INCLUDE_DIRS += -I../Contract/Items
+
+# The built framework must win over an installed GWCore, whose directory
+# gnustep-make puts on the link line before ADDITIONAL_LIB_DIRS.
+ADDITIONAL_LDFLAGS += -L$(FRAMEWORK_DIR)
+
+# The tree's headers before installed ones.
+include ../../LocalHeaders.make
+
+# (S-LOOK-411) The AppImage reader test writes its images with the
+# contract suites' writer, which uses zlib.
+ADDITIONAL_INCLUDE_DIRS += -I../Contract
+t_AppImageReader_TOOL_LIBS += -lz

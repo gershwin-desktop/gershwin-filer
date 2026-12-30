@@ -1,0 +1,13 @@
+# What clang-tidy looks for in Filer: likely bugs, and names that do not
+# follow the Objective-C convention.
+Checks: '-*,clang-analyzer-*,bugprone-*,objc-*,readability-*,modernize-deprecated-headers'
+HeaderFilterRegex: '.*'
+FormatStyle: file
+CheckOptions:
+  readability-identifier-naming.VariableCase: camelBack
+  readability-identifier-naming.MethodCase: camelBack
+  readability-identifier-naming.PrivateMemberPrefix: '_'
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.ConstantCase: CamelCase
+  readability-function-size.LineThreshold: 100

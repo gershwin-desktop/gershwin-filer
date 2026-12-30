@@ -1,0 +1,802 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+
+# Tests of the application's rules that need no window.  Each test
+# includes the one source file it covers, written without object state so
+# that it builds the same with the manual reference counting the
+# ObjectTesting macros use.
+ADDITIONAL_INCLUDE_DIRS += -I../../Filer
+ADDITIONAL_TOOL_LIBS += -lgnustep-gui
+
+# The tree's headers before installed ones.
+include ../../LocalHeaders.make
+
+# The application's sources are named without a directory and found through
+# vpath, so each tool compiles its own object into its own obj/<tool>.obj
+# directory.  A "../../" name would put the objects of every tool that
+# builds a source, and the directory make creates for them, at one shared
+# path, which parallel instance builds race on.  The flags are keyed by the
+# path make resolves.
+vpath %.m ../../Filer
+
+# Menus need the application, and so a display: the tests start a private
+# Xvfb with the Platform tests' helper.
+include ../../X11.make
+ADDITIONAL_TOOL_LIBS += $(GW_X11_LIBS)
+ADDITIONAL_OBJCFLAGS += $(GW_X11_CFLAGS)
+
+# The Trash flight names items and shapes its window, so its test
+# links the tree's Core and Platform.
+ADDITIONAL_LIB_DIRS += -L../../Core/GWCore.framework/Versions/1 \
+  -L../../Platform/GWPlatform.framework/Versions/1
+ADDITIONAL_TOOL_LIBS += -lGWCore -lGWPlatform -lGWCoreServices
+# GWCore needs GWCoreServices, from the tree as well.  The search path is
+# an RPATH, not a RUNPATH: only an RPATH also serves the libraries' own
+# dependencies, and nothing is installed where the CI runs these.
+ADDITIONAL_LIB_DIRS += -L../../CoreServices/GWCoreServices.framework/Versions/1
+ADDITIONAL_LDFLAGS += -Wl,-rpath,$(CURDIR)/../../Core/GWCore.framework/Versions/1 \
+  -Wl,-rpath,$(CURDIR)/../../Platform/GWPlatform.framework/Versions/1 \
+  -Wl,-rpath,$(CURDIR)/../../CoreServices/GWCoreServices.framework/Versions/1 \
+  -Wl,--disable-new-dtags
+# An installed copy of the frameworks (a developer machine) must not win over
+# the built ones at link time.
+ADDITIONAL_LDFLAGS += -L$(CURDIR)/../../Core/GWCore.framework/Versions/1 \
+  -L$(CURDIR)/../../Platform/GWPlatform.framework/Versions/1 \
+  -L$(CURDIR)/../../CoreServices/GWCoreServices.framework/Versions/1
+
+# The sidebar is built in as it is, with ARC like the application.
+t_SidebarLook_OBJC_FILES += GWSidebar.m GWRecentFolders.m
+../../Filer/GWSidebar.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWRecentFolders.m_FILE_FLAGS += -fobjc-arc
+
+# (Q-C-0208, Q-C-0214) The folder preview is built in as it is, with ARC
+# like the application.
+t_LookInsideFacts_OBJC_FILES += GWLookInsidePreview.m \
+  GWExternalTool.m
+../../Filer/GWLookInsidePreview.m_FILE_FLAGS += -fobjc-arc
+
+# (Q-A-0207, Q-A-0209) The view options panel is built in as it is, with
+# ARC like the application, for the column options it reads.
+t_ColumnOptionQuirks_OBJC_FILES += GWViewOptionsPanel.m
+../../Filer/GWViewOptionsPanel.m_FILE_FLAGS += -fobjc-arc
+
+# (Q-A-0276) The thumbnail reader is built in as it is, with ARC like the
+# application.
+t_ThumbnailOpenQuirks_OBJC_FILES += GWThumbnails.m
+../../Filer/GWThumbnails.m_FILE_FLAGS += -fobjc-arc
+
+# (S-DESK-048, Q-C-0002, Q-C-0003, Q-C-0005, Q-C-0011, Q-C-0012) The Run
+# command rules are built in as they are, with ARC like the application.
+t_RunPanel_OBJC_FILES += GWRunCompletion.m
+t_RunCompletion_OBJC_FILES += GWRunCompletion.m
+../../Filer/GWRunCompletion.m_FILE_FLAGS += -fobjc-arc
+
+# (S-VIEW-011) The label dot compositing is built in as it is, with ARC like the
+# application.
+t_LabelDot_OBJC_FILES += GWLabelDot.m
+../../Filer/GWLabelDot.m_FILE_FLAGS += -fobjc-arc
+
+# The routines that redraw a picture into another one keep its top
+# at the top: built in as they are, with ARC like the application.
+t_ImageOrientation_OBJC_FILES += GWRenderingCache.m GWAppIcon.m GWLabelDot.m GWCustomIcons.m GWDockTile.m
+../../Filer/GWAppIcon.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWCustomIcons.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockTile.m_FILE_FLAGS += -fobjc-arc
+
+# (S-DOCK-045, S-DOCK-046) The stack's view and ordering rules are built in
+# as they are, with ARC like the application.
+t_DockStack_OBJC_FILES += GWDockStack.m GWDragEscape.m GWOpenAnimation.m
+../../Filer/GWDockStack.m_FILE_FLAGS += -fobjc-arc
+# Every drag of the application watches for Escape through one helper
+# (S-CORE-096), built in with each drag source.
+../../Filer/GWDragEscape.m_FILE_FLAGS += -fobjc-arc
+
+# (S-ISO-301 to S-ISO-303, S-ISO-402) The image write operation is built in
+# as it is, with ARC like the application, with the progress window's model
+# it reports to.
+t_ImageWriteOperation_OBJC_FILES += GWImageWriteOperation.m \
+  GWOperationsProgress.m GWOperationsQuestion.m
+../../Filer/GWImageWriteOperation.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWOperationsProgress.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWOperationsQuestion.m_FILE_FLAGS += -fobjc-arc
+
+# (S-OPS-009, S-DESK-049, S-ISO-101) Every message is the toolkit's alert:
+# the operations' questions and the disk choice are built in as they are.
+t_Alerts_OBJC_FILES += GWOperationsQuestion.m GWLauncher.m GWStationery.m GWTerminalChoice.m \
+  GWExternalTool.m GWOpenQueue.m GWImageWriteOperation.m GWOperationsProgress.m
+
+# (S-VIEW-002 to S-VIEW-065) The icon view and the Arrange Logically glue are
+# built in as they are, with ARC like the application.
+t_IconLayout_OBJC_FILES += GWIconLayout.m GWArrangeLogically.m \
+  Support/IconLayoutStubs.m
+../../Filer/GWIconLayout.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWArrangeLogically.m_FILE_FLAGS += -fobjc-arc
+Support/IconLayoutStubs.m_FILE_FLAGS += -fobjc-arc
+
+# (S-VIEW-370, S-VIEW-371) One relayout per resize step, and a redraw or hit
+# test that looks only at the items near it, in the icon view of a big folder.
+t_IconLayoutScale_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-VIEW-421 to S-VIEW-425) The icon view holds, measures, asks for and
+# paints only what is near its viewport, whatever the size of the folder.
+t_IconLayoutVirtual_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-VIEW-382) The icon view in a scroll view that hides its scrollers, at
+# the sizes where the vertical scroller comes and goes.
+t_ScrollerThreshold_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-EXT-010, S-EXT-012, S-EXT-027) The extension manager is built in as it
+# is, with ARC like the application, with the rules it calls.
+t_ExtensionsManager_OBJC_FILES += GWExtensionsManager.m \
+  GWExtensionRules.m GWLegacyExtension.m
+../../Filer/GWExtensionsManager.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWExtensionRules.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWLegacyExtension.m_FILE_FLAGS += -fobjc-arc
+
+# (S-CORE-056 to S-CORE-088) The item collection controller is built in as it
+# is, with ARC like the application; stand-ins replace the operations layer,
+# spring-loading, the drag picture and the layout.
+t_ItemCollection_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+  GWInteractionRules.m Support/ItemCollectionStubs.m
+../../Filer/GWItemCollectionController.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWInteractionRules.m_FILE_FLAGS += -fobjc-arc
+Support/ItemCollectionStubs.m_FILE_FLAGS += -fobjc-arc
+
+# (S-CORE-046, S-CORE-063, S-CORE-076, S-CORE-078, S-CORE-082, S-CORE-091,
+# S-CORE-099) The rename session and drop rules are driven through the same
+# controller and stand-ins.
+t_RenameSession_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+  GWInteractionRules.m Support/ItemCollectionStubs.m
+
+# (S-CORE-052, S-CORE-078) The name field and the window's field editor, with
+# the stand-in layout's view in a window.
+t_RenameFieldEditor_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+  GWInteractionRules.m Support/ItemCollectionStubs.m
+
+# (S-OPS-501, S-OPS-004 to S-OPS-007) The words of the undo menu and of the
+# refusals are static helpers of the operations controller, so its source is
+# reached through a shim that includes its source as it is, with the question
+# and progress panels it names.
+# The shim holds it, built with ARC like the application.
+# The panels are replaced by a stand-in that records what was asked.
+t_OperationWords_OBJC_FILES += Support/OperationWordsShim.m Support/OperationWordsStubs.m \
+  GWOperationsProgress.m GWLowDiskWarning.m
+Support/OperationWordsShim.m_FILE_FLAGS += -fobjc-arc
+Support/OperationWordsStubs.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWOperationsProgress.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWLowDiskWarning.m_FILE_FLAGS += -fobjc-arc
+
+# (S-OPS-112, S-OPS-113) The end of an operation is reported by the same
+# controller, with the same stand-ins as the words above.
+t_OperationAlerts_OBJC_FILES += Support/OperationWordsShim.m Support/OperationWordsStubs.m \
+  GWOperationsProgress.m GWLowDiskWarning.m
+
+# (S-INSP-005, Q-A-0085) The Info window controller is built in as it is, with
+# ARC like the application, with the sources it names; the question panels
+# are the recording stand-in.
+t_InfoWindowSections_OBJC_FILES += Support/InfoWindowShim.m Support/OperationWordsShim.m \
+  Support/OperationWordsStubs.m Support/InfoWindowStubs.m \
+  GWInteractionRules.m GWInspectorViews.m GWNativeImage.m GWOpenWith.m \
+  GWDiskRename.m GWCustomIcons.m \
+  GWOperationsProgress.m GWLowDiskWarning.m
+Support/InfoWindowShim.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWInspectorViews.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWOpenWith.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDiskRename.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWCustomIcons.m_FILE_FLAGS += -fobjc-arc
+
+# (S-INSP-401, S-INSP-402) The summary window is built in as it is, with ARC
+# like the application, with the same sources and stand-ins as above.
+t_InfoSummary_OBJC_FILES += Support/InfoSummaryShim.m Support/OperationWordsShim.m \
+  Support/OperationWordsStubs.m Support/InfoWindowStubs.m \
+  GWInteractionRules.m GWInspectorViews.m GWNativeImage.m \
+  GWOpenWith.m GWDiskRename.m GWCustomIcons.m \
+  GWOperationsProgress.m GWLowDiskWarning.m
+Support/InfoSummaryShim.m_FILE_FLAGS += -fobjc-arc
+
+# (S-INSP-302, S-INSP-303) The Info window owner is built in as it is, with
+# ARC like the application, with the sources it names and stand-ins for the
+# viewer and desktop controllers.
+t_InfoWindowFollow_OBJC_FILES += Support/InspectorOwnerShim.m Support/InfoWindowShim.m \
+  Support/OperationWordsShim.m Support/OperationWordsStubs.m Support/InfoWindowStubs.m \
+  GWInspectorSummary.m GWInteractionRules.m \
+  GWInspectorViews.m GWNativeImage.m GWOpenWith.m GWDiskRename.m \
+  GWCustomIcons.m GWOperationsProgress.m \
+  GWLowDiskWarning.m
+Support/InspectorOwnerShim.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWInspectorSummary.m_FILE_FLAGS += -fobjc-arc
+
+# (S-VIEW-105 to S-VIEW-115, S-VIEW-202) The list and column views are built in
+# as they are, with ARC like the application, with the icon view for the
+# pictures they draw and the stand-ins of Support/IconLayoutStubs.m.
+t_ListColumnLayout_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
+  GWIconLayout.m Support/IconLayoutStubs.m
+../../Filer/GWListLayout.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWColumnLayout.m_FILE_FLAGS += -fobjc-arc
+
+# (S-ALIAS-204, S-ALIAS-205) The alias commands are built in as they are,
+# with ARC like the application; stand-ins replace the operations engine and
+# the window controllers, and the question panels record what they are asked.
+t_AliasCommands_OBJC_FILES += GWAliasCommands.m GWLinkArrow.m \
+  Support/AliasCommandsStubs.m Support/OperationWordsStubs.m
+../../Filer/GWAliasCommands.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWLinkArrow.m_FILE_FLAGS += -fobjc-arc
+Support/AliasCommandsStubs.m_FILE_FLAGS += -fobjc-arc
+
+# (S-PLAT-504, S-PLAT-505) Start-up adoption is built in as it is, with
+# ARC like the application.
+t_DockAdoption_OBJC_FILES += GWDockAdoption.m GWDockWindowMatch.m
+../../Filer/GWDockAdoption.m_FILE_FLAGS += -fobjc-arc
+
+# (S-DOCK-061, S-DOCK-014) What Hide put away, built in as it is, with ARC
+# like the application.
+t_DockHiddenWindows_OBJC_FILES += GWDockHiddenWindows.m
+../../Filer/GWDockHiddenWindows.m_FILE_FLAGS += -fobjc-arc
+
+# Stand-ins shared by several tests live in Support/, where gnustep-tests
+# does not take them for tests of their own.
+ADDITIONAL_INCLUDE_DIRS += -ISupport
+
+# (S-DESK-011) The desktop's icon area rules are built in as they are, with
+# ARC like the application.
+t_DesktopArea_OBJC_FILES += GWDesktopArea.m
+../../Filer/GWDesktopArea.m_FILE_FLAGS += -fobjc-arc
+
+# (S-DOCK-003 to S-DOCK-063) The Dock's window controller is built in as it
+# is, with ARC like the application, with the rest of the Dock's sources;
+# stand-ins replace the operations engine and the preferences window.
+t_DockController_OBJC_FILES += Support/DockControllerShim.m Support/DockControllerStubs.m \
+  GWDockStack.m GWDragEscape.m GWDockTile.m GWDockLabel.m \
+  GWDockAppControl.m GWDockAdoption.m \
+  GWDockWindowMatch.m GWDockLiveness.m GWInteractionRules.m \
+  GWLinkArrow.m GWDockBounce.m GWOpenAnimation.m
+Support/DockControllerShim.m_FILE_FLAGS += -fobjc-arc
+Support/DockControllerStubs.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockTile.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockLabel.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockAppControl.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockAdoption.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockWindowMatch.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockBounce.m_FILE_FLAGS += -fobjc-arc
+
+# (S-SRCH-004, S-SRCH-010, S-SRCH-011, S-SRCH-013, S-SRCH-015) The search bar
+# is built in as it is, with ARC like the application; the test stands in for
+# the saving of a search.
+t_SearchBar_OBJC_FILES += GWSearchController.m GWSearchBarLayout.m
+# (S-SRCH-017) The layout of the bar, the routine on its own and the bar.
+t_SearchBarLayout_OBJC_FILES += GWSearchController.m GWSearchBarLayout.m
+../../Filer/GWSearchController.m_FILE_FLAGS += -fobjc-arc
+
+# (S-LOOK-100 to S-LOOK-111, S-LOOK-301) The previews are built in as they are,
+# with ARC like the application.
+t_LookInsidePreviews_OBJC_FILES += GWLookInsidePreview.m \
+  GWExternalTool.m
+# (S-OPS-708) A helper program collected after its worker ended.
+t_ToolReaping_OBJC_FILES += GWExternalTool.m
+../../Filer/GWExternalTool.m_FILE_FLAGS += -fobjc-arc
+
+# (S-SRCH-400) The list that shows search results is built in as it
+# is, with ARC like the application, with the stand-ins of
+# Support/IconLayoutStubs.m.
+t_SearchResults_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
+  GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-CORE-094) The spring-loader's folder test is built in as it is, with ARC
+# like the application; a stand-in supplies the operations layer's package
+# test.
+t_SpringLoader_OBJC_FILES += GWSpringLoader.m \
+  GWInteractionRules.m Support/SpringLoaderStubs.m
+Support/SpringLoaderStubs.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWSpringLoader.m_FILE_FLAGS += -fobjc-arc
+
+# (S-PREF-001, S-PREF-003) The preferences window is built in as it is, with
+# ARC like the application.
+t_PreferencesWindow_OBJC_FILES += GWPreferencesWindow.m
+../../Filer/GWPreferencesWindow.m_FILE_FLAGS += -fobjc-arc
+
+# (S-LOOK-400) The thumbnail setting is read by the thumbnail reader, built in
+# as it is, with ARC like the application.
+t_ThumbnailSetting_OBJC_FILES += GWThumbnails.m
+
+# (S-CORE-085) The drag picture is built in as it is, with ARC like the
+# application; the test stands in for the layout and the pictures.
+t_DragPicture_OBJC_FILES += GWDragPicture.m \
+  GWInteractionRules.m
+../../Filer/GWDragPicture.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWInteractionRules.m_FILE_FLAGS += -fobjc-arc
+
+# (S-SRCH-231) The search controller is built in as it is, with ARC like the
+# application; the test stands in for the saving of a search.
+t_SearchSnapshot_OBJC_FILES += GWSearchController.m GWSearchBarLayout.m Support/ChangeNotice.m
+Support/ChangeNotice.m_FILE_FLAGS += -fobjc-arc
+
+# (S-LOOK-303) The thumbnail reader is built in as it is, with ARC like the
+# application, to see an audio file's cover art become a thumbnail.
+t_ThumbnailAudio_OBJC_FILES += GWThumbnails.m
+
+# (S-VIEW-005, S-VIEW-025, S-VIEW-050, S-VIEW-212) The icon view, the column
+# view and the command table are built in as they are, with ARC like the
+# application, with the stand-ins of Support/IconLayoutStubs.m.
+t_ViewGaps_OBJC_FILES += GWIconLayout.m GWColumnLayout.m \
+  GWCommandTable.m Support/IconLayoutStubs.m
+../../Filer/GWCommandTable.m_FILE_FLAGS += -fobjc-arc
+
+# (S-DESK-047) The menu bar's tree, from the command table as it is.
+t_MainMenu_OBJC_FILES += GWCommandTable.m
+t_ActionMenu_OBJC_FILES += GWCommandTable.m
+# Menu items by path as the test protocol lists and performs them.
+t_MenuPaths_OBJC_FILES += GWCommandTable.m
+# (S-VIEW-363) The Go keys with Option, through the menu bar as it is built.
+t_OptionKeyEquivalents_OBJC_FILES += GWCommandTable.m
+
+# (S-INSP-107) The Info window's icon at its sharpest size, built in as it is,
+# with ARC like the application.
+t_NativeImage_OBJC_FILES += GWNativeImage.m
+../../Filer/GWNativeImage.m_FILE_FLAGS += -fobjc-arc
+
+# (S-CORE-095 to S-CORE-097) The windows opened for a drag are closed by the
+# spring-loader as it is, with ARC like the application; the collection it
+# talks to is a stand-in of the test.
+t_SpringWindows_OBJC_FILES += GWSpringLoader.m \
+  GWInteractionRules.m Support/SpringLoaderStubs.m
+
+# (S-DESK-025, S-DESK-032) The desktop layout is built in as it is, on the icon
+# view, with ARC like the application, with the stand-ins of
+# Support/IconLayoutStubs.m.
+t_DesktopHit_OBJC_FILES += GWRenderingCache.m GWDesktopLayout.m GWDesktopBackground.m \
+  GWIconLayout.m GWArrangeLogically.m Support/IconLayoutStubs.m
+../../Filer/GWDesktopLayout.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWRenderingCache.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDesktopBackground.m_FILE_FLAGS += -fobjc-arc
+
+# (S-INSP-001, S-INSP-002, S-INSP-004) The Info windows are made for real on a
+# private display; the sources are the ones of t_InfoWindowFollow.
+t_InfoWindowOpen_OBJC_FILES += Support/InspectorOwnerShim.m Support/InfoWindowShim.m \
+  Support/OperationWordsShim.m Support/OperationWordsStubs.m Support/InfoWindowStubs.m \
+  GWInspectorSummary.m GWInteractionRules.m \
+  GWInspectorViews.m GWNativeImage.m GWOpenWith.m GWDiskRename.m \
+  GWCustomIcons.m GWOperationsProgress.m \
+  GWLowDiskWarning.m
+
+# (S-CORE-077, S-CORE-083, S-CORE-084) The start of a rename and the drag
+# from a selection are driven through the same controller and stand-ins as
+# the rename session.
+t_RenameStart_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+  GWInteractionRules.m Support/ItemCollectionStubs.m
+t_DragSource_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+  GWInteractionRules.m Support/ItemCollectionStubs.m
+
+# (S-CORE-084) The views offer move, copy and link to the target; the icon
+# and list views are built in as they are, with the stand-ins of the search
+# results test.
+t_DragMask_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
+  GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-OPS-203, S-OPS-204) The Progress window is built in as it is, with ARC
+# like the application, over operations of a queue in a temporary Trash.
+t_ProgressWindow_OBJC_FILES += GWOperationsProgress.m
+
+# (S-CORE-105) A pane that is open follows a change made elsewhere; the
+# window is built in as it is, with ARC like the application.
+t_PrefsLive_OBJC_FILES += GWPreferencesWindow.m
+
+# (S-VIEW-025) The icon view's names are laid out and drawn as they are,
+# with the icon view test's stand-ins.
+t_IconLabels_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-CORE-054) The list view draws its selection as it is, with the
+# stand-ins of the search results test.
+t_InactiveSelection_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
+  GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-OPS-007a) The same views draw the items of a running operation
+# dimmed, with the same stand-ins.
+t_BusyItemsDimmed_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
+  GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-SRCH-005) The sidebar's highlight rules are built in as they are, with
+# ARC like the application, with the stand-ins of t_SidebarHighlight.m.
+t_SidebarHighlight_OBJC_FILES += GWSidebar.m
+
+# (S-LOOK-003, S-LOOK-008, S-LOOK-300) The Look Inside panel is built in as it
+# is, with ARC like the application, with its previews and the item
+# collection controller it names, driven through the stand-ins of the item
+# collection test.
+t_LookInsidePanel_OBJC_FILES += GWLookInsidePanel.m \
+  GWLookInsidePreview.m GWExternalTool.m \
+  GWItemCollectionController.m GWInteractionRules.m GWDragEscape.m \
+  Support/ItemCollectionStubs.m
+../../Filer/GWLookInsidePanel.m_FILE_FLAGS += -fobjc-arc
+# (S-LOOK-012) The panel grows and shrinks through the viewers' effects.
+$(foreach tool,t_LookInsidePanel t_LookInsideSelection t_LookInsideZoom,$(eval \
+  $(tool)_OBJC_FILES += GWViewerEffects.m GWViewerWindowRules.m))
+../../Filer/GWViewerEffects.m_FILE_FLAGS += -fobjc-arc
+
+# (S-LOOK-302) The outside previewers are asked by the previews,
+# built in as they are, with ARC like the application.
+t_LookInsidePlugIn_OBJC_FILES += GWLookInsidePreview.m \
+  GWExternalTool.m
+
+# (S-NET-201, S-NET-207, S-NET-306, S-NET-403) The network commands are built
+# in as they are, with ARC like the application, with the Connect to Server
+# window and the image writer they name; the application delegate and the
+# sidebar's hooks are stand-ins of the shim.
+t_NetworkConnect_OBJC_FILES += Support/NetworkCommandsShim.m \
+  GWConnectToServerPanel.m GWServerStore.m GWNetworkPictures.m GWVolumePictures.m \
+  GWImageWriteOperation.m GWOperationsProgress.m \
+  GWOperationsQuestion.m
+Support/NetworkCommandsShim.m_FILE_FLAGS += -fobjc-arc
+
+# (S-ISO-304) The write operation's reader is built in as it is, with the
+# same sources as t_ImageWriteOperation.
+t_ImageWriteStop_OBJC_FILES += GWImageWriteOperation.m \
+  GWOperationsProgress.m GWOperationsQuestion.m
+
+# (S-EXT-026) The badges are drawn by the extension manager, built in as it
+# is, with ARC like the application, with the rules it calls.
+t_ExtensionBadges_OBJC_FILES += GWExtensionsManager.m \
+  GWExtensionRules.m GWLegacyExtension.m
+
+# (S-VIEW-040, S-VIEW-206, S-VIEW-320, S-VIEW-343) The icon view, the column
+# view and the top separator are built in as they are, with ARC like the
+# application, with the stand-ins of Support/IconLayoutStubs.m.
+t_ViewAbsent_OBJC_FILES += GWIconLayout.m GWColumnLayout.m \
+  GWTopSeparator.m Support/IconLayoutStubs.m
+../../Filer/GWTopSeparator.m_FILE_FLAGS += -fobjc-arc
+
+# (S-PREF-107) The Desktop pane's Background tab: the window is built in as
+# it is, with ARC like the application.
+t_PrefsBackground_OBJC_FILES += GWPreferencesWindow.m
+
+# (S-DESK-036, S-DESK-040) The drag inside the desktop is driven through the
+# desktop layout as in t_DesktopHit.
+t_DesktopDrag_OBJC_FILES += GWRenderingCache.m GWDesktopLayout.m GWDesktopBackground.m \
+  GWIconLayout.m GWArrangeLogically.m Support/IconLayoutStubs.m
+
+# (S-VIEW-021, S-VIEW-353, S-VIEW-357) Pure rules of Clean Up and of the
+# Rewind panel, built in as they are, with ARC like the application.
+t_CleanUpOrder_OBJC_FILES += GWDesktopArea.m
+t_RewindRules_OBJC_FILES += GWRewindRules.m
+../../Filer/GWRewindRules.m_FILE_FLAGS += -fobjc-arc
+
+# (S-DESK-029) The one colour source: the layout is built in as in t_DesktopHit.
+t_BackgroundColor_OBJC_FILES += GWRenderingCache.m GWDesktopLayout.m GWDesktopBackground.m \
+  GWIconLayout.m GWArrangeLogically.m Support/IconLayoutStubs.m
+# (S-SHELL-361) Renderings kept between starts; t_AppIcon and t_DesktopGrid
+# include the source that keeps them.
+t_RenderingCache_OBJC_FILES += GWRenderingCache.m
+t_AppIcon_OBJC_FILES += GWRenderingCache.m
+t_DesktopGrid_OBJC_FILES += GWRenderingCache.m
+# (S-DESK-054) The picture is read when drawn and let go afterwards.
+t_DesktopPictureLoad_OBJC_FILES += GWRenderingCache.m GWDesktopLayout.m GWDesktopBackground.m \
+  GWIconLayout.m GWArrangeLogically.m Support/IconLayoutStubs.m
+# The Preferences window uses the shared colour conversion.
+t_PreferencesWindow_OBJC_FILES += GWDesktopBackground.m
+t_PrefsLive_OBJC_FILES += GWDesktopBackground.m
+t_PrefsBackground_OBJC_FILES += GWDesktopBackground.m
+
+# (S-DESK-004, S-DESK-014) The start-up rules of the desktop, built in as they are.
+t_DesktopStart_OBJC_FILES += GWDesktopArea.m
+
+# (Q-C-0024) The label colour table, built in as it is, with ARC like the
+# application.
+t_LabelColors_OBJC_FILES += GWLabelDot.m
+
+# (Q-C-0067) The sidebar's places, built in as they are, with ARC like the
+# application.
+t_SidebarPlaces_OBJC_FILES += GWSidebar.m
+
+# (Q-A-0169) The grid spacing of the icon view, built in as it is.
+t_GridSpacing_OBJC_FILES += GWIconLayout.m GWArrangeLogically.m \
+  Support/IconLayoutStubs.m
+
+# (Q-C-0084) The status line text, built in as it is, with ARC like the
+# application.
+t_StatusBarText_OBJC_FILES += GWViewerChrome.m
+# (Q-C-0128) The toolbar's configuration, built in the same way.
+t_ToolbarConfig_OBJC_FILES += GWViewerChrome.m
+# The toolbar's search field, Escape and its cancel button.
+t_ToolbarSearchField_OBJC_FILES += GWViewerChrome.m
+../../Filer/GWViewerChrome.m_FILE_FLAGS += -fobjc-arc
+
+# (Q-C-0200, Q-C-0202) The Look Inside panel follows a collection's
+# selection, built in as in t_LookInsidePanel.
+t_LookInsideSelection_OBJC_FILES += GWLookInsidePanel.m \
+  GWLookInsidePreview.m GWExternalTool.m \
+  GWItemCollectionController.m GWInteractionRules.m GWDragEscape.m \
+  Support/ItemCollectionStubs.m
+# (S-LOOK-012) The icon the panel grows from and shrinks into, built in as
+# for t_LookInsideSelection.
+t_LookInsideZoom_OBJC_FILES += GWLookInsidePanel.m \
+  GWLookInsidePreview.m GWExternalTool.m \
+  GWItemCollectionController.m GWInteractionRules.m GWDragEscape.m \
+  Support/ItemCollectionStubs.m
+
+# (Q-A-0303) The thumbnail reducer is built in as it is, as for t_ThumbnailOpenQuirks.
+t_ThumbnailQuirksA4_OBJC_FILES += GWThumbnails.m
+
+# (S-DOCK-056, Q-B-0171, Q-B-0173) The Dock's name label is driven on the
+# window controller built in as for t_DockController.
+t_DockLabel_OBJC_FILES += Support/DockControllerShim.m Support/DockControllerStubs.m \
+  GWDockStack.m GWDragEscape.m GWDockTile.m GWDockLabel.m \
+  GWDockAppControl.m GWDockAdoption.m \
+  GWDockWindowMatch.m GWDockLiveness.m GWInteractionRules.m \
+  GWLinkArrow.m GWDockBounce.m GWOpenAnimation.m
+
+# (Q-A-0182, Q-A-0211, Q-A-0244, Q-A-0245) The icon, list and column views
+# are built in as they are, with the stand-ins of Support/IconLayoutStubs.m.
+t_QuirkPinsA3_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
+  GWIconLayout.m Support/IconLayoutStubs.m
+
+# (Q-A-0285, Q-A-0287) The icon caches empty on a theme change and are bounded; the icon
+# view is built in as for t_ViewGaps, with ARC like the application.
+t_IconCacheTheme_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-SHELL-116) The program picture of an ELF program, with or without its bit.
+t_ProgramIcon_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-DOCK-023, S-DOCK-057, Q-B-0129, Q-B-0161, Q-B-0163, Q-B-0182) Liveness of a
+# launched application, built in as it is, with ARC like the application.
+t_DockLiveness_OBJC_FILES += GWDockLiveness.m GWDockWindowMatch.m
+../../Filer/GWDockLiveness.m_FILE_FLAGS += -fobjc-arc
+
+# (Q-B-0085, S-PREF-402) The choice of folder and terminal program is built in
+# as it is.
+t_TerminalChoice_OBJC_FILES += GWExternalTool.m
+
+# (Q-A-0301, S-LOOK-404) The thumbnail reducer is built in as it is; both it and
+# the test read and write PNG rows with libpng, which every test that builds
+# the reducer in links.
+t_ThumbnailPieces_OBJC_FILES += GWThumbnails.m
+# libpng and libjpeg as the application links them, the latter for the
+# reduced decoding of a JPEG.
+include ../../Jpeg.make
+ADDITIONAL_TOOL_LIBS += $(GW_PNG_LIBS) $(GW_JPEG_LIBS)
+
+# (S-VIEW-023, Q-A-0308) The icon view is built in as for t_IconLayout; its ARC flag is set there.
+t_TitleMargin_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-VIEW-363) Option goes to the counterpart place of the other domain.
+# The sidebar tests build GWSidebar.m, which asks for it.
+t_PlaceCounterpart_OBJC_FILES += GWPlaceCounterpart.m
+t_SidebarLook_OBJC_FILES += GWPlaceCounterpart.m
+t_SidebarHighlight_OBJC_FILES += GWPlaceCounterpart.m
+t_SidebarPlaces_OBJC_FILES += GWPlaceCounterpart.m
+
+# (S-SHELL-100 to S-SHELL-132) The launcher starts real child processes.
+t_Launcher_OBJC_FILES += GWLauncher.m
+t_Launcher_OBJC_FILES += GWStationery.m
+../../Filer/GWLauncher.m_FILE_FLAGS += -fobjc-arc
+
+# The launcher is what these sources open files and applications through (S-SHELL-104).
+t_DockController_OBJC_FILES += GWLauncher.m
+t_DockController_OBJC_FILES += GWStationery.m
+t_DockLabel_OBJC_FILES += GWLauncher.m
+t_DockLabel_OBJC_FILES += GWStationery.m
+t_InfoSummary_OBJC_FILES += GWLauncher.m
+t_InfoWindowFollow_OBJC_FILES += GWLauncher.m
+t_InfoWindowOpen_OBJC_FILES += GWLauncher.m
+t_InfoWindowSections_OBJC_FILES += GWLauncher.m
+t_LookInsidePanel_OBJC_FILES += GWLauncher.m
+t_LookInsidePanel_OBJC_FILES += GWStationery.m
+t_LookInsideSelection_OBJC_FILES += GWLauncher.m
+t_LookInsideSelection_OBJC_FILES += GWStationery.m
+t_LookInsideZoom_OBJC_FILES += GWLauncher.m
+t_LookInsideZoom_OBJC_FILES += GWStationery.m
+
+# (S-SHELL-280 to S-SHELL-289) The font watcher is built in as it is, with
+# ARC like the application, with the tool lookup it calls; it watches
+# folders through the tree's CoreServices.
+t_FontWatcher_OBJC_FILES += GWFontWatcher.m GWExternalTool.m
+../../Filer/GWFontWatcher.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWExternalTool.m_FILE_FLAGS += -fobjc-arc
+t_FontWatcher_TOOL_LIBS += -lGWCoreServices
+
+# (S-SHELL-217 to S-SHELL-220) The global shortcut manager is built in as it
+# is, with ARC like the application; it starts programs through the launcher.
+t_GlobalShortcutsManager_OBJC_FILES += GWGlobalShortcuts.m GWLauncher.m
+t_GlobalShortcutsManager_OBJC_FILES += GWStationery.m
+../../Filer/GWGlobalShortcuts.m_FILE_FLAGS += -fobjc-arc
+
+# (S-SHELL-317) The extension manager opens addresses through the launcher.
+t_ExtensionsManager_OBJC_FILES += GWLauncher.m
+t_ExtensionsManager_OBJC_FILES += GWStationery.m
+t_ExtensionBadges_OBJC_FILES += GWLauncher.m
+t_ExtensionBadges_OBJC_FILES += GWStationery.m
+
+# (S-SHELL-330) The termination signal listener.
+t_TerminationSignal_OBJC_FILES += GWTerminationSignal.m
+../../Filer/GWTerminationSignal.m_FILE_FLAGS += -fobjc-arc
+
+# (S-VIEW-364) Which menu commands stay enabled in a modal dialog.
+t_ModalEditMenu_OBJC_FILES += GWModalEditMenu.m
+../../Filer/GWModalEditMenu.m_FILE_FLAGS += -fobjc-arc
+
+# (S-VIEW-365) Opening a stationery pad opens a copy.
+t_Stationery_OBJC_FILES += GWStationery.m
+../../Filer/GWStationery.m_FILE_FLAGS += -fobjc-arc
+
+# The launcher opens stationery pads as copies through GWStationery (S-VIEW-365).
+t_InfoWindowSections_OBJC_FILES += GWStationery.m
+t_InfoSummary_OBJC_FILES += GWStationery.m
+t_InfoWindowFollow_OBJC_FILES += GWStationery.m
+t_InfoWindowOpen_OBJC_FILES += GWStationery.m
+
+# (S-VIEW-337) The key window handover when a viewer closes.
+t_KeyHandover_OBJC_FILES += GWKeyHandover.m
+../../Filer/GWKeyHandover.m_FILE_FLAGS += -fobjc-arc
+
+# (S-LOOK-303) The outside previewers are one registry for the previews and
+# the thumbnails, built in as it is, with ARC like the application, in every
+# tool that builds either.
+t_ThumbnailPlugIn_OBJC_FILES += GWThumbnails.m
+# (S-PLAT-653) The thumbnails kept, built in as they are.
+t_ThumbnailCache_OBJC_FILES += GWThumbnails.m
+# (S-LOOK-406) What a thumbnail costs, built in as it is.
+t_ThumbnailCosts_OBJC_FILES += GWThumbnails.m
+# The squares of thumbnails sit on shared offscreen pages, in every tool that builds them.
+$(foreach tool,t_ThumbnailOpenQuirks t_ThumbnailSetting t_ThumbnailAudio t_ThumbnailQuirksA4 \
+  t_ThumbnailPieces t_ThumbnailPlugIn t_ThumbnailCache t_ThumbnailCosts,$(eval $(tool)_OBJC_FILES += GWImageAtlas.m))
+../../Filer/GWImageAtlas.m_FILE_FLAGS += -fobjc-arc
+$(foreach tool,t_ThumbnailOpenQuirks t_ThumbnailSetting t_ThumbnailAudio t_ThumbnailQuirksA4 \
+  t_ThumbnailPieces t_ThumbnailPlugIn t_ThumbnailCache t_ThumbnailCosts t_LookInsideFacts t_LookInsidePreviews t_LookInsidePanel \
+  t_LookInsidePlugIn t_LookInsideSelection t_LookInsideZoom,$(eval $(tool)_OBJC_FILES += GWPreviewPlugIns.m))
+../../Filer/GWPreviewPlugIns.m_FILE_FLAGS += -fobjc-arc
+
+# (S-DESK-050) The own pictures of discs, shares and the eject symbol are
+# asked for by the sidebar, the Info window and the Dock, which these tests
+# build in as they are; the choice itself is tested by t_VolumePictures.
+t_VolumePictures_OBJC_FILES += GWVolumePictures.m
+t_SidebarLook_OBJC_FILES += GWVolumePictures.m
+t_SidebarHighlight_OBJC_FILES += GWVolumePictures.m
+t_SidebarPlaces_OBJC_FILES += GWVolumePictures.m
+t_InfoWindowSections_OBJC_FILES += GWVolumePictures.m
+t_InfoSummary_OBJC_FILES += GWVolumePictures.m
+t_InfoWindowFollow_OBJC_FILES += GWVolumePictures.m
+t_InfoWindowOpen_OBJC_FILES += GWVolumePictures.m
+t_DockController_OBJC_FILES += GWVolumePictures.m
+t_DockLabel_OBJC_FILES += GWVolumePictures.m
+../../Filer/GWVolumePictures.m_FILE_FLAGS += -fobjc-arc
+
+# The History window and the recent folders it lists are built in as they
+# are, with ARC like the application.
+t_HistoryWindow_OBJC_FILES += GWHistoryWindow.m GWRecentFolders.m GWVolumePictures.m
+../../Filer/GWHistoryWindow.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWRecentFolders.m_FILE_FLAGS += -fobjc-arc
+
+# The Go to Folder dialog and the View Options panel are built in as they are, with ARC like the
+# application.
+t_GoToFolderPanel_OBJC_FILES += GWGoToFolderPanel.m GWCompletionEditor.m
+t_ViewOptionsPanel_OBJC_FILES += GWViewOptionsPanel.m
+../../Filer/GWGoToFolderPanel.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWCompletionEditor.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWViewOptionsPanel.m_FILE_FLAGS += -fobjc-arc
+# (S-DOCK-068, S-DOCK-069) Program tiles and miniature badges are part of
+# the Dock's controller.
+t_DockController_OBJC_FILES += GWDockPrograms.m GWDockBadge.m GWAppIdentity.m GWDockRunningMark.m
+t_DockLabel_OBJC_FILES += GWDockPrograms.m GWDockBadge.m GWAppIdentity.m GWDockRunningMark.m
+# (S-DOCK-061, S-DOCK-014) What Hide put away.
+t_DockController_OBJC_FILES += GWDockHiddenWindows.m
+t_DockLabel_OBJC_FILES += GWDockHiddenWindows.m
+../../Filer/GWDockRunningMark.m_FILE_FLAGS += -fobjc-arc
+t_DockPrograms_OBJC_FILES += GWDockPrograms.m GWDockWindowMatch.m GWAppIdentity.m
+../../Filer/GWAppIdentity.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockPrograms.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWDockBadge.m_FILE_FLAGS += -fobjc-arc
+# The launcher finds the terminal a desktop entry asks for (S-SHELL-140).
+t_Launcher_OBJC_FILES += GWTerminalChoice.m
+t_Launcher_OBJC_FILES := $(sort $(t_Launcher_OBJC_FILES) GWExternalTool.m)
+t_DockController_OBJC_FILES += GWTerminalChoice.m
+t_DockController_OBJC_FILES := $(sort $(t_DockController_OBJC_FILES) GWExternalTool.m)
+t_DockLabel_OBJC_FILES += GWTerminalChoice.m
+t_DockLabel_OBJC_FILES := $(sort $(t_DockLabel_OBJC_FILES) GWExternalTool.m)
+t_InfoSummary_OBJC_FILES += GWTerminalChoice.m
+t_InfoSummary_OBJC_FILES := $(sort $(t_InfoSummary_OBJC_FILES) GWExternalTool.m)
+t_InfoWindowFollow_OBJC_FILES += GWTerminalChoice.m
+t_InfoWindowFollow_OBJC_FILES := $(sort $(t_InfoWindowFollow_OBJC_FILES) GWExternalTool.m)
+t_InfoWindowOpen_OBJC_FILES += GWTerminalChoice.m
+t_InfoWindowOpen_OBJC_FILES := $(sort $(t_InfoWindowOpen_OBJC_FILES) GWExternalTool.m)
+t_InfoWindowSections_OBJC_FILES += GWTerminalChoice.m
+t_InfoWindowSections_OBJC_FILES := $(sort $(t_InfoWindowSections_OBJC_FILES) GWExternalTool.m)
+t_LookInsidePanel_OBJC_FILES += GWTerminalChoice.m
+t_LookInsidePanel_OBJC_FILES := $(sort $(t_LookInsidePanel_OBJC_FILES) GWExternalTool.m)
+t_LookInsideSelection_OBJC_FILES += GWTerminalChoice.m
+t_LookInsideSelection_OBJC_FILES := $(sort $(t_LookInsideSelection_OBJC_FILES) GWExternalTool.m)
+t_LookInsideZoom_OBJC_FILES += GWTerminalChoice.m
+t_LookInsideZoom_OBJC_FILES := $(sort $(t_LookInsideZoom_OBJC_FILES) GWExternalTool.m)
+t_GlobalShortcutsManager_OBJC_FILES += GWTerminalChoice.m
+t_GlobalShortcutsManager_OBJC_FILES := $(sort $(t_GlobalShortcutsManager_OBJC_FILES) GWExternalTool.m)
+t_ExtensionsManager_OBJC_FILES += GWTerminalChoice.m
+t_ExtensionsManager_OBJC_FILES := $(sort $(t_ExtensionsManager_OBJC_FILES) GWExternalTool.m)
+t_ExtensionBadges_OBJC_FILES += GWTerminalChoice.m
+t_ExtensionBadges_OBJC_FILES := $(sort $(t_ExtensionBadges_OBJC_FILES) GWExternalTool.m)
+../../Filer/GWTerminalChoice.m_FILE_FLAGS += -fobjc-arc
+
+# (S-LOOK-411) The AppImage icon test writes its images with the contract
+# suites' writer, which uses zlib.
+t_AppImageIcons_INCLUDE_DIRS += -I../Contract
+t_AppImageIcons_TOOL_LIBS += -lz
+
+# (S-SHELL-150 to S-SHELL-155) The launcher keeps the files of an
+# application that is starting in GWOpenQueue, so every test that builds
+# the launcher builds the queue too.
+t_OpenQueue_OBJC_FILES += GWLauncher.m GWStationery.m GWTerminalChoice.m GWExternalTool.m
+../../Filer/GWOpenQueue.m_FILE_FLAGS += -fobjc-arc
+t_OpenQueue_OBJC_FILES += GWOpenQueue.m
+t_Launcher_OBJC_FILES += GWOpenQueue.m
+t_DockController_OBJC_FILES += GWOpenQueue.m
+t_DockLabel_OBJC_FILES += GWOpenQueue.m
+t_ExtensionBadges_OBJC_FILES += GWOpenQueue.m
+t_ExtensionsManager_OBJC_FILES += GWOpenQueue.m
+t_GlobalShortcutsManager_OBJC_FILES += GWOpenQueue.m
+t_InfoSummary_OBJC_FILES += GWOpenQueue.m
+t_InfoWindowFollow_OBJC_FILES += GWOpenQueue.m
+t_InfoWindowOpen_OBJC_FILES += GWOpenQueue.m
+t_InfoWindowSections_OBJC_FILES += GWOpenQueue.m
+t_LookInsidePanel_OBJC_FILES += GWOpenQueue.m
+t_LookInsideSelection_OBJC_FILES += GWOpenQueue.m
+t_LookInsideZoom_OBJC_FILES += GWOpenQueue.m
+
+# (S-SHELL-126 to S-SHELL-128) The launcher hands a program that misses a
+# library to GWLibraryOffer, so every test that builds the launcher builds
+# the offer too.
+../../Filer/GWLibraryOffer.m_FILE_FLAGS += -fobjc-arc
+$(foreach t,Alerts OpenQueue Launcher DockController DockLabel ExtensionBadges ExtensionsManager \
+  GlobalShortcutsManager InfoSummary InfoWindowFollow InfoWindowOpen InfoWindowSections \
+  LookInsidePanel LookInsideSelection LookInsideZoom,$(eval t_$(t)_OBJC_FILES += GWLibraryOffer.m))
+
+# (S-CORE-035) Thousands of rows in the list and column views.
+t_BulkRows_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
+  GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-VIEW-128) The virtual list.
+t_ListVirtual_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
+  GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-CORE-150, S-CORE-151, S-VIEW-434) What the selection of a big folder
+# costs, through the controller and its stand-ins.
+t_SelectionCost_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+  GWInteractionRules.m Support/ItemCollectionStubs.m
+
+# (S-VIEW-430, S-VIEW-434) What a column of the column view costs.
+t_ColumnCost_OBJC_FILES += GWColumnLayout.m GWIconLayout.m Support/IconLayoutStubs.m
+
+# (S-PREF-004) Every control of the preferences window takes effect at once.
+t_PrefsImmediate_OBJC_FILES += GWPreferencesWindow.m GWDesktopBackground.m
+
+# (S-NET-111, S-NET-201, S-NET-202, S-NET-207) The server store and the
+# network pictures are built in as they are, with ARC like the application.
+t_ServerStore_OBJC_FILES += GWServerStore.m GWNetworkPictures.m GWVolumePictures.m
+../../Filer/GWServerStore.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWNetworkPictures.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWConnectToServerPanel.m_FILE_FLAGS += -fobjc-arc
+
+# (S-SHELL-340) The window the window manager focuses becomes key; the
+# test plays the window manager on a private X server.
+t_KeyFocus_OBJC_FILES += GWKeyFocus.m GWKeyHandover.m
+../../Filer/GWKeyFocus.m_FILE_FLAGS += -fobjc-arc
+
+# (S-LOOK-013) What the Look Inside panel shows first, built in as for
+# t_LookInsideSelection.
+t_LookInsideOpening_OBJC_FILES += $(filter-out t_LookInsideSelection.m,$(t_LookInsideSelection_OBJC_FILES))
+
+# (S-OPS-908) File > Print is built in as it is, with ARC like the
+# application.
+t_Printing_OBJC_FILES += GWPrinting.m
+../../Filer/GWPrinting.m_FILE_FLAGS += -fobjc-arc
+
+# (S-DESK-053) A disk's name field: the desktop's disk item and the
+# collection, with the disk rename stood in for by the test.
+t_DiskNameEdit_OBJC_FILES += GWDesktopVolumeItem.m GWItemCollectionController.m \
+  GWDragEscape.m GWInteractionRules.m Support/ItemCollectionStubs.m
+../../Filer/GWDesktopVolumeItem.m_FILE_FLAGS += -fobjc-arc
+
+# (S-SHELL-350) The stall watch, with ARC like the application.
+t_StallWatch_OBJC_FILES += GWStallWatch.m
+../../Filer/GWStallWatch.m_FILE_FLAGS += -fobjc-arc
+
+# Whatever opens files asks GWClassicOpen which of them are Blue's.
+$(foreach t,$(filter t_%_OBJC_FILES,$(.VARIABLES)),$(if $(filter GWLauncher.m GWOpenWith.m GWDiskImageOpen.m,$($(t))),$(eval $(t) := $(sort $($(t)) GWClassicOpen.m))))
+../../Filer/GWClassicOpen.m_FILE_FLAGS += -fobjc-arc

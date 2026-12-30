@@ -1,0 +1,25 @@
+# Build output
+obj/
+derived_src/
+*.app/
+*.gwext/
+*.framework/
+*.o
+*.d
+
+# gnustep-tests writes a makefile into every suite; what a suite needs is in
+# its GNUmakefile.preamble.
+/Tests/*/GNUmakefile
+/Tests/Contract/*/GNUmakefile
+/Tests/Core/Interop/GNUmakefile
+tests.log
+tests.sum
+tests.sum.tmp
+oldtests.log
+oldtests.sum
+
+# Editors and desktops
+*~
+.*.sw[a-z]
+.DS_Store
+.claude/settings.local.json

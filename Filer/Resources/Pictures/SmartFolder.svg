@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<!-- SPDX-License-Identifier: BSD-2-Clause
+     Copyright (c) 2026 Simon Peter -->
+<defs>
+  <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#cbbdf2"/>
+    <stop offset="1" stop-color="#9b86d8"/>
+  </linearGradient>
+</defs>
+<path d="M22 60a12 12 0 0 1 12-12H92l20 22H222a12 12 0 0 1 12 12V100H22z" fill="#8671c4"/>
+<rect x="14" y="84" width="228" height="132" rx="12" fill="url(#front)" stroke="#6a55a8"
+  stroke-width="5"/>
+<path fill-rule="evenodd" fill="#5a4694"
+  d="M166.8 136.3L181.3 137.6L181.3 154.4L166.8 155.7L162.3 166.6L171.7 177.7L159.7 189.7L148.6 180.3L137.7 184.8L136.4 199.3L119.6 199.3L118.3 184.8L107.4 180.3L96.3 189.7L84.3 177.7L93.7 166.6L89.2 155.7L74.7 154.4L74.7 137.6L89.2 136.3L93.7 125.4L84.3 114.3L96.3 102.3L107.4 111.7L118.3 107.2L119.6 92.7L136.4 92.7L137.7 107.2L148.6 111.7L159.7 102.3L171.7 114.3L162.3 125.4zM128 128a18 18 0 1 0 0.1 0z"/>
+</svg>

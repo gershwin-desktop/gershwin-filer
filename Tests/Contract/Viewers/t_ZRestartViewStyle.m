@@ -1,0 +1,76 @@
+/*
+ * SPDX-License-Identifier: BSD-2-Clause
+ * Copyright (c) 2026 Simon Peter
+ */
+
+/* t_ZRestartViewStyle.m - a folder's own view style survives the
+ * application (S-VIEW-373): set by choosing a view before a restart, it is
+ * followed when a browsing window of the new application moves into the
+ * folder.  The file is named to run last in the suite:
+ * the window manager moves the focus to the frame of a window at every
+ * click once an application was started again, so the press only makes the
+ * window key (t_ListHeaderSort and t_SelectionPointer failed after it). */
+
+#import "FolderViewStyle.h"
+#import "WTPRestart.h"
+
+int main(void)
+{
+  NSAutoreleasePool *pool = [NSAutoreleasePool new];
+  WTPClient *client;
+
+  START_SET("Viewers: a folder's own view style after a restart")
+    NSString *root, *parent, *listed;
+    NSNumber *w;
+
+    client = [WTPClient connectWithTimeout: 3.0];
+    if (client == nil)
+      {
+        SKIP("no application answers on WorkspaceTestProtocol (start it with -d)")
+      }
+    if ([[[[NSProcessInfo processInfo] environment] objectForKey: @"WTP_APP_PIDFILE"] length] == 0)
+      {
+        SKIP("not run by run-contract.sh, which alone can take a restarted application")
+      }
+    [client waitUntilIdle: 20.0];
+    root = VTempRoot(@"viewstylerestart");
+    parent = VMkdir(root, @"parent");
+    listed = VMkdir(parent, @"listed");
+    VTouch(parent, @"p.txt");
+    VTouch(listed, @"a.txt");
+
+    PASS(ChooseView(client, listed, @"View > as List", @"Nlsv"), "View > as List is performed")
+    PASS([Style(parent, @"listed") isEqual: @"Nlsv"],
+         "S-VIEW-373 the list view chosen is stored under the folder's name in its parent (%s; %s)",
+         WTPStr(Style(parent, @"listed")), WTPStr(Records(parent)))
+
+    client = WTPRestartApp();
+    PASS(client != nil, "the application starts again")
+    if (client == nil)
+      {
+        SKIP("the restarted application does not answer")
+      }
+    w = VOpen(client, parent, YES);
+    PASS(Shows(client, w, parent, WTPViewTypeIcon),
+         "after a restart a new window of a folder without a style shows icons (%s)",
+         WTPStr(VProp(client, w, WTPWindowViewType)))
+    Enter(client, w, @"listed");
+    /* The old application keeps the window's view whatever the folder
+     * stores. */
+    WTP_RULE_HOLDS(VPOLL(10.0, Shows(client, w, listed, WTPViewTypeList)), "S-VIEW-373",
+                   "after a restart moving into the folder set to list view shows a list (%s %s)",
+                   WTPStr(VProp(client, w, WTPWindowPath)),
+                   WTPStr(VProp(client, w, WTPWindowViewType)));
+    VClose(client, w);
+    w = VOpen(client, listed, YES);
+    PASS(Shows(client, w, listed, WTPViewTypeList),
+         "S-VIEW-373 and so does a new window of the folder (%s)",
+         WTPStr(VProp(client, w, WTPWindowViewType)))
+    VClose(client, w);
+
+    VCloseAllUnder(client, root);
+    VRemove(root);
+  END_SET("Viewers: a folder's own view style after a restart")
+  [pool release];
+  return 0;
+}

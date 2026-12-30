@@ -1,0 +1,28 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+
+# The tests link the built GWCoreServices framework (build ../../CoreServices
+# first).  They use manual reference counting because the ObjectTesting
+# macros do.
+FRAMEWORK_DIR = $(CURDIR)/../../CoreServices/GWCoreServices.framework/Versions/1
+ADDITIONAL_INCLUDE_DIRS += -I../../CoreServices
+ADDITIONAL_LIB_DIRS += -L$(FRAMEWORK_DIR)
+ADDITIONAL_TOOL_LIBS += -lGWCoreServices
+ADDITIONAL_LDFLAGS += -Wl,-rpath,$(FRAMEWORK_DIR)
+
+# The tree's headers before installed ones.
+include ../../LocalHeaders.make
+
+# The file operation calls are in GWCore (Core/FSFileOperation.h): the
+# engine is there and GWCore links GWCoreServices.  The classic RPATH tag
+# lets GWCore find GWCoreServices.
+CORE_DIR = $(CURDIR)/../../Core/GWCore.framework/Versions/1
+ADDITIONAL_INCLUDE_DIRS += -I../../Core
+ADDITIONAL_LDFLAGS += -L$(CORE_DIR) -Wl,-rpath,$(CORE_DIR) -Wl,--disable-new-dtags
+ADDITIONAL_TOOL_LIBS += -lGWCore
+
+# The built framework must win over an installed GWCoreServices, whose
+# directory gnustep-make puts on the link line before ADDITIONAL_LIB_DIRS.
+ADDITIONAL_LDFLAGS += -L$(FRAMEWORK_DIR)

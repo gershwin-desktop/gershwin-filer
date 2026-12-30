@@ -1,0 +1,35 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+
+# The tests link the built GWPlatform framework (build ../../Platform
+# first).  They use manual reference counting because the ObjectTesting
+# macros do.  The RPATH tag (not RUNPATH) also covers what the framework
+# loads in turn.
+FRAMEWORK_DIR = $(CURDIR)/../../Platform/GWPlatform.framework/Versions/1
+ADDITIONAL_INCLUDE_DIRS += -I../../Platform
+ADDITIONAL_LIB_DIRS += -L$(FRAMEWORK_DIR)
+ADDITIONAL_TOOL_LIBS += -lGWPlatform -lgnustep-gui
+ADDITIONAL_LDFLAGS += -Wl,-rpath,$(FRAMEWORK_DIR) -Wl,--disable-new-dtags
+# GWPlatform links GWCoreServices, found the same way.
+EVENTS_DIR = $(CURDIR)/../../CoreServices/GWCoreServices.framework/Versions/1
+ADDITIONAL_LDFLAGS += -Wl,-rpath,$(EVENTS_DIR) -L$(EVENTS_DIR)
+
+# The window server tests act as the window manager themselves, writing
+# root properties and reading the client messages the framework sends.
+include ../../X11.make
+ADDITIONAL_OBJCFLAGS += $(GW_X11_CFLAGS)
+ADDITIONAL_TOOL_LIBS += $(GW_X11_LIBS)
+
+# The services test sends a signal dbus-send cannot express through the
+# bus library itself.
+ADDITIONAL_OBJCFLAGS += $(shell pkg-config --cflags dbus-1 2>/dev/null)
+ADDITIONAL_TOOL_LIBS += $(shell pkg-config --libs dbus-1 2>/dev/null)
+
+# The built framework must win over an installed GWPlatform, whose
+# directory gnustep-make puts on the link line before ADDITIONAL_LIB_DIRS.
+ADDITIONAL_LDFLAGS += -L$(FRAMEWORK_DIR)
+
+# The tree's headers before installed ones.
+include ../../LocalHeaders.make

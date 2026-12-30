@@ -1,0 +1,28 @@
+#
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Simon Peter
+#
+GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
+
+# gnustep-tests includes only ../GNUmakefile.super; this suite sits two
+# levels deeper, so the fail-fast handler is pulled in from here.
+-include ../../GNUmakefile.super
+
+# The client and the protocol header sit one directory up.
+ADDITIONAL_INCLUDE_DIRS += -I..
+
+# Every test links the client; the store tests also link the store reader.
+ITEMS_TESTS = StoreLayout StoreCarry Alias FileOps FolderModel Search LookInside Gestures Rename
+# Operations as an administrator.
+ITEMS_TESTS += Administrator FileAlerts
+# (S-OPS-315 to S-OPS-319) What a copy keeps.
+ITEMS_TESTS += CopyFidelity
+# (S-OPS-007a) The items of a running operation.
+ITEMS_TESTS += BusyItems
+# (S-OPS-320) Comment records travel with an item.
+ITEMS_TESTS += CommentRecord
+# (S-INSP-104) What Get Info counts.
+ITEMS_TESTS += InfoCount
+# (S-VIEW-391, S-VIEW-392) The dsutil command.
+ITEMS_TESTS += DsutilCommand
+$(foreach t,$(ITEMS_TESTS),$(eval t_$(t)_OBJC_FILES += ../WTPClient.m))
