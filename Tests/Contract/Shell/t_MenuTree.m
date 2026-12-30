@@ -43,7 +43,7 @@ static NSString *const BarTree =
     @"1|Applications|csA\n1|Utilities|csU\n1|Recent Folders|\n1|Go to Folder...|csG\n"
     @"1|Connect to Server...|ck\n0|Tools|\n1|Run...|csR\n0|Window|\n1|Minimize|cm\n"
     @"1|Zoom|\n1|Cycle Through Windows|c`\n1|Bring All to Front|\n0|Help|\n"
-    @"1|Filer Help|\n1|Gershwin Help|\n1|Feedback|\n1|Legal & Regulatory|\n";
+    @"1|Filer Help|\n1|Gershwin Help|\n1|Feedback|\n1|Legal and Regulatory|\n";
 
 /* The same notation for one level of a context menu. */
 static NSString *const DesktopBackgroundMenu =

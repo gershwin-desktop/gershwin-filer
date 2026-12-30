@@ -123,7 +123,7 @@ int main(void)
     }
     chmod([file fileSystemRepresentation], 0600);
     PASS([GWItemInfo infoForPath:file].currentUserAccess == GWAccessReadWrite,
-         "You can: Read & Write for an item the user may read and write")
+         "You can: Read and Write for an item the user may read and write")
     if (getuid() != 0) {
       chmod([file fileSystemRepresentation], 0400);
       PASS([GWItemInfo infoForPath:file].currentUserAccess == GWAccessReadOnly, "Read only")
@@ -132,7 +132,7 @@ int main(void)
       chmod([file fileSystemRepresentation], 0000);
       PASS([GWItemInfo infoForPath:file].currentUserAccess == GWAccessNone, "No Access")
     }
-    PASS([GWAccessTitle(GWAccessReadWrite) isEqualToString:@"Read & Write"] &&
+    PASS([GWAccessTitle(GWAccessReadWrite) isEqualToString:@"Read and Write"] &&
              [GWAccessTitle(GWAccessReadOnly) isEqualToString:@"Read only"] &&
              [GWAccessTitle(GWAccessNone) isEqualToString:@"No Access"],
          "the four words")

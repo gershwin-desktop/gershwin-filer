@@ -1114,8 +1114,8 @@ the user browses on.
 - **S-INSP-004** A window comes up with nothing chosen in it: the icon is
   not highlighted and no field is being edited until the user clicks one;
   Tab still moves into the controls.  Cards: none.  Test: unit `Tests/Filer/t_InfoWindowOpen.m`.
-- **S-INSP-005** Sections, in order: Comments, General, Name & Extension,
-  Preview, Ownership & Permissions and, where the system has the facts,
+- **S-INSP-005** Sections, in order: Comments, General, Name and Extension,
+  Preview, Ownership and Permissions and, where the system has the facts,
   Unix.  There is no "Open with" section; the application choice lives in
   S-PREF-401's own place.  Each has a disclosure triangle (drawn by the application: the theme
   has none, pointing right when closed and down when open).  Which sections
@@ -1166,7 +1166,7 @@ the user browses on.
   on the main thread, never on the worker.  Closing the window stops it.
   Cards: Q-A-0080, Q-A-0081.  Test: unit `Tests/Core/t_ItemInfo.m`,
   contract `Items/t_InfoCount.m`.
-- **S-INSP-105** Name & Extension holds the Name field and the Hide extension
+- **S-INSP-105** Name and Extension holds the Name field and the Hide extension
   check box.  The field shows the name exactly as it is on disk, extension
   included and untranslated; for a disk it shows the label.  The check box is
   only for files that have an extension (a folder's extension, as of a
@@ -1188,7 +1188,7 @@ the user browses on.
   when the item or its modification date changed, not on every refresh.
   Cards: Q-A-0084.  Test: unit `Tests/Core/t_InfoQuirks.m`,
   `Tests/Filer/t_NativeImage.m` (the picture chosen and its pixels).
-- **S-INSP-108** Ownership & Permissions shows "You can:" (Read & Write,
+- **S-INSP-108** Ownership and Permissions shows "You can:" (Read and Write,
   Read only, Write only (Drop Box), No Access, for the current user), the
   owner and group names, and one pop-up each for Owner, Group and Others
   with the same four values.  The values are derived from the permission bits

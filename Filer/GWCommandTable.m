@@ -412,7 +412,7 @@ static NSMenuItem *ShiftSymbolItem(NSMenu *menu, NSEvent *event)
     { @"Help", @"-", @"", 0, NULL, 0 },
     { @"Help", GWLocalizedNoop(@"Feedback", @"menu item"), @"", 0,
       "openHelpLink:", GWHelpLinkFeedback },
-    { @"Help", GWLocalizedNoop(@"Legal & Regulatory", @"menu item"), @"", 0,
+    { @"Help", GWLocalizedNoop(@"Legal and Regulatory", @"menu item"), @"", 0,
       "openHelpLink:", GWHelpLinkLegal },
   };
   NSMutableArray *rows = [NSMutableArray array];

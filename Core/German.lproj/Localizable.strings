@@ -322,7 +322,7 @@ add comments above this one
 "Original:" = "Original:";
 /* File: GWItemInfo.m:127 */
 /* Comment: access */
-"Read & Write" = "Lesen & Schreiben";
+"Read and Write" = "Lesen und Schreiben";
 /* File: GWItemInfo.m:129 */
 /* Comment: access */
 "Read only" = "Nur Lesen";

@@ -1529,7 +1529,7 @@ behaviour as a window is S-VIEW-308; its content is here.
   big-endian 32-bit number and the path in UTF-8, zero padded to 1024 bytes.
   A fork that already holds other resources (a custom icon, an alias record)
   is not replaced: the binding is refused with a message.  The Info window
-  has an "Open with" section after Name & Extension: a pop-up of the
+  has an "Open with" section after Name and Extension: a pop-up of the
   applications (choosing one binds this file), the note "Use this
   application to open all documents like this one." and "Change All...",
   which asks before it changes the kind.  Cards: Q-B-0149

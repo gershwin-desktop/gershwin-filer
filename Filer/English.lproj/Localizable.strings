@@ -807,7 +807,7 @@ add comments above this one
 "Home" = "Home";
 /* File: GWCommandTable.m:302 */
 /* Comment: menu item */
-"Legal & Regulatory" = "Legal & Regulatory";
+"Legal and Regulatory" = "Legal and Regulatory";
 /* File: GWCommandTable.m:288 */
 /* Comment: menu item */
 "Minimize" = "Minimize";
@@ -1296,7 +1296,7 @@ add comments above this one
 "Modified: %@" = "Modified: %@";
 /* File: GWInspectorWindowController.m:62 */
 /* Comment: section of the Info window */
-"Name & Extension" = "Name & Extension";
+"Name and Extension" = "Name and Extension";
 /* File: GWInspectorWindowController.m:564 */
 /* Comment: checkbox: execute bit */
 "Others" = "Others";
@@ -1311,7 +1311,7 @@ add comments above this one
 "Owner:" = "Owner:";
 /* File: GWInspectorWindowController.m:64 */
 /* Comment: section of the Info window */
-"Ownership & Permissions" = "Ownership & Permissions";
+"Ownership and Permissions" = "Ownership and Permissions";
 /* File: GWInspectorWindowController.m:63 */
 /* Comment: section of the Info window */
 "Preview" = "Preview";

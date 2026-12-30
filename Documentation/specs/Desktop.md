@@ -671,7 +671,7 @@ Dock and the menu bar.
   ships no help book), "Gershwin Help" (opens
   https://github.com/gershwin-desktop/gershwin-desktop/wiki), a separator,
   "Feedback" (opens https://github.com/orgs/gershwin-desktop/discussions)
-  and "Legal & Regulatory" (opens the licence text,
+  and "Legal and Regulatory" (opens the licence text,
   https://raw.githubusercontent.com/gershwin-desktop/gershwin-workspace/refs/heads/main/COPYING).
   A page that no application opens is answered with a beep.  Decision: the
   old application asks for an application with its Open With dialog in that

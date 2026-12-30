@@ -160,7 +160,7 @@ int main(void)
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
   [defaults removeVolatileDomainForName:NSArgumentDomain];
   [defaults setVolatileDomain:@{
-    GWInfoWindowOpenSectionsKey : @[ @"General", @"Name & Extension" ]
+    GWInfoWindowOpenSectionsKey : @[ @"General", @"Name and Extension" ]
   }
                       forName:NSArgumentDomain];
   GWInspector *renamer = [[[GWInspector alloc] init] autorelease];

@@ -28,7 +28,7 @@ typedef NS_ENUM(NSInteger, GWAccessClass) {
   GWAccessClassOthers
 };
 
-/* "Read & Write", "Read only", "Write only (Drop Box)", "No Access". */
+/* "Read and Write", "Read only", "Write only (Drop Box)", "No Access". */
 NSString *GWAccessTitle(GWAccess access);
 /* The access the read and write bits of one class give. */
 GWAccess GWAccessFromMode(unsigned mode, GWAccessClass accessClass);

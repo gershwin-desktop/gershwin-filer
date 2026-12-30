@@ -68,9 +68,9 @@ int main(void)
            && ((mods & (1 << 17)) != 0 || [[run objectForKey: WTPMenuKey] isEqualToString: @"R"]),
          "S-DESK-048 Tools has Run... on Command-Shift-R")
     expected = [NSArray arrayWithObjects: @"Filer Help", @"Gershwin Help", @"Feedback",
-                        @"Legal & Regulatory", nil];
+                        @"Legal and Regulatory", nil];
     PASS_EQUAL(Titles(client, @"Help"), expected,
-               "S-DESK-048 Help has Filer Help, Gershwin Help, Feedback, Legal & Regulatory")
+               "S-DESK-048 Help has Filer Help, Gershwin Help, Feedback, Legal and Regulatory")
   END_SET("menu bar")
 
   START_SET("dock tiles")

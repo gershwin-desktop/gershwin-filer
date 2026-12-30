@@ -131,7 +131,7 @@ NSString *GWAccessTitle(GWAccess access)
 {
   switch (access) {
     case GWAccessReadWrite:
-      return GWLocalized(@"Read & Write", @"access");
+      return GWLocalized(@"Read and Write", @"access");
     case GWAccessReadOnly:
       return GWLocalized(@"Read only", @"access");
     case GWAccessWriteOnly:

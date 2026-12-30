@@ -45,7 +45,7 @@ int main(void)
     NSString *linkPath = nil;
 
     START_SET("permission values")
-    PASS(GWAccessFromMode(0644, GWAccessClassOwner) == GWAccessReadWrite, "rw- is Read & Write")
+    PASS(GWAccessFromMode(0644, GWAccessClassOwner) == GWAccessReadWrite, "rw- is Read and Write")
     PASS(GWAccessFromMode(0644, GWAccessClassGroup) == GWAccessReadOnly, "r-- is Read only")
     PASS(GWAccessFromMode(0730, GWAccessClassGroup) == GWAccessWriteOnly, "-wx is Write only")
     PASS(GWAccessFromMode(0640, GWAccessClassOthers) == GWAccessNone, "--- is No Access")

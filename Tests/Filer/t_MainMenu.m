@@ -217,7 +217,7 @@ int main(void)
                        @"  Gershwin Help\n"
                        @"  -\n"
                        @"  Feedback\n"
-                       @"  Legal & Regulatory\n";
+                       @"  Legal and Regulatory\n";
   PASS([tree isEqualToString:expected], "the tree is the pinned one\n%s", [tree UTF8String]);
   END_SET("the menu bar tree")
 

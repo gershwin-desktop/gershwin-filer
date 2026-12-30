@@ -44,9 +44,9 @@ typedef struct {
 static const GWInspectorSection Sections[] = {
   { "Comments", "fillComments:" },
   { "General", "fillGeneral:" },
-  { "Name & Extension", "fillName:" },
+  { "Name and Extension", "fillName:" },
   { "Preview", "fillPreview:" },
-  { "Ownership & Permissions", "fillPermissions:" },
+  { "Ownership and Permissions", "fillPermissions:" },
 #if !defined(_WIN32)
   /* Windows has no Unix facts (S-PLAT-801). */
   { "Unix", "fillUnix:" },
@@ -59,9 +59,9 @@ static const NSUInteger SectionCount = sizeof(Sections) / sizeof(Sections[0]);
 static NSString *const SectionNames[] __attribute__((
     unused)) = { GWLocalizedNoop(@"Comments", @"section of the Info window"),
                  GWLocalizedNoop(@"General", @"section of the Info window"),
-                 GWLocalizedNoop(@"Name & Extension", @"section of the Info window"),
+                 GWLocalizedNoop(@"Name and Extension", @"section of the Info window"),
                  GWLocalizedNoop(@"Preview", @"section of the Info window"),
-                 GWLocalizedNoop(@"Ownership & Permissions", @"section of the Info window"),
+                 GWLocalizedNoop(@"Ownership and Permissions", @"section of the Info window"),
                  GWLocalizedNoop(@"Unix", @"section of the Info window") };
 
 static NSString *SectionTitle(NSUInteger index)
@@ -218,7 +218,7 @@ static NSString *SectionTitle(NSUInteger index)
   if ([title isEqualToString:@"Comments"]) {
     return _commentView;
   }
-  if ([title isEqualToString:@"Name & Extension"]) {
+  if ([title isEqualToString:@"Name and Extension"]) {
     return _nameField;
   }
   if ([title isEqualToString:@"Unix"]) {
