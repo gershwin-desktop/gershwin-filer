@@ -10,6 +10,7 @@
 #import "FSFileOperation.h"
 #import "GWOperationQueue.h"
 #import "GWTrash.h"
+#import "GWTrashSet.h"
 #import "Testing.h"
 #import <Foundation/Foundation.h>
 
@@ -146,9 +147,11 @@ int main(void)
   END_SET("S-OPS-902 a move takes the item away and gives it the new name")
 
   START_SET("S-OPS-902 moving to the Trash records where the item came from")
-  /* The calls use the user's Trash (S-OPS-401); a name of this run only, so
-   * nothing the user has there is touched, and it is taken out again. */
-  GWTrash *trash = [[GWOperationQueue sharedQueue] trash];
+  /* The calls use the Trash of the item's disk (S-OPS-410), which is not the
+   * home folder's where the temporary folder is a disk of its own; a name of
+   * this run only, so nothing the user has there is touched, and it is taken
+   * out again. */
+  GWTrash *trash = [[[GWOperationQueue sharedQueue] trashSet] trashForItemsInFolder:root];
   NSString *trashName = [NSString stringWithFormat:@"fsop-trash-%d.txt", getpid()];
   NSString *trashed = [root stringByAppendingPathComponent:trashName];
   [blob writeToFile:trashed atomically:NO];
