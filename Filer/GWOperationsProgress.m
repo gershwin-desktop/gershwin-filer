@@ -10,7 +10,16 @@
 static NSString *const TopLeftKey = @"GWProgressPanelTopLeft";
 
 static const CGFloat PanelWidth = 460;
-static const CGFloat RowHeight = 64;
+/* The margins and gaps of the rows in Build's progress window. */
+static const CGFloat RowSideMargin = 24;
+static const CGFloat RowEndMargin = 12;
+static const CGFloat RowIconSide = 32;
+static const CGFloat RowIconGap = 12;
+static const CGFloat RowLineGap = 4;
+static const CGFloat RowStopGap = 8;
+static const CGFloat RowStopSide = 14;
+static const CGFloat RowTitleFontSize = 12;
+static const CGFloat RowStatusFontSize = 10;
 static const NSUInteger VisibleRows = 4;
 
 #pragma mark - Titles and time
@@ -215,6 +224,19 @@ NSString *GWRemainingTimeText(NSTimeInterval seconds)
 
 #pragma mark - Row
 
+/* The cell of a label needs a little more than the line of the font. */
+static CGFloat LineHeight(CGFloat fontSize)
+{
+  return ceil([[NSFont systemFontOfSize:fontSize] defaultLineHeightForFont]) + 2;
+}
+
+static CGFloat RowHeight(void)
+{
+  return RowEndMargin + LineHeight(RowStatusFontSize) + RowLineGap +
+         NSProgressIndicatorPreferredThickness + RowLineGap + LineHeight(RowTitleFontSize) +
+         RowEndMargin;
+}
+
 @interface GWProgressRow : NSView
 @property (nonatomic, strong) GWOperation *operation;
 @property (nonatomic, copy) NSString *destination;
@@ -264,30 +286,41 @@ static NSImage *IconFor(GWOperation *operation)
 
 - (instancetype)initWithOperation:(GWOperation *)operation destination:(NSString *)destination
 {
-  self = [super initWithFrame:NSMakeRect(0, 0, PanelWidth, RowHeight)];
+  CGFloat height = RowHeight();
+  self = [super initWithFrame:NSMakeRect(0, 0, PanelWidth, height)];
   if (self != nil) {
     _operation = operation;
     _destination = [destination copy];
     _estimate = [[GWProgressEstimate alloc] init];
     [self setAutoresizingMask:NSViewWidthSizable];
-    CGFloat left = 52;
-    CGFloat right = 30;
-    _icon = [[NSImageView alloc] initWithFrame:NSMakeRect(10, (RowHeight - 32) / 2, 32, 32)];
+    CGFloat left = RowSideMargin + RowIconSide + RowIconGap;
+    CGFloat width = PanelWidth - left - RowSideMargin;
+    CGFloat statusHeight = LineHeight(RowStatusFontSize);
+    CGFloat titleHeight = LineHeight(RowTitleFontSize);
+    CGFloat barY = RowEndMargin + statusHeight + RowLineGap;
+    CGFloat barWidth = width - RowStopGap - RowStopSide;
+    _icon = [[NSImageView alloc]
+        initWithFrame:NSMakeRect(RowSideMargin, floor((height - RowIconSide) / 2), RowIconSide,
+                                 RowIconSide)];
     [_icon setImage:IconFor(operation)];
     [_icon setEditable:NO];
     [self addSubview:_icon];
-    _title = RowLabel(NSMakeRect(left, RowHeight - 24, PanelWidth - left - right, 16), 12);
+    _title = RowLabel(NSMakeRect(left, height - RowEndMargin - titleHeight, width, titleHeight),
+                      RowTitleFontSize);
     [self addSubview:_title];
     _bar = [[NSProgressIndicator alloc]
-        initWithFrame:NSMakeRect(left, 25, PanelWidth - left - right, 12)];
+        initWithFrame:NSMakeRect(left, barY, barWidth, NSProgressIndicatorPreferredThickness)];
     [_bar setIndeterminate:YES];
     [_bar setMinValue:0];
     [_bar setMaxValue:1];
     [_bar setAutoresizingMask:NSViewWidthSizable];
     [self addSubview:_bar];
-    _status = RowLabel(NSMakeRect(left, 6, PanelWidth - left - right, 15), 10);
+    _status = RowLabel(NSMakeRect(left, RowEndMargin, width, statusHeight), RowStatusFontSize);
     [self addSubview:_status];
-    _stop = [[NSButton alloc] initWithFrame:NSMakeRect(PanelWidth - 22, 24, 14, 14)];
+    _stop = [[NSButton alloc]
+        initWithFrame:NSMakeRect(left + barWidth + RowStopGap,
+                                 barY + (NSProgressIndicatorPreferredThickness - RowStopSide) / 2,
+                                 RowStopSide, RowStopSide)];
     /* The same button as in the progress window of Build. */
     [_stop setButtonType:NSMomentaryChangeButton];
     [_stop setBordered:NO];
@@ -445,7 +478,7 @@ static NSImage *IconFor(GWOperation *operation)
   [[NSColor gridColor] set];
   NSUInteger count = [[self subviews] count];
   for (NSUInteger i = 1; i < count; i++) {
-    NSRectFill(GWProgressSeparatorRect(i, NSWidth([self bounds]), RowHeight));
+    NSRectFill(GWProgressSeparatorRect(i, NSWidth([self bounds]), RowHeight()));
   }
 }
 
@@ -488,7 +521,7 @@ static NSImage *IconFor(GWOperation *operation)
    * screen would be placed by the window manager on its own terms
    * (S-OPS-201). */
   _window = [[NSPanel alloc]
-      initWithContentRect:NSMakeRect(0, 0, PanelWidth, RowHeight)
+      initWithContentRect:NSMakeRect(0, 0, PanelWidth, RowHeight())
                 styleMask:NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask
                   backing:NSBackingStoreBuffered
                     defer:NO];
@@ -501,7 +534,7 @@ static NSImage *IconFor(GWOperation *operation)
   [_scroll setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
   [_scroll setHasVerticalScroller:NO];
   [_scroll setBorderType:NSNoBorder];
-  _stack = [[GWProgressStack alloc] initWithFrame:NSMakeRect(0, 0, PanelWidth, RowHeight)];
+  _stack = [[GWProgressStack alloc] initWithFrame:NSMakeRect(0, 0, PanelWidth, RowHeight())];
   __unsafe_unretained GWOperationsProgress *progress = self; /* lives as long as the program */
   _stack.drawingEnded = ^{
     [progress makeChangesPutOffSoon];
@@ -649,15 +682,15 @@ static NSString *DestinationOf(GWOperation *operation)
 {
   NSUInteger count = [_rows count];
   [_rows enumerateObjectsUsingBlock:^(GWProgressRow *row, NSUInteger i, BOOL *stop) {
-    [row setFrame:GWProgressRowFrame(i, PanelWidth, RowHeight)];
+    [row setFrame:GWProgressRowFrame(i, PanelWidth, RowHeight())];
   }];
-  NSSize all = GWProgressPanelContentSize(count, PanelWidth, RowHeight, count, 0);
+  NSSize all = GWProgressPanelContentSize(count, PanelWidth, RowHeight(), count, 0);
   [_stack setFrame:NSMakeRect(0, 0, PanelWidth, all.height)];
   [_stack setNeedsDisplay:YES];
 
   /* At most four rows; a fifth brings the scroller, and the top edge stays
    * where it is (S-OPS-203). */
-  NSSize size = GWProgressPanelContentSize(count, PanelWidth, RowHeight, VisibleRows,
+  NSSize size = GWProgressPanelContentSize(count, PanelWidth, RowHeight(), VisibleRows,
                                            [NSScroller scrollerWidth]);
   [_scroll setHasVerticalScroller:count > VisibleRows];
   NSRect content = NSMakeRect(0, 0, size.width, size.height);

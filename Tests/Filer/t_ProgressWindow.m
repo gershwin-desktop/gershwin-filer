@@ -98,22 +98,24 @@ int main(void)
   NSPanel *window = progress.window;
   PASS(window != nil, "the first row makes the window");
   NSRect content = [window contentRectForFrameRect:[window frame]];
-  PASS(NSWidth(content) == 460 && NSHeight(content) == 64, "one row is 460 by 64 points");
+  CGFloat height = NSHeight([[RowsOf(window) objectAtIndex:0] frame]);
+  PASS(NSWidth(content) == 460 && height > 0 && NSHeight(content) == height,
+       "one row is 460 points wide and fills the window");
   /* Well inside the screen, so nothing keeps the frame from where it is put. */
   [window setFrameTopLeftPoint:NSMakePoint(100, 600)];
   CGFloat top = NSMaxY([window frame]);
   [progress addOperation:[operations objectAtIndex:1]];
   content = [window contentRectForFrameRect:[window frame]];
-  PASS(NSHeight(content) == 2 * 64 + 1, "two rows are two rows and a separating point");
+  PASS(NSHeight(content) == 2 * height + 1, "two rows are two rows and a separating point");
   PASS(NSMaxY([window frame]) == top, "the top edge stays where it is as rows come");
   [progress addOperation:[operations objectAtIndex:2]];
   [progress addOperation:[operations objectAtIndex:3]];
   content = [window contentRectForFrameRect:[window frame]];
-  PASS(NSHeight(content) == 4 * 64 + 3 && NSWidth(content) == 460,
+  PASS(NSHeight(content) == 4 * height + 3 && NSWidth(content) == 460,
        "four rows are shown whole, with no scroller");
   [progress addOperation:[operations objectAtIndex:4]];
   content = [window contentRectForFrameRect:[window frame]];
-  PASS(NSHeight(content) == 4 * 64 + 3 && NSWidth(content) > 460,
+  PASS(NSHeight(content) == 4 * height + 3 && NSWidth(content) > 460,
        "a fifth row keeps the height and brings a scroller beside the rows");
   PASS(NSMaxY([window frame]) == top, "and the top edge still stays");
   [progress removeOperation:[operations objectAtIndex:4]];
@@ -145,6 +147,8 @@ int main(void)
   NSView *row = [rows objectAtIndex:0];
   NSImageView *icon = nil;
   NSButton *stop = nil;
+  NSProgressIndicator *bar = nil;
+  NSMutableArray *lines = [NSMutableArray array];
   NSUInteger fields = 0;
   NSUInteger bars = 0;
   for (NSView *view in [row subviews]) {
@@ -156,8 +160,10 @@ int main(void)
     }
     else if ([view isKindOfClass:[NSTextField class]]) {
       fields++;
+      [lines addObject:view];
     }
     else if ([view isKindOfClass:[NSProgressIndicator class]]) {
+      bar = (NSProgressIndicator *)view;
       bars++;
     }
   }
@@ -175,6 +181,24 @@ int main(void)
        "and a press changes nothing but the picture");
   PASS(NSMinX([icon frame]) < NSMinX([stop frame]) && [rows count] > 0,
        "the icon is at the left and the Stop button at the right");
+  /* The margins and gaps of the rows in Build's progress window. */
+  NSRect title = [[lines objectAtIndex:0] frame];
+  NSRect status = [[lines objectAtIndex:1] frame];
+  NSRect all = [row bounds];
+  PASS(NSMinX([icon frame]) == 24 && NSMaxX([stop frame]) == NSWidth(all) - 24 &&
+           NSMaxX(title) == NSWidth(all) - 24 && NSMaxX(status) == NSWidth(all) - 24,
+       "24 points are free at the left and the right");
+  PASS(NSMinX(title) == 68 && NSMinX(status) == 68 && NSMinX([bar frame]) == 68,
+       "the lines and the bar begin 12 points beside the icon");
+  PASS(NSMaxY(title) == NSHeight(all) - 12 && NSMinY(status) == 12,
+       "12 points are free above the title and below the status");
+  PASS(NSMinY(title) == NSMaxY([bar frame]) + 4 && NSMinY([bar frame]) == NSMaxY(status) + 4,
+       "the lines are 4 points from the bar");
+  PASS(NSMinX([stop frame]) == NSMaxX([bar frame]) + 8 &&
+           NSMidY([stop frame]) == NSMidY([bar frame]),
+       "and the Stop button is 8 points beside the bar, at its middle");
+  PASS(NSHeight([bar frame]) == NSProgressIndicatorPreferredThickness,
+       "the bar has the thickness the theme draws");
   END_SET("S-OPS-204 a row holds a 32 point icon, a bar, two lines and a 14 point Stop button")
 
   START_SET("S-OPS-201 the window of a later operation holds its row again")

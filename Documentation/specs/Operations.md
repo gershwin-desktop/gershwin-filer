@@ -383,6 +383,9 @@ history.
   operation works on, a title line, a progress bar, a status line and a Stop
   button (14 square, tooltip "Stop").  The button is the theme's Stop
   picture (`GSStop`) without a border, as in the progress window of Build.
+  The margins are those of Build as well: 24 at the left and right, 12 above
+  and below, 12 between icon and lines, 4 between the lines and the bar, 8
+  between bar and button.  The row is as tall as that makes it.
   The icon is the item's own icon for
   one item, the stack-of-documents icon for several, and the Trash icon for
   Empty Trash.  Rows changed while the window is off screen are redrawn
