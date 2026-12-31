@@ -1233,16 +1233,16 @@ static NSSize RoomWithoutScrollers(NSScrollView *scroll)
   NSMutableDictionary *stored = [_storedPlaces mutableCopy];
   NSMutableSet *gone = [_promoted mutableCopy];
   for (GWItem *item in _items) {
-    [gone removeObject:item.name];
+    [gone removeObject:item.placeKey];
   }
   [stored removeObjectsForKeys:[gone allObjects]];
   [_promoted minusSet:gone];
   for (GWItem *item in _items) {
-    NSValue *expected = [_expected count] > 0 ? [_expected objectForKey:item.name] : nil;
+    NSValue *expected = [_expected count] > 0 ? [_expected objectForKey:item.placeKey] : nil;
     if (expected != nil) {
-      [stored setObject:expected forKey:item.name];
-      [_expected removeObjectForKey:item.name];
-      [_promoted addObject:item.name];
+      [stored setObject:expected forKey:item.placeKey];
+      [_expected removeObjectForKey:item.placeKey];
+      [_promoted addObject:item.placeKey];
     }
   }
   _storedPlaces = [stored copy];
@@ -1295,7 +1295,7 @@ static NSSize RoomWithoutScrollers(NSScrollView *scroll)
   if (placed) {
     wanted = malloc((count + 1) * sizeof(NSPoint));
     for (NSUInteger i = 0; i < count; i++) {
-      NSValue *stored = [_storedPlaces objectForKey:[[_items objectAtIndex:i] name]];
+      NSValue *stored = [_storedPlaces objectForKey:[[_items objectAtIndex:i] placeKey]];
       NSValue *usable = stored != nil ? [self usablePlaceForStored:stored] : nil;
       wanted[i] = usable != nil ? [usable pointValue] : NSMakePoint(-1, -1);
     }
@@ -1654,7 +1654,7 @@ static NSSize RoomWithoutScrollers(NSScrollView *scroll)
   NSMutableDictionary *shown = [NSMutableDictionary dictionaryWithCapacity:[_items count]];
   NSUInteger index = 0;
   for (GWItem *item in _items) {
-    [shown setObject:[NSValue valueWithPoint:[self centreAtIndex:index++]] forKey:item.name];
+    [shown setObject:[NSValue valueWithPoint:[self centreAtIndex:index++]] forKey:item.placeKey];
   }
   return shown;
 }
@@ -1664,7 +1664,7 @@ static NSSize RoomWithoutScrollers(NSScrollView *scroll)
   NSMutableDictionary *stored = [NSMutableDictionary dictionary];
   NSUInteger cell = 0;
   for (GWItem *item in items) {
-    [stored setObject:[NSValue valueWithPoint:[_grid placeOfCell:cell++]] forKey:item.name];
+    [stored setObject:[NSValue valueWithPoint:[_grid placeOfCell:cell++]] forKey:item.placeKey];
   }
   _storedPlaces = [stored copy];
   [self reloadItems];
@@ -2259,7 +2259,7 @@ static BOOL UsesScreenFonts(void)
     NSPoint p = [[self placeOfItem:item] pointValue];
     p.x += offset.width;
     p.y += offset.height;
-    [stored setObject:[NSValue valueWithPoint:p] forKey:item.name];
+    [stored setObject:[NSValue valueWithPoint:p] forKey:item.placeKey];
   }
   _storedPlaces = [stored copy];
   [self reloadItems];

@@ -60,6 +60,11 @@
   return _volumeName;
 }
 
+- (NSString *)placeKey
+{
+  return _mountPoint;
+}
+
 - (NSString *)path
 {
   return _mountPoint;

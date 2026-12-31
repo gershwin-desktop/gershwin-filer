@@ -1030,6 +1030,11 @@ NSUInteger GWExtensionStart(NSString *name)
   return hide ? start : length;
 }
 
+- (NSString *)placeKey
+{
+  return self.name;
+}
+
 - (NSString *)displayName
 {
   NSUInteger length;

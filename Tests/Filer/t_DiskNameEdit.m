@@ -98,6 +98,15 @@ int main(void)
   GWItem *system = Disk(@"/", @"System Disk");
   NSArray *items = @[ system, writable, locked ];
 
+  START_SET("S-DESK-055 disks of one name are told apart")
+  GWItem *one = Disk(@"/media/ada/USB", @"USB");
+  GWItem *other = Disk(@"/media/ada/USB1", @"USB");
+  PASS([one.name isEqual:other.name] && ![one.placeKey isEqual:other.placeKey],
+       "their places are kept apart");
+  PASS(![one.identity isEqual:other.identity], "and so is what is selected");
+  PASS([one.placeKey rangeOfString:@"/"].length > 0, "no file can have the name of a disk's place");
+  END_SET("S-DESK-055 disks of one name are told apart")
+
   START_SET("S-DESK-053 which disks take a new name in place")
   PASS(!writable.nameLocked, "a disk whose label can be written is not name-locked");
   PASS(locked.nameLocked, "a read-only disk, a disc or an image keeps its name");

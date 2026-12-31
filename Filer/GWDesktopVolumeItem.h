@@ -6,7 +6,8 @@
 /* A disk on the desktop: the root or a mounted volume, named by its label
  * and drawn with a disk's picture (S-DESK-016, S-DESK-017).  Its name is
  * edited in place like a file's where its label can be written, and the
- * new name becomes the label (S-DESK-053). */
+ * new name becomes the label (S-DESK-053).  Disks may share a name, so
+ * they are told apart by their mount points (S-DESK-055). */
 
 #import "GWIconLayout.h"
 #import "GWItemCollectionController.h"

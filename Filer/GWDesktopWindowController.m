@@ -584,7 +584,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
 {
   NSArray *items = [_volumeItems arrayByAddingObjectsFromArray:[self fileItems]];
   _layout.storedPlaces = GWDesktopKeptPlaces(_layout.storedPlaces, [_layout shownPlaces],
-                                             [items valueForKey:@"name"], _keptNames);
+                                             [items valueForKey:@"placeKey"], _keptNames);
   _collection.items = items;
   [_layout reloadItems];
   /* Dropped files that arrive after the write scheduled at the drop ran are
@@ -623,9 +623,9 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
 {
   NSDictionary *shown = [_layout shownPlaces];
   NSMutableDictionary *files = [NSMutableDictionary dictionary];
-  NSSet *diskNames = [NSSet setWithArray:[_volumeItems valueForKey:@"name"]];
+  NSSet *diskKeys = [NSSet setWithArray:[_volumeItems valueForKey:@"placeKey"]];
   for (NSString *name in shown) {
-    if ([diskNames containsObject:name]) {
+    if ([diskKeys containsObject:name]) {
       [_diskPlaces setObject:[shown objectForKey:name] forKey:name];
     }
     else if ([_model itemNamed:name] != nil) {
@@ -892,7 +892,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   [self reloadItems];
   NSMutableArray *items = [NSMutableArray array];
   for (NSString *name in names) {
-    GWItem *item = [_collection itemNamed:name];
+    GWItem *item = [_model itemNamed:name];
     if (item != nil) {
       [items addObject:item];
     }
@@ -1076,7 +1076,8 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   }
   [_model reload];
   [self reloadItems];
-  GWItem *item = [_collection itemNamed:[created lastPathComponent]];
+  /* The folder's own item: a disk may have the same name. */
+  GWItem *item = [_model itemNamed:[created lastPathComponent]];
   if (item != nil) {
     [_collection selectItems:@[ item ]];
     [_collection beginRenameOfItem:item];

@@ -6,7 +6,8 @@
 /* t_DesktopVolumes.m - which mounted volumes the desktop shows and how they
  * look, judged by the pixels on the screen (S-DESK-016, S-DESK-050):
  * - a share wears the same hard disk as the System Disk, never the globe;
- * - a share whose mount point lies under a dot folder is not shown.
+ * - a share whose mount point lies under a dot folder is not shown;
+ * - two shares of one name each have an icon of their own (S-DESK-055).
  * The shares are served over sftp by the local sftp server through sshfs
  * (FUSE), so no network, account or root is needed; without sshfs the test
  * is skipped. */
@@ -233,6 +234,44 @@ int main(void)
     Unmount(hidden);
     ShSh([NSString stringWithFormat: @"rmdir '%@' '%@' '%@'", shown, hidden, dot], NULL);
   END_SET("S-DESK-016 a share under a dot folder is not shown")
+
+  START_SET("S-DESK-055 two disks of one name")
+    NSString *top = [home stringByAppendingPathComponent:
+                              [NSString stringWithFormat: @"wtp-dv-same-%d", (int)getpid()]];
+    NSString *one = [top stringByAppendingPathComponent: @"a/USB"];
+    NSString *two = [top stringByAppendingPathComponent: @"b/USB"];
+    NSString *cleanUp = [NSString stringWithFormat:
+        @"rmdir '%@' '%@' '%@/a' '%@/b' '%@'", one, two, top, top, top];
+    NSDictionary *first, *second;
+
+    if (client == nil || dn == nil)
+      {
+        SKIP("no application answers on WorkspaceTestProtocol (start it with -d)")
+      }
+    if (!fuse)
+      {
+        SKIP("no sshfs, fusermount or sftp server here")
+      }
+    if (!Mount(ssh, back, one) || !Mount(ssh, back, two))
+      {
+        Unmount(one);
+        ShSh(cleanUp, NULL);
+        SKIP("sshfs cannot mount here")
+      }
+    AwaitItem(client, dn, one, 15.0);
+    second = AwaitItem(client, dn, two, 15.0);
+    first = ItemAt(client, dn, one);
+    WTP_RULE_HOLDS(first != nil && second != nil, "S-DESK-055", "both are on the desktop");
+    WTP_RULE_HOLDS(first != nil && second != nil
+                     && !NSIntersectsRect(NSRectFromString([first objectForKey: WTPItemIconFrame]),
+                                          NSRectFromString([second objectForKey: WTPItemIconFrame])),
+                   "S-DESK-055", "side by side, not one over the other (%s, %s)",
+                   WTPStr([first objectForKey: WTPItemIconFrame]),
+                   WTPStr([second objectForKey: WTPItemIconFrame]));
+    Unmount(one);
+    Unmount(two);
+    ShSh(cleanUp, NULL);
+  END_SET("S-DESK-055 two disks of one name")
 
   [fm removeItemAtPath: back error: NULL];
   [fm removeItemAtPath: ssh error: NULL];

@@ -82,6 +82,21 @@ static GWIconLayout *LayoutOf(NSArray *items)
   return layout;
 }
 
+/* A disk: its name is its label, which another disk may have as well. */
+@interface NamedDisk : GWItem
+@end
+
+@implementation NamedDisk
+- (NSString *)name
+{
+  return @"USB";
+}
+- (NSString *)placeKey
+{
+  return self.path;
+}
+@end
+
 int main(void)
 {
   NSAutoreleasePool *pool = [NSAutoreleasePool new];
@@ -146,6 +161,37 @@ int main(void)
   NSPoint b = [[narrow objectForKey:@"dir"] pointValue];
   PASS(a.x == b.x && b.y > a.y, "a narrow area puts the automatic icons in one column");
   END_SET("S-VIEW-004 S-VIEW-006 manual places stay, automatic ones reflow")
+
+  START_SET("S-DESK-055 items of the same name have places of their own")
+  MakeFolder(root, @"a disk");
+  MakeFolder(root, @"b disk");
+  WriteFile(root, @"USB", 1);
+  GWItem *first = [NamedDisk itemAtPath:[root stringByAppendingPathComponent:@"a disk"]];
+  GWItem *second = [NamedDisk itemAtPath:[root stringByAppendingPathComponent:@"b disk"]];
+  GWItem *namesake = ItemNamed(root, @"USB");
+  layout = LayoutOf(@[ first, second, namesake ]);
+  layout.storedPlaces = @{
+    first.path : [NSValue valueWithPoint:NSMakePoint(300, 200)],
+    @"USB" : [NSValue valueWithPoint:NSMakePoint(500, 400)]
+  };
+  [layout tileForVisibleSize:NSMakeSize(1000, 600)];
+  NSDictionary *places = [layout shownPlaces];
+  PASS([places count] == 3 && [[NSSet setWithArray:[places allValues]] count] == 3,
+       "two disks and a file of one name stand in three places (%s)",
+       [[places description] UTF8String]);
+  PASS_EQUAL([places objectForKey:first.path], [NSValue valueWithPoint:NSMakePoint(300, 200)],
+             "a disk is where it was put");
+  PASS_EQUAL([places objectForKey:@"USB"], [NSValue valueWithPoint:NSMakePoint(500, 400)],
+             "and so is the file");
+  [layout placeOnGridInOrder:@[ second, first, namesake ]];
+  places = [layout shownPlaces];
+  PASS([[NSSet setWithArray:[places allValues]] count] == 3, "Clean Up keeps them apart");
+  [layout moveItems:@[ second ] by:NSMakeSize(0, 150)];
+  PASS([[[layout shownPlaces] objectForKey:first.path] isEqual:[places objectForKey:first.path]] &&
+           ![[[layout shownPlaces] objectForKey:second.path]
+               isEqual:[places objectForKey:second.path]],
+       "only the disk that is dragged moves");
+  END_SET("S-DESK-055 items of the same name have places of their own")
 
   START_SET("S-VIEW-008 the info line is off by default and a folder counts its items")
   layout = LayoutOf(@[ dir, file ]);
