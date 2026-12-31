@@ -122,6 +122,7 @@ int main(void)
      * of label entries into separators. */
     Link(labels, "USB\\x20STICK", "/dev/sdb1");
     Link(labels, "Relative", "../../sdz1");
+    Link(labels, ".Secret", "/dev/sdh1");
     Link(labels, "Caf\\xc3\\xa9", "/dev/sdb2");
 
     START_SET("the mount table (S-PLAT-601)")
@@ -307,8 +308,8 @@ int main(void)
            "S-OPS-707 a mounted archive is a volume on the desktop and in the sidebar, ejectable");
       PASS(![Named(volumes, @"/media/ada/Share") listedInSidebar], "a share through FUSE is not");
       {
-        /* A mount a program keeps under a dot folder for itself is shown
-         * neither on the desktop nor in the sidebar (S-DESK-016). */
+        /* Which mounts neither the desktop nor the sidebar shows
+         * (S-DESK-016). */
         NSArray *dots = [rules
             volumesFromEntries:[GWMountEntry
                                    entriesFromTable:@"/dev/loop1 /media/.hidden ext4 rw 0 0\n"
@@ -316,15 +317,18 @@ int main(void)
                                                      "a@h:/ /run/user/1000/.cloud fuse.rclone "
                                                      "rw 0 0\n"
                                                      "/dev/sdg1 /media/ada/My.Disk ext4 rw 0 0\n"]];
-        PASS([Named(dots, @"/media/.hidden") hidden] &&
-                 ![Named(dots, @"/media/.hidden") listedInSidebar] &&
-                 [Named(dots, @"/media/ada/.x/In") hidden] &&
-                 ![Named(dots, @"/media/ada/.x/In") listedInSidebar] &&
-                 [Named(dots, @"/run/user/1000/.cloud") hidden],
-             "a volume with a dot folder in its mount point is hidden");
-        PASS(![Named(dots, @"/media/ada/My.Disk") hidden] &&
-                 [Named(dots, @"/media/ada/My.Disk") listedInSidebar] &&
-                 ![Named(volumes, @"/media/ada/Mine") hidden] && !GWMountPointIsHidden(@"/"),
+        PASS(![Named(dots, @"/media/ada/.x/In") isShownHidingDotFiles:YES] &&
+                 ![Named(dots, @"/media/ada/.x/In") isShownHidingDotFiles:NO] &&
+                 ![Named(dots, @"/media/ada/.x/In") warnsWhenRemoved],
+             "a volume under a dot folder is never shown");
+        PASS(![Named(dots, @"/media/.hidden") isShownHidingDotFiles:YES] &&
+                 ![Named(dots, @"/run/user/1000/.cloud") isShownHidingDotFiles:YES],
+             "one whose own name starts with a dot is not shown while such files are hidden");
+        PASS([Named(dots, @"/media/.hidden") isShownHidingDotFiles:NO] &&
+                 [Named(dots, @"/run/user/1000/.cloud") isShownHidingDotFiles:NO],
+             "and is shown with them");
+        PASS([Named(dots, @"/media/ada/My.Disk") isShownHidingDotFiles:YES] &&
+                 [Named(volumes, @"/media/ada/Mine") isShownHidingDotFiles:YES],
              "a dot inside a name hides nothing");
       }
       PASS(GWMountPointIsOfAnotherUser(@"/media/bob/x/y", @"ada") &&
@@ -386,6 +390,15 @@ int main(void)
              [GWWholeDiskOfDevice(@"/dev/cd0a", GWSystemOpenBSD) isEqual:@"/dev/cd0"],
          "OpenBSD partition letters");
     END_SET("whole disks")
+
+    START_SET("S-DESK-016 a label that starts with a dot")
+    list = [MakeVolumes(GWSystemLinux, @"/dev/sdh1 /media/ada/Plain ext4 rw 0 0\n", @[ labels ])
+        currentVolumes];
+    PASS([[Named(list, @"/media/ada/Plain") name] isEqual:@".Secret"], "is the disk's name");
+    PASS(![Named(list, @"/media/ada/Plain") isShownHidingDotFiles:YES] &&
+             [Named(list, @"/media/ada/Plain") isShownHidingDotFiles:NO],
+         "hides the disk with such files, wherever it is mounted");
+    END_SET("S-DESK-016 a label that starts with a dot")
 
     START_SET("names (S-PLAT-610)")
     PASS([GWLabelFromEntryName(@"USB\\x20STICK") isEqual:@"USB STICK"] &&

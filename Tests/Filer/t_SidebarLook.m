@@ -369,6 +369,7 @@ int main(void)
                                                    "/dev/loop4 /mnt/Loop ext4 rw 0 0\n"
                                                    "/dev/loop3 /media/.hidden ext4 rw 0 0\n"
                                                    "/dev/sdc1 /media/ada/.cache/x ext4 rw 0 0\n"];
+  [GWSettings sharedSettings].hideDotFiles = YES;
   NSArray *rows = GWSidebarVolumeRows([rules volumesFromEntries:table]);
   NSDictionary *mine =
       [NSDictionary dictionaryWithObjectsAndKeys:@"Mine", @"title", @"/media/ada/Mine", @"path",
@@ -384,6 +385,13 @@ int main(void)
        "only the user's own disks and disc images are listed, by name, and "
        "they can be ejected; none under a dot folder (%s)",
        [[rows description] UTF8String]);
+  [GWSettings sharedSettings].hideDotFiles = NO;
+  rows = GWSidebarVolumeRows([rules volumesFromEntries:table]);
+  PASS([[rows valueForKey:@"title"]
+           isEqual:([NSArray arrayWithObjects:@".hidden", @"alpha", @"Disc", @"Mine", nil])],
+       "a disk with a dot name is listed while such files are shown (%s)",
+       [[rows description] UTF8String]);
+  [GWSettings sharedSettings].hideDotFiles = YES;
   END_SET("S-VIEW-312, S-VIEW-372 volume rows with an eject button")
 
   START_SET("S-NET-114 the SHARED section")

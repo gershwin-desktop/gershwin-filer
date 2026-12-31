@@ -78,6 +78,7 @@ NSArray *GWSidebarSharedRows(NSArray *servers, NSArray *volumes)
       @"eject" : @([mounts count] > 0)
     }];
   }
+  BOOL hidingDotFiles = [GWSettings sharedSettings].hideDotFiles;
   for (GWVolume *volume in volumes) {
     BOOL own = [claimed containsObject:volume.mountPoint];
     for (NSString *point in claimed) {
@@ -85,7 +86,7 @@ NSArray *GWSidebarSharedRows(NSArray *servers, NSArray *volumes)
       own = own || [point hasPrefix:[volume.mountPoint stringByAppendingString:@"/"]];
     }
     if (volume.kind == GWVolumeKindNetwork && volume.userMounted && !volume.ofAnotherUser &&
-        !volume.hidden && !own) {
+        [volume isShownHidingDotFiles:hidingDotFiles] && !own) {
       /* A share is always disconnected by its eject button, though it is
        * no medium the system ejects. */
       [rows addObject:@{@"title" : volume.name, @"path" : volume.mountPoint, @"eject" : @YES}];
@@ -274,8 +275,9 @@ static BOOL IsFolder(NSString *path)
 NSArray *GWSidebarVolumeRows(NSArray *volumes)
 {
   NSMutableArray *rows = [NSMutableArray array];
+  BOOL hidingDotFiles = [GWSettings sharedSettings].hideDotFiles;
   for (GWVolume *volume in volumes) {
-    if (volume.listedInSidebar) {
+    if (volume.listedInSidebar && [volume isShownHidingDotFiles:hidingDotFiles]) {
       [rows addObject:@{
         @"title" : volume.name,
         @"path" : volume.mountPoint,
@@ -469,7 +471,9 @@ static NSMutableSet *FoldedSections(void)
 
 - (void)settingsDidChange:(NSNotification *)notification
 {
-  if ([[[notification userInfo] objectForKey:GWSettingsGroupKey] isEqual:@"Sidebar"]) {
+  NSString *group = [[notification userInfo] objectForKey:GWSettingsGroupKey];
+  /* Disks with a dot name come and go with such files (S-DESK-016). */
+  if ([group isEqual:@"Sidebar"] || [group isEqual:GWSettingsGroupHiddenFiles]) {
     [self rebuild];
   }
 }

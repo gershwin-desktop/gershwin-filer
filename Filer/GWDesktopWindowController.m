@@ -466,6 +466,10 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   else if ([key isEqual:@"use_thumbnails"]) {
     _layout.showsIconPreview = [[self iconOption:@"showIconPreview"] boolValue];
   }
+  else if ([[[note userInfo] objectForKey:GWSettingsGroupKey] isEqual:GWSettingsGroupHiddenFiles]) {
+    [self takeVolumes:[_volumes currentVolumes]];
+    [self reloadItems];
+  }
 }
 
 - (void)applyStoredPlaces:(NSDictionary *)stored
@@ -530,13 +534,15 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
 
 /* The root first, then the volumes a user mounts: removable disks,
  * images and network shares, but none a program keeps under a dot folder
- * for itself (S-DESK-016). */
+ * for itself, nor one with a dot name while such files are hidden
+ * (S-DESK-016). */
 - (void)takeVolumes:(NSArray *)volumes
 {
   NSMutableArray *items = [NSMutableArray array];
   [items addObject:[[GWDesktopVolumeItem alloc] initWithMountPoint:@"/" name:GWSystemDiskTitle()]];
+  BOOL hidingDotFiles = [GWSettings sharedSettings].hideDotFiles;
   for (GWVolume *volume in volumes) {
-    if (volume.userMounted && !volume.hidden) {
+    if (volume.userMounted && [volume isShownHidingDotFiles:hidingDotFiles]) {
       [items addObject:[[GWDesktopVolumeItem alloc] initWithMountPoint:volume.mountPoint
                                                                   name:volume.name]];
     }

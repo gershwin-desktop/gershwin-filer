@@ -174,10 +174,13 @@ Dock and the menu bar.
   stripped by a heuristic for the name, and its type is read from the device
   tree, not from the mount point.  The root is drawn with the hard disk
   picture the installed theme provides (a grey drive seen from above), not
-  with a computer or monitor picture.  A volume whose mount point
-  has a component that starts with a dot (`/media/.hidden`,
-  `/run/user/1000/.cache/x`) is one a program keeps for itself and is shown
-  neither on the desktop nor in the sidebar.  Cards: Q-B-0098, Q-B-0120,
+  with a computer or monitor picture.  A volume mounted
+  under a dot folder (`/run/user/1000/.cache/x`) is one a program keeps for
+  itself and is shown neither on the desktop nor in the sidebar.  A volume
+  whose own name starts with a dot, its label or the last part of its mount
+  point (`/media/.backup`), is treated like a file of such a name: it is in
+  both only while hidden files are shown, and comes and goes with View > Show
+  Hidden Files at once.  Cards: Q-B-0098, Q-B-0120,
   Q-B-0061, Q-B-0212.  Test: Shell/t_Desktop.m (root before files; skips until WTP
   lists the desktop), Shell/t_DesktopVolumes.m (a share under a dot folder),
   unit `Tests/Platform/t_Volumes.m`, old unit Tests/Desktop/t_GWVolumeIDMountTable.m.

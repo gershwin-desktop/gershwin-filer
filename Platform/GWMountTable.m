@@ -487,16 +487,6 @@ BOOL GWMountPointIsOfAnotherUser(NSString *mountPoint, NSString *user)
   return NO;
 }
 
-BOOL GWMountPointIsHidden(NSString *mountPoint)
-{
-  for (NSString *component in [mountPoint pathComponents]) {
-    if ([component length] > 1 && [component hasPrefix:@"."]) {
-      return YES;
-    }
-  }
-  return NO;
-}
-
 static BOOL isDigit(unichar c)
 {
   return c >= '0' && c <= '9';
@@ -713,14 +703,18 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
          (_removable || _kind == GWVolumeKindNetwork || (_kind == GWVolumeKindImage && _isFUSE));
 }
 
-- (BOOL)hidden
+- (BOOL)isShownHidingDotFiles:(BOOL)hidingDotFiles
 {
-  return GWMountPointIsHidden(_mountPoint);
+  if ([[_mountPoint stringByDeletingLastPathComponent] rangeOfString:@"/."].length > 0) {
+    return NO;
+  }
+  BOOL dotName = [_name hasPrefix:@"."] || [[_mountPoint lastPathComponent] hasPrefix:@"."];
+  return !(dotName && hidingDotFiles);
 }
 
 - (BOOL)warnsWhenRemoved
 {
-  return [self userMounted] && ![self hidden] && !_ofAnotherUser &&
+  return [self userMounted] && [self isShownHidingDotFiles:YES] && !_ofAnotherUser &&
          (_removable || _kind == GWVolumeKindImage) && _kind != GWVolumeKindNetwork;
 }
 
@@ -728,7 +722,7 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
 {
   /* A disc image is listed however it was mounted, also through FUSE,
    * which holds it on no device; a share through FUSE is not a disk. */
-  return [self userMounted] && !_ofAnotherUser && ![self hidden] &&
+  return [self userMounted] && !_ofAnotherUser &&
          ([_device hasPrefix:@"/dev/"] || _kind == GWVolumeKindImage);
 }
 
@@ -813,7 +807,7 @@ static void readLabelDirectory(NSString *directory, NSMutableDictionary *labels)
     char path[PATH_MAX];
     NSString *label, *device;
 
-    if (entry->d_name[0] == '.') {
+    if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
       continue;
     }
     label = GWLabelFromEntryName([NSString stringWithUTF8String:entry->d_name]);
