@@ -14,9 +14,6 @@ NSString *const GWDiskWillLeaveNotification = @"GWDiskWillLeaveNotification";
 NSString *const GWDiskStaysNotification = @"GWDiskStaysNotification";
 NSString *const GWDiskPathKey = @"path";
 
-/* Between two looks at the descriptors. */
-static const NSTimeInterval LookInterval = 0.05;
-
 /* The mount points leaving, as often as they were released. */
 static NSCountedSet *LeavingDisks(void)
 {
@@ -133,6 +130,9 @@ void GWDiskTell(NSString *notice, NSString *mountPoint)
 }
 
 #if !defined(_WIN32)
+/* Between two looks at the descriptors. */
+static const NSTimeInterval LookInterval = 0.05;
+
 /* Whether one of this process's descriptors is a file or folder on the
  * disk. */
 static BOOL HasOpenFileOn(NSString *mountPoint)

@@ -1115,7 +1115,7 @@ static int SetLockedOnDescriptor(int fd, BOOL locked)
         @autoreleasepool {
           NSString *folder = [[NSFileManager defaultManager]
               stringWithFileSystemRepresentation:entry->fts_path
-                                          length:entry->fts_pathlen];
+                                          length:strlen(entry->fts_path)];
           if (GWDiskIsLeaving(folder)) {
             _cancelled = YES;
             break;
