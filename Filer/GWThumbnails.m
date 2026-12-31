@@ -7,6 +7,7 @@
 #import "GWImageAtlas.h"
 #import "GWImageDrawing.h"
 #import "GWPreviewPlugIns.h"
+#import <GWCoreServices/GWLeavingDisks.h>
 #include <png.h>
 #include <setjmp.h>
 #if GW_HAVE_LIBJPEG
@@ -517,6 +518,11 @@ NSImage *GWThumbnailForItem(GWItem *item, CGFloat size)
 
 #pragma mark - Workers
 
+- (void)forgetWish:(NSString *)key
+{
+  [_wanted removeObjectForKey:key];
+}
+
 - (void)work:(NSString *)folder
 {
   @autoreleasepool {
@@ -543,6 +549,14 @@ NSImage *GWThumbnailForItem(GWItem *item, CGFloat size)
         }
         if (wish != nil) {
           NSString *key = [wish objectAtIndex:0], *path = [wish objectAtIndex:1];
+          /* Not read while its disk is about to go; asked for again when it
+           * is next drawn (S-PLAT-617). */
+          if (GWDiskIsLeaving(path)) {
+            [self performSelectorOnMainThread:@selector(forgetWish:)
+                                   withObject:key
+                                waitUntilDone:NO];
+            continue;
+          }
           NSImage *picture = nil;
           NSBitmapImageRep *made = nil;
           @try {

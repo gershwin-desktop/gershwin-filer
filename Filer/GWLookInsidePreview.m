@@ -8,6 +8,7 @@
 #import "GWLayoutHost.h"
 #import "GWLocalization.h"
 #import "GWPreviewPlugIns.h"
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <objc/runtime.h>
 
 /* A text preview shows this much of the file (S-LOOK-101). */
@@ -121,12 +122,12 @@ CGFloat GWIconDrawSide(NSImage *icon, CGFloat limit)
     unsigned long long total = 0;
     NSDirectoryEnumerator *walk = [[NSFileManager defaultManager] enumeratorAtPath:path];
     NSString *name;
-    while (!_cancelled && (name = [walk nextObject]) != nil) {
+    while (!_cancelled && !GWDiskIsLeaving(path) && (name = [walk nextObject]) != nil) {
       @autoreleasepool {
         total += [[walk fileAttributes] fileSize];
       }
     }
-    if (!_cancelled) {
+    if (!_cancelled && !GWDiskIsLeaving(path)) {
       [self performSelectorOnMainThread:@selector(showSize:) withObject:@(total) waitUntilDone:NO];
     }
   }

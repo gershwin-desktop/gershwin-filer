@@ -20,6 +20,7 @@ GWCoreServices_HEADER_FILES = \
 	FSEvents.h \
 	GWEventStream.h \
 	GWTaskLaunch.h \
+	GWLeavingDisks.h \
 	GWMissingProgram.h \
 	GWPaths.h
 
@@ -29,6 +30,7 @@ GWCoreServices_OBJC_FILES = \
 	GWKqueueBackend.m \
 	GWStubBackend.m \
 	GWTaskLaunch.m \
+	GWLeavingDisks.m \
 	GWMissingProgram.m \
 	GWPaths.m
 

@@ -33,3 +33,10 @@ id<GWEventBackend> GWMakeEventBackend(NSArray *paths, BOOL recursive, BOOL watch
 id<GWEventBackend> GWMakeInotifyBackend(NSArray *paths, BOOL recursive, BOOL watchRoot);
 id<GWEventBackend> GWMakeKqueueBackend(NSArray *paths, BOOL recursive, BOOL watchRoot);
 id<GWEventBackend> GWMakeStubBackend(NSArray *paths, BOOL recursive, BOOL watchRoot);
+
+/* A disk began or ended leaving (GWLeavingDisks.h): every started stream
+ * with a path on it closes or opens its watches, on the thread it was
+ * started on. */
+void GWEventStreamsFollowLeavingDisks(NSString *mountPoint);
+/* The run loop modes in which another thread is asked to act. */
+NSArray *GWEventStreamModes(void);

@@ -21,6 +21,7 @@
 #import "GWHiddenPolicy.h"
 #import "GWLocalization.h"
 #import "GWStallGuard.h"
+#import <GWCoreServices/GWLeavingDisks.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -1109,6 +1110,18 @@ static int SetLockedOnDescriptor(int fd, BOOL locked)
   if (walk != NULL) {
     FTSENT *entry;
     while (!_cancelled && (entry = fts_read(walk)) != NULL) {
+      /* A disk about to be unmounted is let go of (S-PLAT-617). */
+      if (entry->fts_info == FTS_D) {
+        @autoreleasepool {
+          NSString *folder = [[NSFileManager defaultManager]
+              stringWithFileSystemRepresentation:entry->fts_path
+                                          length:entry->fts_pathlen];
+          if (GWDiskIsLeaving(folder)) {
+            _cancelled = YES;
+            break;
+          }
+        }
+      }
       if (entry->fts_info == FTS_DP) {
         continue;
       }

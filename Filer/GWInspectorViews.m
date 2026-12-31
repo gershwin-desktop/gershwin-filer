@@ -481,7 +481,8 @@ NSString *GWInspectorDate(NSDate *date)
  * legible as a texture. */
 static NSImage *TextPagePreview(NSString *path)
 {
-  NSData *data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:NULL];
+  /* Read, not mapped: a mapped file keeps its disk busy (S-PLAT-617). */
+  NSData *data = [NSData dataWithContentsOfFile:path];
   if (data == nil || [data length] == 0 || [data length] > 1000000) {
     return nil;
   }

@@ -5,6 +5,7 @@
 
 #import "GWEventBackend.h"
 #import "GWEventStream.h"
+#import "GWLeavingDisks.h"
 
 static UInt64 GWLastEventId;
 
@@ -47,6 +48,7 @@ Boolean GWEventStreamHasNativeBackend(void)
 - (void)stop;
 - (void)invalidate;
 - (void)flush;
+- (void)followLeavingDisk:(NSString *)mountPoint;
 @end
 
 /* Windows has no backend with a descriptor, and its run loop waits for no
@@ -65,6 +67,30 @@ static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
 #endif
 }
 
+/* The streams that were started and still exist. */
+static NSHashTable *StartedStreams(void)
+{
+  static NSHashTable *streams;
+  @synchronized([GWEventStream class]) {
+    if (streams == nil) {
+      streams = [NSHashTable weakObjectsHashTable];
+    }
+  }
+  return streams;
+}
+
+static void NoteStarted(GWEventStream *stream)
+{
+  NSHashTable *streams = StartedStreams();
+  /* The table's look at a weak reference may leave the stream in the pool,
+   * which would outlive its last release. */
+  @autoreleasepool {
+    @synchronized(streams) {
+      [streams addObject:stream];
+    }
+  }
+}
+
 @implementation GWEventStream {
   FSEventStreamCallback _callback;
   void *_info;
@@ -75,7 +101,9 @@ static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
   NSMutableArray *_loops; /* pairs of run loop and mode */
   id<GWEventBackend> _backend;
   BOOL _started;
+  BOOL _held; /* started, but without watches: the disk is leaving */
   BOOL _invalidated;
+  NSThread *_thread; /* where it was started, and so where it may change */
 
   NSMutableArray *_pendingPaths; /* in order of first arrival */
   NSMutableDictionary *_pendingFlags;
@@ -141,6 +169,9 @@ static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
  * ones the loop's poll can wait on. */
 - (void)attach:(NSRunLoop *)loop mode:(NSString *)mode
 {
+  if (_backend == nil) {
+    return;
+  }
   int fd = [_backend descriptor];
   if (fd >= 0) {
     WatchDescriptor(loop, fd, self, mode);
@@ -161,7 +192,7 @@ static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
 
 - (void)detach:(NSRunLoop *)loop mode:(NSString *)mode
 {
-  int fd = [_backend descriptor];
+  int fd = _backend != nil ? [_backend descriptor] : -1;
   if (fd >= 0) {
     ForgetDescriptor(loop, fd, mode);
   }
@@ -201,6 +232,32 @@ static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
   if (_invalidated || [_loops count] == 0) {
     return NO;
   }
+  _thread = [NSThread currentThread];
+  NoteStarted(self);
+  /* Noted before it is asked, so a disk that starts to leave now is seen
+   * either here or by -followLeavingDisks. */
+  if ([self isOnLeavingDisk]) {
+    _held = YES;
+  }
+  else if (![self openWatches]) {
+    return NO;
+  }
+  _started = YES;
+  [self attachAll];
+  /* Watches that could not be made below a root are reported now. */
+  [self read];
+  return YES;
+}
+
+- (void)attachAll
+{
+  for (NSArray *pair in _loops) {
+    [self attach:[pair objectAtIndex:0] mode:[pair objectAtIndex:1]];
+  }
+}
+
+- (BOOL)openWatches
+{
   _backend =
       GWMakeEventBackend(_paths, _recursive, (_flags & kFSEventStreamCreateFlagWatchRoot) != 0);
   if (_backend == nil && !GWEventStreamHasNativeBackend()) {
@@ -213,13 +270,73 @@ static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
       [_backend respondsToSelector:@selector(setNamesEntries:)]) {
     [_backend setNamesEntries:YES];
   }
-  _started = YES;
-  for (NSArray *pair in _loops) {
-    [self attach:[pair objectAtIndex:0] mode:[pair objectAtIndex:1]];
-  }
-  /* Watches that could not be made below a root are reported now. */
-  [self read];
   return YES;
+}
+
+- (void)closeWatches
+{
+  for (NSArray *pair in _loops) {
+    [self detach:[pair objectAtIndex:0] mode:[pair objectAtIndex:1]];
+  }
+  [_pollTimer invalidate];
+  _pollTimer = nil;
+  [_backend close];
+  _backend = nil;
+}
+
+- (BOOL)isOnLeavingDisk
+{
+  for (NSString *path in _paths) {
+    if (GWDiskIsLeaving(path)) {
+      return YES;
+    }
+  }
+  return NO;
+}
+
+/* A stream on a disk that is about to be unmounted holds no watch there
+ * (S-PLAT-617): on the BSDs a watched folder is an open one. */
+- (void)followLeavingDisks
+{
+  if (!_started) {
+    return;
+  }
+  BOOL leaving = [self isOnLeavingDisk];
+  if (leaving && !_held) {
+    _held = YES;
+    [self closeWatches];
+  }
+  else if (!leaving && _held) {
+    _held = NO;
+    BOOL there = [self openWatches];
+    if (there) {
+      [self attachAll];
+    }
+    /* What happened meanwhile was seen by nobody. */
+    FSEventStreamEventFlags missed = kFSEventStreamEventFlagMustScanSubDirs;
+    if (!there && (_flags & kFSEventStreamCreateFlagWatchRoot)) {
+      missed |= kFSEventStreamEventFlagRootChanged;
+    }
+    for (NSString *path in _paths) {
+      [self record:path flags:missed];
+    }
+    [self armDelivery];
+  }
+}
+
+- (void)followLeavingDisk:(NSString *)mountPoint
+{
+  for (NSString *path in _paths) {
+    /* A thread that ended runs no loop, so its stream is dead too. */
+    if (GWPathIsOnDisk(path, mountPoint) && ![_thread isFinished]) {
+      [self performSelector:@selector(followLeavingDisks)
+                   onThread:_thread
+                 withObject:nil
+              waitUntilDone:_thread == [NSThread currentThread]
+                      modes:GWEventStreamModes()];
+      return;
+    }
+  }
 }
 
 - (void)stop
@@ -227,16 +344,11 @@ static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
   if (!_started) {
     return;
   }
-  for (NSArray *pair in _loops) {
-    [self detach:[pair objectAtIndex:0] mode:[pair objectAtIndex:1]];
-  }
-  [_pollTimer invalidate];
-  _pollTimer = nil;
+  [self closeWatches];
   [_deliveryTimer invalidate];
   _deliveryTimer = nil;
-  [_backend close];
-  _backend = nil;
   _started = NO;
+  _held = NO;
   [_pendingPaths removeAllObjects];
   [_pendingFlags removeAllObjects];
   [_pendingIds removeAllObjects];
@@ -363,6 +475,20 @@ static void ForgetDescriptor(NSRunLoop *loop, int fd, NSString *mode)
 }
 
 @end
+
+void GWEventStreamsFollowLeavingDisks(NSString *mountPoint)
+{
+  NSHashTable *streams = StartedStreams();
+  @autoreleasepool {
+    NSArray *started;
+    @synchronized(streams) {
+      started = [streams allObjects];
+    }
+    for (GWEventStream *stream in started) {
+      [stream followLeavingDisk:mountPoint];
+    }
+  }
+}
 
 #pragma mark - C interface
 

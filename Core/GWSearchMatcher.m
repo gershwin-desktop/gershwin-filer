@@ -8,6 +8,7 @@
 #import "GWHiddenPolicy.h"
 #import "GWItem.h"
 #import "GWItemInfo.h"
+#import <GWCoreServices/GWLeavingDisks.h>
 
 #include <dirent.h>
 #include <fcntl.h>
@@ -385,14 +386,15 @@ NSArray *GWSearchTagsOfPath(NSString *path)
 /* NO when the handler asked to stop. */
 - (BOOL)walk:(NSString *)folder root:(NSString *)root handler:(BOOL (^)(NSString *))found
 {
-  DIR *dir = opendir([folder fileSystemRepresentation]);
+  /* A disk about to be unmounted is left out (S-PLAT-617). */
+  DIR *dir = GWDiskIsLeaving(folder) ? NULL : opendir([folder fileSystemRepresentation]);
   if (dir == NULL) {
     return YES;
   }
   NSMutableArray *subfolders = [NSMutableArray array];
   BOOL go = YES;
   struct dirent *entry;
-  while (go && (entry = readdir(dir)) != NULL) {
+  while (go && !GWDiskIsLeaving(folder) && (entry = readdir(dir)) != NULL) {
     @autoreleasepool {
       if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
         continue;
