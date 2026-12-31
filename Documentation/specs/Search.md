@@ -1130,7 +1130,8 @@ Options panel, 4xx history and default applications.
   through the Settings object, which posts the change notice of its group
   (S-CORE-104, 110).  A pane that shows a setting that can change elsewhere
   (the `defaults` tool, a menu, another pane, the Dock's own menu) updates
-  while open (S-CORE-105).  No control waits for a button: a text is written
+  while open (S-CORE-105); only the controls whose own setting changed are
+  set again, so a click in progress on another one counts.  No control waits for a button: a text is written
   once it is entered (Return, or the field losing the focus), and a list is
   written as soon as an entry is added or removed.  Decided: the earlier Workspace's
   Set and "Activate changes" buttons are not built.  Every write is announced at
@@ -1139,7 +1140,8 @@ Options panel, 4xx history and default applications.
   reader that follows the defaults (the desktop picture) is not left behind.  Cards: Q-C-0237,
   Q-B-0208.  Test: Misc/t_Settings.m (an external value survives the
   application's own writes); unit `Tests/Filer/t_PrefsImmediate.m`
-  (no Set or "Activate changes", texts and lists written at once) and
+  (no Set or "Activate changes", texts and lists written at once, a click
+  while another setting changes) and
   `Tests/Core/t_PrefsDesktopBackground.m` (the defaults notice).
 - **S-PREF-005** Nothing is written at quit that the user did not change.
   Note: the earlier Workspace writes a block of settings (editor, terminal, thumbnails,

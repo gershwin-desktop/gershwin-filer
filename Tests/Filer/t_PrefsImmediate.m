@@ -258,6 +258,38 @@ int main(void)
   PASS_EQUAL([program stringValue], @"xterm", "the field reads xterm as soon as the pane shows");
   END_SET("S-PREF-101 the program field shows the default program when none is stored")
 
+  START_SET("S-PREF-004 a click on a switch counts while another setting changes")
+  [defaults removeObjectForKey:GWLiveInspectorKey];
+  [prefs showPane:@"Advanced"];
+  [PaneTabs(prefs) selectTabViewItemWithIdentifier:@"Options"];
+  NSButton *live = [FieldOf(prefs, "_controlsByKey") objectForKey:GWLiveInspectorKey];
+  PASS([live state] == NSOffState, "the switch is off");
+  /* A click made with the keyboard shows the switch pressed for a moment
+   * before it is written, and the notice arrives meanwhile. */
+  __block BOOL arrived = NO;
+  id watch = [[NSNotificationCenter defaultCenter]
+      addObserverForName:NSUserDefaultsDidChangeNotification
+                  object:nil
+                   queue:nil
+              usingBlock:^(NSNotification *note) {
+                arrived = arrived || ![defaults boolForKey:GWLiveInspectorKey];
+              }];
+  [[NSNotificationCenter defaultCenter]
+      performSelector:@selector(postNotification:)
+           withObject:[NSNotification notificationWithName:NSUserDefaultsDidChangeNotification
+                                                    object:defaults]
+           afterDelay:0];
+  [live performClick:nil];
+  [[NSNotificationCenter defaultCenter] removeObserver:watch];
+  PASS(arrived, "another setting changes during the click");
+  PASS([defaults boolForKey:GWLiveInspectorKey] && [live state] == NSOnState,
+       "the click turns the setting on all the same");
+  [defaults setBool:NO forKey:GWLiveInspectorKey];
+  [[NSNotificationCenter defaultCenter] postNotificationName:NSUserDefaultsDidChangeNotification
+                                                      object:defaults];
+  PASS([live state] == NSOffState, "and a change of the setting made elsewhere still shows");
+  END_SET("S-PREF-004 a click on a switch counts while another setting changes")
+
   START_SET("S-PREF-113 the names and colors of the labels apply at once")
   [prefs showPane:@"Labels"];
   NSArray *fields = FieldOf(prefs, "_labelFields");

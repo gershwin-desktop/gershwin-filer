@@ -182,6 +182,8 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   GWPreferencesPaneView *_pane;
   /* The control of each setting shown, and the setting of each control. */
   NSMutableDictionary *_controlsByKey;
+  /* The value each control was last set to, by key; NSNull for none. */
+  NSMutableDictionary *_shownValues;
   NSMapTable *_settingsByControl;
   /* The hidden folders, written as soon as the list is edited. */
   NSMutableArray *_hiddenPaths;
@@ -263,6 +265,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
   [window setReleasedWhenClosed:NO];
   [window setTitle:GWLocalized(@"Filer Preferences", @"window title")];
   _controlsByKey = [NSMutableDictionary dictionary];
+  _shownValues = [NSMutableDictionary dictionary];
   _settingsByControl = [NSMapTable strongToStrongObjectsMapTable];
   _hiddenFolder = NSHomeDirectory();
   _hiddenNames = [NSMutableArray array];
@@ -457,6 +460,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 - (void)buildPane:(NSString *)pane
 {
   [_controlsByKey removeAllObjects];
+  [_shownValues removeAllObjects];
   [_settingsByControl removeAllObjects];
   _hiddenTable = nil;
   _hiddenNamesTable = nil;
@@ -1274,12 +1278,37 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
  * (S-PREF-202). */
 - (void)refreshValues
 {
+  [_shownValues removeAllObjects];
+  [self refreshChangedValues];
+}
+
+/* The same for the settings whose value is another than the one shown last.
+ * The other controls are left alone, as the user may be using one: a click
+ * made with the keyboard switches a button and shows it pressed for a moment
+ * before the new state is written, and would be undone by setting the old
+ * one again. */
+- (void)refreshChangedValues
+{
   _updating = YES;
   for (NSString *key in _controlsByKey) {
     NSControl *control = [_controlsByKey objectForKey:key];
     GWSettingDescription *setting = [_settingsByControl objectForKey:control];
     id value = [GWPreferencesDescriptions valueOf:setting in:[self defaults]];
     BOOL enabled = [self dependencyHolds:setting.dependsOn];
+    if (setting.type == GWSettingText) {
+      /* Not selectable while the Terminal service is used (S-PREF-101). */
+      [(NSTextField *)control setEditable:enabled];
+      [(NSTextField *)control setSelectable:enabled];
+    }
+    [control setEnabled:enabled];
+    id shown = value ?: [NSNull null];
+    /* A text is kept while the user types in it; a pane being built is in
+     * no window yet, so it shows the value (the default program too). */
+    BOOL typing = setting.type == GWSettingText && [control currentEditor] != nil;
+    if (typing || [[_shownValues objectForKey:key] isEqual:shown]) {
+      continue;
+    }
+    [_shownValues setObject:shown forKey:key];
     switch (setting.type) {
       case GWSettingBool:
         [(NSButton *)control setState:[value boolValue] ? NSOnState : NSOffState];
@@ -1297,19 +1326,11 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
         }
         break;
       case GWSettingText:
-        /* Kept while the user types in it; a pane being built is in no
-         * window yet, so it shows the value (the default program too). */
-        if ([control currentEditor] == nil) {
-          [control setStringValue:value ?: @""];
-        }
-        /* Not selectable while the Terminal service is used (S-PREF-101). */
-        [(NSTextField *)control setEditable:enabled];
-        [(NSTextField *)control setSelectable:enabled];
+        [control setStringValue:value ?: @""];
         break;
       case GWSettingPathList:
         break;
     }
-    [control setEnabled:enabled];
   }
   if (_colorWell != nil) {
     [self refreshBackground];
@@ -1322,7 +1343,7 @@ static NSString *DraggedPicture(id<NSDraggingInfo> info)
 {
   /* A change made elsewhere shows while the window is open (S-PREF-004). */
   if (!_updating && [[self window] isVisible]) {
-    [self refreshValues];
+    [self refreshChangedValues];
   }
 }
 
