@@ -86,7 +86,7 @@ static const NSTimeInterval DaemonStartup = 2;
   NSPopUpButton *_kind;
   NSTextField *_labels[3];
   NSTextField *_fields[3];
-  NSTextField *_problem;
+  NSTextField *_note;
 }
 
 - (instancetype)initWithKinds:(NSArray *)kinds
@@ -140,10 +140,9 @@ static const NSTimeInterval DaemonStartup = 2;
                         : [[NSTextField alloc] initWithFrame:NSMakeRect(132, y, 248, 22)];
     [content addSubview:_fields[i]];
   }
-  _problem = [self labelAt:46 text:@"" in:content];
-  [_problem setFrame:NSMakeRect(16, 44, 368, 34)];
-  [_problem setAlignment:NSLeftTextAlignment];
-  [_problem setTextColor:[NSColor redColor]];
+  _note = [self labelAt:46 text:@"" in:content];
+  [_note setFrame:NSMakeRect(16, 44, 368, 34)];
+  [_note setAlignment:NSLeftTextAlignment];
   NSButton *add = [[NSButton alloc] initWithFrame:NSMakeRect(284, 12, 100, 26)];
   [add setTitle:GWLocalized(@"Add", @"button")];
   [add setKeyEquivalent:@"\r"];
@@ -177,10 +176,9 @@ static const NSTimeInterval DaemonStartup = 2;
     [_labels[i] setHidden:labels[i] == nil];
     [_fields[i] setHidden:labels[i] == nil];
   }
-  [_problem setStringValue:info->signsIn ? GWLocalized(@"You sign in to it in the web browser.",
-                                                       @"Add Storage panel note")
-                                         : @""];
-  [_problem setTextColor:[NSColor textColor]];
+  [_note setStringValue:info->signsIn ? GWLocalized(@"You sign in to it in the web browser.",
+                                                    @"Add Storage panel note")
+                                      : @""];
 }
 
 - (void)add:(id)sender
@@ -208,8 +206,7 @@ static const NSTimeInterval DaemonStartup = 2;
     problem = [error localizedDescription];
   }
   if (problem != nil) {
-    [_problem setTextColor:[NSColor redColor]];
-    [_problem setStringValue:problem];
+    GWShowAlert(GWLocalized(@"The storage could not be added.", @"Add Storage refusal"), problem);
     return;
   }
   [NSApp stopModal];

@@ -390,7 +390,8 @@ the system's Sharing preferences sets up; the extension is its client.
   kind names them (Server, Region, Bucket, Email, Access Key...).  A name
   has letters, digits, spaces and `_ . + @ -`, does not start with a space
   or a hyphen, does not end with a space and is not taken; the server field is checked as the kind
-  needs (a share after a Windows server, a bucket after an account).  For
+  needs (a share after a Windows server, a bucket after an account); what
+  is wrong is told in an alert, and the panel stays open.  For
   a kind the user signs in to in the web browser, the browser opens the
   service's page and a panel waits, whose Stop ends the sign-in.  The new
   storage is then listed once in the background; when it cannot be

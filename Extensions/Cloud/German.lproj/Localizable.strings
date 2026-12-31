@@ -194,3 +194,6 @@ add comments above this one
 /* File: GWCloudRules.m:129 */
 /* Comment: Cloud submenu */
 "Open" = "Öffnen";
+/* File: GWCloudExtension.m */
+/* Comment: Add Storage refusal */
+"The storage could not be added." = "Der Speicher konnte nicht hinzugefügt werden.";
