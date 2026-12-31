@@ -10,7 +10,8 @@
 static NSString *const TopLeftKey = @"GWProgressPanelTopLeft";
 
 static const CGFloat PanelWidth = 460;
-/* The margins and gaps of the rows in Build's progress window. */
+/* BWProgressRow in gershwin-components, the row of the other applications, repeats these
+ * measurements and font sizes: change both. */
 static const CGFloat RowSideMargin = 24;
 static const CGFloat RowEndMargin = 12;
 static const CGFloat RowIconSide = 32;
@@ -262,6 +263,8 @@ static NSTextField *RowLabel(NSRect frame, CGFloat size)
   [field setBezeled:NO];
   [field setBordered:NO];
   [field setDrawsBackground:NO];
+  /* The end of a long line, such as where the items go, matters as much as its beginning. */
+  [[field cell] setLineBreakMode:NSLineBreakByTruncatingMiddle];
   [field setAutoresizingMask:NSViewWidthSizable];
   return field;
 }

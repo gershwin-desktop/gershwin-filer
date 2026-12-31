@@ -199,6 +199,9 @@ int main(void)
        "and the Stop button is 8 points beside the bar, at its middle");
   PASS(NSHeight([bar frame]) == NSProgressIndicatorPreferredThickness,
        "the bar has the thickness the theme draws");
+  PASS([[[lines objectAtIndex:0] cell] lineBreakMode] == NSLineBreakByTruncatingMiddle &&
+           [[[lines objectAtIndex:1] cell] lineBreakMode] == NSLineBreakByTruncatingMiddle,
+       "a line that is too long is shortened in the middle");
   END_SET("S-OPS-204 a row holds a 32 point icon, a bar, two lines and a 14 point Stop button")
 
   START_SET("S-OPS-201 the window of a later operation holds its row again")
