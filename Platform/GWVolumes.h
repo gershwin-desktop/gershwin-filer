@@ -66,6 +66,12 @@ BOOL GWMountPointIsOfAnotherUser(NSString *mountPoint, NSString *user);
  * of path, from one read of the table. */
 GWMountEntry *GWMountEntryOwningPath(NSString *path, NSArray *entries);
 
+/* S-OPS-410: whether files thrown away on this file system can stay on it
+ * until the Trash is emptied.  Not on a network share, whose other users
+ * would keep them for good, and not where a program or the kernel only
+ * shows its data as files. */
+BOOL GWMountEntryKeepsTrash(GWMountEntry *entry);
+
 /* S-PLAT-614: one read of the mount table, prepared for the question the
  * stall guard asks before every file system call.  With no volume that
  * can stop answering in the table, which is the usual case, the answer is

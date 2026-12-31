@@ -252,6 +252,21 @@ static BOOL IsNetworkFUSEProgram(NSString *program)
   return program != nil && [networkPrograms containsObject:program];
 }
 
+BOOL GWMountEntryKeepsTrash(GWMountEntry *entry)
+{
+  /* These hold the files people put there, in memory or in layers. */
+  static NSSet *memory;
+  @synchronized([GWMountEntry class]) {
+    if (memory == nil) {
+      memory =
+          [[NSSet alloc] initWithObjects:@"tmpfs", @"ramfs", @"rootfs", @"mfs", @"overlay", nil];
+    }
+  }
+  NSString *type = [entry fileSystemType];
+  return !IsNetworkFileSystemType(type) && !IsNetworkFUSEProgram([entry fuseProgram]) &&
+         (!GWIsPseudoFileSystem(type) || [memory containsObject:type]);
+}
+
 GWMountEntry *GWMountEntryOwningPath(NSString *path, NSArray *entries)
 {
   GWMountEntry *best = nil;

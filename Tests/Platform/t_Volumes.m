@@ -159,6 +159,24 @@ int main(void)
          "the root owns the rest");
     END_SET("owning mount (S-PLAT-603)")
 
+    START_SET("file systems with a Trash (S-OPS-410)")
+    list = [GWMountEntry entriesFromTable:@"/dev/sdb1 /a vfat rw 0 0\n"
+                                          @"tmpfs /b tmpfs rw 0 0\n"
+                                          @"overlay /c overlay rw 0 0\n"
+                                          @"/dev/sdc1 /d fuseblk rw 0 0\n"
+                                          @"server:/x /e nfs4 rw 0 0\n"
+                                          @"u@host: /f fuse.sshfs rw 0 0\n"
+                                          @"proc /g proc rw 0 0\n"
+                                          @"systemd-1 /h autofs rw 0 0\n"];
+    NSMutableString *keeping = [NSMutableString string];
+    for (GWMountEntry *entry in list) {
+      if (GWMountEntryKeepsTrash(entry)) {
+        [keeping appendString:[entry mountPoint]];
+      }
+    }
+    PASS_EQUAL(keeping, @"/a/b/c/d", "disks have one, network shares and the kernel's own do not");
+    END_SET("file systems with a Trash (S-OPS-410)")
+
     START_SET("classification (S-PLAT-601, S-PLAT-602)")
     /* Retained: each set drains its own pool. */
     volumes = [MakeVolumes(GWSystemLinux, LinuxTable, @[ labels ]) retain];
