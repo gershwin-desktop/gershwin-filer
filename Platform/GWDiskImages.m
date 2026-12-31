@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Simon Peter
  */
 
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <GWCoreServices/GWMissingProgram.h>
 #import <GWCoreServices/GWTaskLaunch.h>
 
@@ -57,6 +58,32 @@ static NSString *FindTool(NSString *name)
     }
   }
   return nil;
+}
+
+/* Mount point -> the image or archive mounted there. */
+static NSMutableDictionary *AttachedImages(void)
+{
+  static NSMutableDictionary *images;
+  @synchronized([GWDiskImageAttacher class]) {
+    if (images == nil) {
+      images = [[NSMutableDictionary alloc] init];
+    }
+  }
+  return images;
+}
+
+NSArray *GWMountPointsOfImagesOn(NSString *mountPoint)
+{
+  NSMutableArray *found = [NSMutableArray array];
+  NSMutableDictionary *images = AttachedImages();
+  @synchronized(images) {
+    for (NSString *mounted in images) {
+      if (GWPathIsOnDisk([images objectForKey:mounted], mountPoint)) {
+        [found addObject:mounted];
+      }
+    }
+  }
+  return found;
 }
 
 @implementation GWDiskImageAttacher
@@ -193,7 +220,7 @@ static NSString *FindTool(NSString *name)
     }
     return nil;
   }
-  return [self run:commands mountPoint:mountPoint error:message];
+  return [self run:commands forFile:image mountPoint:mountPoint error:message];
 }
 
 - (NSString *)attachArchive:(NSString *)archive named:(NSString *)name error:(NSString **)message
@@ -214,11 +241,14 @@ static NSString *FindTool(NSString *name)
     }
     return nil;
   }
-  return [self run:@[ command ] mountPoint:mountPoint error:message];
+  return [self run:@[ command ] forFile:archive mountPoint:mountPoint error:message];
 }
 
 /* Tries commands in turn until one mounts on mountPoint. */
-- (NSString *)run:(NSArray *)commands mountPoint:(NSString *)mountPoint error:(NSString **)message
+- (NSString *)run:(NSArray *)commands
+          forFile:(NSString *)file
+       mountPoint:(NSString *)mountPoint
+            error:(NSString **)message
 {
   NSMutableArray *reasons = [NSMutableArray array];
   for (NSArray *command in commands) {
@@ -230,6 +260,10 @@ static NSString *FindTool(NSString *name)
                                                     error:NULL];
     NSString *output = nil;
     if (_runner(tool, arguments, &output) == 0 && [self waitForMountOf:mountPoint]) {
+      NSMutableDictionary *images = AttachedImages();
+      @synchronized(images) {
+        [images setObject:file forKey:mountPoint];
+      }
       return mountPoint;
     }
     /* Quiet until every tool has failed. */

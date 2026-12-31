@@ -7,10 +7,14 @@
  * the volume pipeline, written from the umount(8), fusermount(1),
  * eject(1), camcontrol(8), sudo(8) and poll(2) and kqueue(2) manuals. */
 
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <GWCoreServices/GWTaskLaunch.h>
 
+#import "GWApplicationWindows.h"
+#import "GWDiskImages.h"
 #import "GWFileSystemTools.h"
 #import "GWLocalization.h"
+#import "GWVolumeUsers.h"
 #import "GWVolumes.h"
 
 #import <AppKit/NSApplication.h> /* the modal run loop modes */
@@ -229,11 +233,7 @@ static NSString *systemTool(NSString *name)
 NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
 {
   NSString *output = [message lowercaseString] ?: @"";
-  if (status == GWUnmountBusy) {
-    return GWLocalized(@"It is in use. Close the files and programs that use it, then try again.",
-                       @"why a volume cannot be ejected");
-  }
-  if (status == GWUnmountRefused) {
+  if (status == GWUnmountBusy || status == GWUnmountRefused) {
     return message;
   }
   if ([output rangeOfString:@"no password was provided"].location != NSNotFound) {
@@ -278,6 +278,9 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
     };
     _toolLocator = ^NSString *(NSString *name) {
       return systemTool(name);
+    };
+    _programNamer = ^NSArray *(NSArray *pids) {
+      return GWProgramTitles(pids);
     };
     _tableReader = ^NSArray *(void) {
       return [GWMountEntry currentEntries];
@@ -542,6 +545,13 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
 
 #pragma mark Unmount and eject (S-PLAT-606, S-PLAT-607)
 
+/* How long this process's own readers of a volume that is about to go are
+ * waited for, and after that the tools it runs there.  Both end within a
+ * moment; the limits only bound the wait. */
+static const NSTimeInterval ownReadersLimit = 5;
+static const NSTimeInterval ownHelpersLimit = 5;
+static const NSTimeInterval busyRetryInterval = 0.25;
+
 static BOOL outputSaysBusy(NSString *output)
 {
   return [[output lowercaseString] rangeOfString:@"busy"].location != NSNotFound;
@@ -641,7 +651,60 @@ static BOOL outputSaysBusy(NSString *output)
   /* Recorded first: the watcher may see the removal before the tool
    * returns. */
   [_removals noteUserUnmountOfPath:[volume mountPoint] at:[NSDate date]];
-  status = GWUnmountNotManaged;
+  [self letGoOfVolume:volume];
+  status = [self unmountImagesOn:volume error:message];
+  if (status == GWUnmountDone) {
+    status = [self tryUnmounting:volume steps:steps force:force error:message];
+  }
+  GWDiskReturn([volume mountPoint]);
+  if (status != GWUnmountDone) {
+    [_removals noteUnmountFailedForPath:[volume mountPoint]];
+    GWDiskTell(GWDiskStaysNotification, [volume mountPoint]);
+  }
+  return status;
+}
+
+/* This process is never what keeps the volume busy (S-PLAT-617): its
+ * windows on the volume close, its watches end, and what still reads there
+ * is waited for. */
+- (void)letGoOfVolume:(GWVolume *)volume
+{
+  NSString *path = [volume mountPoint];
+
+  GWDiskTell(GWDiskWillLeaveNotification, path);
+  GWDiskRelease(path);
+  if ([volume kind] != GWVolumeKindNetwork) {
+    GWDiskWaitUntilReleased(path, ownReadersLimit);
+  }
+}
+
+/* A disk image mounted from a file on the volume keeps the volume busy. */
+- (GWUnmountStatus)unmountImagesOn:(GWVolume *)volume error:(NSString **)message
+{
+  NSArray *points = GWMountPointsOfImagesOn([volume mountPoint]);
+
+  if ([points count] == 0) {
+    return GWUnmountDone;
+  }
+  for (GWVolume *image in [self readVolumes]) {
+    if ([points containsObject:[image mountPoint]] &&
+        ![[image mountPoint] isEqual:[volume mountPoint]]) {
+      GWUnmountStatus status = [self unmountVolume:image force:NO error:message];
+      if (status != GWUnmountDone) {
+        return status;
+      }
+    }
+  }
+  return GWUnmountDone;
+}
+
+- (GWUnmountStatus)unmountOnce:(GWVolume *)volume
+                         steps:(NSArray *)steps
+                         force:(BOOL)force
+                         error:(NSString **)message
+{
+  GWUnmountStatus status = GWUnmountNotManaged;
+
   if (![volume isFUSE]) {
     NSString *path = [volume mountPoint];
     status = [self askDiskArbitration:force ? @[ @"unmount", @"-f", path ] : @[ @"unmount", path ]
@@ -649,11 +712,121 @@ static BOOL outputSaysBusy(NSString *output)
   }
   if (status == GWUnmountNotManaged) {
     status = [self runSteps:steps error:message];
-  }
-  if (status != GWUnmountDone) {
-    [_removals noteUnmountFailedForPath:[volume mountPoint]];
+    /* The tools say "busy" in the user's language, so a failure counts as
+     * busy too when programs are found to use the volume. */
+    if (status == GWUnmountFailed && [[self usersOfPath:[volume mountPoint]] count] > 0) {
+      status = GWUnmountBusy;
+    }
   }
   return status;
+}
+
+- (GWUnmountStatus)tryUnmounting:(GWVolume *)volume
+                           steps:(NSArray *)steps
+                           force:(BOOL)force
+                           error:(NSString **)message
+{
+  NSString *path = [volume mountPoint];
+  NSDate *limit = [NSDate dateWithTimeIntervalSinceNow:ownHelpersLimit];
+  GWUnmountStatus status = [self unmountOnce:volume steps:steps force:force error:message];
+  BOOL triedAgain = NO;
+
+  /* A tool this process runs there (git, a preview's converter) is waited
+   * for, never stopped.  With no program found, one that was just closing
+   * may be gone by now: one more attempt tells. */
+  while (status == GWUnmountBusy && [limit timeIntervalSinceNow] > 0) {
+    NSArray *pids = [self usersOfPath:path];
+    if ([pids count] == 0 ? triedAgain : ![self areOwn:pids]) {
+      break;
+    }
+    triedAgain = YES;
+    [NSThread sleepForTimeInterval:busyRetryInterval];
+    status = [self unmountOnce:volume steps:steps force:force error:message];
+  }
+  if (status == GWUnmountBusy && message != NULL) {
+    *message = [self busyTextForPath:path];
+  }
+  return status;
+}
+
+#pragma mark Who uses a volume (S-PLAT-618)
+
+- (NSArray *)usersOfPath:(NSString *)path asAdministrator:(BOOL)administrator
+{
+  NSString *name = GWVolumeUsersTool(_system);
+  NSString *tool = name != nil ? _toolLocator(name) : nil;
+  NSArray *arguments = GWVolumeUsersArguments(_system, path);
+  NSString *output = nil;
+
+  if (tool == nil) {
+    return @[];
+  }
+  if (administrator) {
+    NSString *sudo = _toolLocator(@"sudo");
+    if (sudo == nil) {
+      return @[];
+    }
+    arguments = [@[ @"-A", tool ] arrayByAddingObjectsFromArray:arguments];
+    tool = sudo;
+  }
+  /* The tool fails when it may not look at every process, and still lists
+   * the others. */
+  _runner(tool, arguments, &output);
+  return GWVolumeUsersInOutput(_system, output);
+}
+
+- (NSArray *)usersOfPath:(NSString *)path
+{
+  return [self usersOfPath:path asAdministrator:NO];
+}
+
+/* Whether pids are only this process and the programs it started. */
+- (BOOL)areOwn:(NSArray *)pids
+{
+  NSSet *own = [[GWProcessTree currentTree] processesStartedBy:(int)getpid()];
+  return [[NSSet setWithArray:pids] isSubsetOfSet:own];
+}
+
+/* The files of the images the Linux kernel itself has attached: no program
+ * has those open. */
+- (NSArray *)attachedImagesOn:(NSString *)path
+{
+  NSMutableArray *names = [NSMutableArray array];
+
+  if (_system != GWSystemLinux) {
+    return names;
+  }
+  for (NSString *device in [[NSFileManager defaultManager] contentsOfDirectoryAtPath:@"/sys/block"
+                                                                               error:NULL]) {
+    NSString *file = [NSString
+        stringWithContentsOfFile:[NSString
+                                     stringWithFormat:@"/sys/block/%@/loop/backing_file", device]
+                        encoding:NSUTF8StringEncoding
+                           error:NULL];
+    file = [file stringByTrimmingCharactersInSet:[NSCharacterSet newlineCharacterSet]];
+    if (GWPathIsOnDisk(file, path)) {
+      [names addObject:[file lastPathComponent]];
+    }
+  }
+  return names;
+}
+
+- (NSString *)busyTextForPath:(NSString *)path
+{
+  NSArray *pids = [self usersOfPath:path];
+  NSArray *images = [self attachedImagesOn:path];
+  NSMutableArray *inside = [NSMutableArray array];
+
+  for (GWVolume *volume in [self readVolumes]) {
+    if (![[volume mountPoint] isEqual:path] && GWPathIsOnDisk([volume mountPoint], path)) {
+      [inside addObject:[volume name] ?: [[volume mountPoint] lastPathComponent]];
+    }
+  }
+  if ([pids count] == 0 && [images count] == 0 && [inside count] == 0) {
+    /* A program of another user: only the administrator sees its files. */
+    pids = [self usersOfPath:path asAdministrator:YES];
+  }
+  return GWVolumeBusyText([pids count] > 0 ? _programNamer(pids) : @[], images, inside);
 }
 
 - (NSArray *)ejectCommandForDisk:(NSString *)disk
@@ -723,6 +896,9 @@ static BOOL outputSaysBusy(NSString *output)
   GWUnmountStatus arbitrated = [self askDiskArbitration:@[ @"eject", disk ] error:message];
   if (arbitrated != GWUnmountNotManaged) {
     /* Refused is only noted, as below. */
+    if (arbitrated == GWUnmountBusy && message != NULL) {
+      *message = [self busyTextForPath:disk];
+    }
     return arbitrated == GWUnmountBusy ? GWUnmountBusy : GWUnmountDone;
   }
   command = [self ejectCommandForDisk:disk];
@@ -818,12 +994,25 @@ static BOOL RunsAsRoot(void)
     [arguments insertObjects:@[ _toolLocator(@"sudo"), @"-A" ]
                    atIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, 2)]];
   }
-  if (_runner([arguments objectAtIndex:0],
-              [arguments subarrayWithRange:NSMakeRange(1, [arguments count] - 1)], &output) != 0) {
+  /* The helper unmounts some disks to write the label (S-PLAT-617). */
+  if (tool->labelOffline) {
+    GWDiskRelease(mountPoint);
+    GWDiskWaitUntilReleased(mountPoint, ownReadersLimit);
+  }
+  BOOL renamed =
+      _runner([arguments objectAtIndex:0],
+              [arguments subarrayWithRange:NSMakeRange(1, [arguments count] - 1)], &output) == 0;
+  if (tool->labelOffline) {
+    GWDiskReturn(mountPoint);
+  }
+  if (!renamed) {
     [_removals noteUnmountFailedForPath:mountPoint];
     if (message != NULL) {
-      *message = [output
-          stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+      *message =
+          tool->labelOffline && [output rangeOfString:@"in use"].location != NSNotFound
+              ? [self busyTextForPath:mountPoint]
+              : [output stringByTrimmingCharactersInSet:[NSCharacterSet
+                                                            whitespaceAndNewlineCharacterSet]];
     }
     return nil;
   }

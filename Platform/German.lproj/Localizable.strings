@@ -256,9 +256,6 @@ add comments above this one
 /* File: GWVolumes.m:678 */
 /* Comment: disk rename refusal */
 "This name cannot be used for this disk." = "Dieser Name kann für dieses Medium nicht verwendet werden.";
-/* File: GWVolumes.m:185 */
-/* Comment: why a volume cannot be ejected */
-"It is in use. Close the files and programs that use it, then try again." = "Es wird verwendet. Schließen Sie die Dateien und Programme, die es verwenden, und versuchen Sie es erneut.";
 /* File: GWVolumes.m:195 */
 /* Comment: why a volume cannot be ejected */
 "The administrator password was not accepted." = "Das Administratorkennwort wurde nicht akzeptiert.";
@@ -269,3 +266,12 @@ add comments above this one
 /*** Strings from GWDiskImages.m ***/
 /* Comment: disk image failure */
 "The program %@ is needed for this, but it is not installed." = "Dafür wird das Programm %@ benötigt, es ist aber nicht installiert.";
+
+/* why a volume cannot be ejected: programs */
+"It is in use by %@. Close what is open there, then try again." = "Es wird verwendet von: %@. Schließen Sie, was dort geöffnet ist, und versuchen Sie es erneut.";
+/* why a volume cannot be ejected: images */
+"The disk image %@ on it is still open. Eject the image first, then try again." = "Das Image %@ darauf ist noch geöffnet. Werfen Sie zuerst das Image aus und versuchen Sie es erneut.";
+/* why a volume cannot be ejected: disks */
+"The disk %@ is mounted inside it. Eject that disk first, then try again." = "Das Volume %@ ist darin eingehängt. Werfen Sie zuerst dieses Volume aus und versuchen Sie es erneut.";
+/* why a volume cannot be ejected: nobody found */
+"The system says it is in use, but no program has anything open on it. Try again in a moment." = "Das System meldet, dass es verwendet wird, aber kein Programm hat dort etwas geöffnet. Versuchen Sie es gleich noch einmal.";

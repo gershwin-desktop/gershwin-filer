@@ -2096,7 +2096,7 @@ shape.
   reads the label back with blkid and the file system's own reader, and
   takes a disk through unmount, label and mount under its new folder.
 - **S-PLAT-613** A failed unmount or eject is told in one plain sentence (in
-  use, the password was not accepted, or the system could not unmount it),
+  use and by whom, S-PLAT-618, the password was not accepted, or the system could not unmount it),
   never with the output of the tools.  Dismissing the password question says
   nothing: the user already knows.  Test: unit
   `Tests/Platform/t_Volumes.m`.
@@ -2114,6 +2114,35 @@ shape.
   caller.  When the daemon ends it starts itself again, or it would silently
   stop hearing of disks.  Test: unit `Tests/Tools/t_DiskRequest.m`,
   `Tests/Platform/t_Volumes.m`; `watch` only on NextBSD, by hand.
+- **S-PLAT-617** Filer itself never keeps a disk from being unmounted.
+  Before an unmount or eject it lets go of the disk, in this order: the
+  windows that show it close (S-VIEW-439) and so does Look Inside when it
+  shows a file there; change watches on it are closed by their own streams
+  (on the BSDs a watched folder is an open one); size counts, searches and
+  thumbnails leave the disk between two files; its working folder leaves
+  it.  Then it waits until its own last descriptor on the disk is closed (at
+  most five seconds; not for network shares, which could hold the call), and
+  disk images and archives it mounted from files on the disk are unmounted.
+  A tool it runs there (git, a converter) is waited for as well, never
+  stopped.  Nothing is closed behind the back of the code that opened it.
+  When the disk stays, the watches are made again and what they missed is
+  read.  A copy, move or deletion that is not finished is not cut off: the
+  eject is refused with an alert that says so.  A disk that is unmounted to
+  write its label is let go of too, without closing windows.  Built in
+  `CoreServices/GWLeavingDisks.[hm]`, `Platform/GWVolumes.m`.  Test: unit
+  `Tests/CoreServices/t_LeavingDisks.m`, `Tests/Platform/t_Volumes.m`;
+  contract Shell/t_DiskImages.m (run by `Tests/run-disk-images.sh`).
+- **S-PLAT-618** The alert about a busy volume always names what uses it:
+  the programs, applications by their name and a program run inside one as
+  "Terminal (bash)"; else a disk image on it that is attached, or a disk
+  mounted inside it.  The system's own tool lists the processes: `find`
+  over the links of `/proc` on Linux (working folder, program, open and
+  mapped files), `fstat` on the BSDs.  Only when nothing explains it is it
+  asked again as the administrator, for programs of other users.  When the
+  system names nobody even then, the alert says that.  A failure to unmount
+  counts as busy when programs are found there, whatever language the tool
+  answers in.  Test: unit `Tests/Platform/t_VolumeUsers.m`,
+  `Tests/Platform/t_Volumes.m`; contract Shell/t_DiskImages.m.
 - **S-PLAT-614** The question "is this path on a volume that can stall"
   (asked by the stall guard for every guarded call, so for every item of a
   listing) is answered from one read of the mount table.

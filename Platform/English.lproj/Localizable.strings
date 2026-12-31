@@ -256,9 +256,6 @@ add comments above this one
 /* File: GWVolumes.m:678 */
 /* Comment: disk rename refusal */
 "This name cannot be used for this disk." = "This name cannot be used for this disk.";
-/* File: GWVolumes.m:185 */
-/* Comment: why a volume cannot be ejected */
-"It is in use. Close the files and programs that use it, then try again." = "It is in use. Close the files and programs that use it, then try again.";
 /* File: GWVolumes.m:195 */
 /* Comment: why a volume cannot be ejected */
 "The administrator password was not accepted." = "The administrator password was not accepted.";
@@ -269,3 +266,12 @@ add comments above this one
 /*** Strings from GWDiskImages.m ***/
 /* Comment: disk image failure */
 "The program %@ is needed for this, but it is not installed." = "The program %@ is needed for this, but it is not installed.";
+
+/* why a volume cannot be ejected: programs */
+"It is in use by %@. Close what is open there, then try again." = "It is in use by %@. Close what is open there, then try again.";
+/* why a volume cannot be ejected: images */
+"The disk image %@ on it is still open. Eject the image first, then try again." = "The disk image %@ on it is still open. Eject the image first, then try again.";
+/* why a volume cannot be ejected: disks */
+"The disk %@ is mounted inside it. Eject that disk first, then try again." = "The disk %@ is mounted inside it. Eject that disk first, then try again.";
+/* why a volume cannot be ejected: nobody found */
+"The system says it is in use, but no program has anything open on it. Try again in a moment." = "The system says it is in use, but no program has anything open on it. Try again in a moment.";

@@ -6,9 +6,11 @@
 /* The volume pipeline from fixture mount tables and label folders, with
  * an injected command runner: nothing is mounted or unmounted. */
 
+#import "GWVolumeUsers.h"
 #import "GWVolumes.h"
 #import "Testing.h"
 #import <AppKit/NSApplication.h>
+#import <GWCoreServices/GWLeavingDisks.h>
 #include <stdio.h>
 #include <unistd.h>
 
@@ -51,6 +53,17 @@ static NSString *Command(NSUInteger index)
 {
   return index < [commands count] ? [[commands objectAtIndex:index] componentsJoinedByString:@" "]
                                   : nil;
+}
+
+/* Whether a command run so far holds text. */
+static BOOL Ran(NSString *text)
+{
+  for (NSArray *command in commands) {
+    if ([[command componentsJoinedByString:@" "] rangeOfString:text].location != NSNotFound) {
+      return YES;
+    }
+  }
+  return NO;
 }
 
 static void Link(NSString *directory, const char *name, const char *target)
@@ -575,7 +588,7 @@ int main(void)
     [answers setObject:@[ @32, @"umount: /media/ada/DATA: target is busy." ] forKey:@"umount"];
     PASS([volumes unmountVolume:Named(list, @"/media/ada/DATA") force:NO
                           error:&message] == GWUnmountBusy &&
-             [commands count] == 1 && [message rangeOfString:@"busy"].location != NSNotFound,
+             !Ran(@"-f /media/ada/DATA") && !Ran(@"sudo -A /usr/sbin/umount"),
          "a busy volume is not forced and not retried as root");
     [commands removeAllObjects];
     [answers removeObjectForKey:@"umount"];
@@ -837,6 +850,84 @@ int main(void)
     }
     END_SET("S-DESK-043 an unmount the command line tools announce")
 
+    START_SET("a busy volume names who uses it (S-PLAT-618)")
+    list = [volumes currentVolumes];
+    [answers removeAllObjects];
+    [answers setObject:@[ @32, @"umount: target is busy" ] forKey:@"umount"];
+    [answers setObject:@[
+      @1, @"find: '/proc/1/fd': Permission denied\n/proc/2000001/cwd\n"
+          @"/proc/2000001/fd/7\n/proc/2000002/exe\n"
+    ]
+                forKey:@"find"];
+    [volumes setProgramNamer:^NSArray *(NSArray *pids) {
+      return [pids isEqual:@[ @2000001, @2000002 ]] ? @[ @"Player", @"Terminal (bash)" ] : @[];
+    }];
+    [commands removeAllObjects];
+    message = nil;
+    PASS([volumes unmountVolume:Named(list, @"/media/ada/DATA") force:NO
+                          error:&message] == GWUnmountBusy &&
+             [message isEqual:@"It is in use by Player, Terminal (bash). Close what is open there, "
+                              @"then try again."],
+         "every program, once, and not the tool's own words");
+    PASS(!Ran(@"sudo"), "without asking for a password");
+    [answers setObject:@[ @32, @"umount: Ziel wird gerade benutzt" ] forKey:@"umount"];
+    [answers setObject:@[ @32, @"umount: Ziel wird gerade benutzt" ] forKey:@"sudo"];
+    PASS([volumes unmountVolume:Named(list, @"/media/ada/DATA") force:NO
+                          error:&message] == GWUnmountBusy &&
+             [message rangeOfString:@"Player"].location != NSNotFound,
+         "also when the system answers in another language");
+    [answers setObject:@[ @32, @"umount: target is busy" ] forKey:@"umount"];
+    [answers setObject:@[ @1, @"" ] forKey:@"find"];
+    [answers setObject:@[ @0, @"/proc/2000001/cwd\n/proc/2000002/cwd\n" ] forKey:@"sudo"];
+    [volumes unmountVolume:Named(list, @"/media/ada/DATA") force:NO error:&message];
+    PASS([message rangeOfString:@"Player"].location != NSNotFound,
+         "a program of another user is found as the administrator");
+    [answers setObject:@[ @1, @"" ] forKey:@"sudo"];
+    [volumes unmountVolume:Named(list, @"/media/ada/DATA") force:NO error:&message];
+    PASS([message rangeOfString:@"no program"].location != NSNotFound,
+         "a system that names nobody is said to");
+    [volumes setProgramNamer:^NSArray *(NSArray *pids) {
+      return GWProgramTitles(pids);
+    }];
+    END_SET("a busy volume names who uses it (S-PLAT-618)")
+
+    START_SET("letting go before an unmount (S-PLAT-617)")
+    {
+      NSMutableArray *told = [NSMutableArray array];
+      NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+      NSMutableArray *observers = [NSMutableArray array];
+      for (NSString *name in @[ GWDiskWillLeaveNotification, GWDiskStaysNotification ]) {
+        [observers addObject:[center addObserverForName:name
+                                                 object:nil
+                                                  queue:nil
+                                             usingBlock:^(NSNotification *note) {
+                                               [told addObject:name];
+                                               [told addObject:[[note userInfo]
+                                                                   objectForKey:GWDiskPathKey]];
+                                             }]];
+      }
+      list = [volumes currentVolumes];
+      [answers removeAllObjects];
+      [volumes unmountVolume:Named(list, @"/media/ada/DATA") force:NO error:&message];
+      NSArray *one = @[ GWDiskWillLeaveNotification, @"/media/ada/DATA" ];
+      PASS([told isEqual:one] && !GWDiskIsLeaving(@"/media/ada/DATA"),
+           "the application is told first, and once when the disk went");
+      [told removeAllObjects];
+      [answers setObject:@[ @1, @"refused" ] forKey:@"umount"];
+      [answers setObject:@[ @1, @"refused" ] forKey:@"sudo"];
+      [volumes unmountVolume:Named(list, @"/media/ada/DATA") force:NO error:&message];
+      NSArray *both = @[
+        GWDiskWillLeaveNotification, @"/media/ada/DATA", GWDiskStaysNotification, @"/media/ada/DATA"
+      ];
+      PASS([told isEqual:both] && !GWDiskIsLeaving(@"/media/ada/DATA"),
+           "and that the disk stays when it did not");
+      [answers removeAllObjects];
+      for (id observer in observers) {
+        [center removeObserver:observer];
+      }
+    }
+    END_SET("letting go before an unmount (S-PLAT-617)")
+
     START_SET("what the unmount tools answer (S-PLAT-606)")
     list = [volumes currentVolumes];
     [answers removeAllObjects];
@@ -855,7 +946,7 @@ int main(void)
     [answers setObject:@[ @4, @"" ] forKey:@"umount"];
     PASS([volumes unmountVolume:Named(list, @"/media/ada/DATA") force:NO
                           error:&message] == GWUnmountBusy &&
-             [commands count] == 1,
+             !Ran(@"-f /media/ada/DATA"),
          "status 4 is a busy volume: the call fails and nothing is forced");
     [answers removeAllObjects];
     END_SET("what the unmount tools answer (S-PLAT-606)")
@@ -908,8 +999,8 @@ int main(void)
              isEqual:@"The administrator password was not accepted."],
          "a wrong password");
     PASS([GWEjectFailureText(GWUnmountBusy, @"umount: /media/x: target is busy.")
-             isEqual:@"It is in use. Close the files and programs that use it, then try again."],
-         "a busy volume");
+             isEqual:@"umount: /media/x: target is busy."],
+         "a busy volume: the message, which names who uses it");
     PASS([GWEjectFailureText(GWUnmountFailed, @"SudoAskPass[2] Eau+Behaviors.m: 27")
              isEqual:@"The system could not unmount it."],
          "never the tool's own output");

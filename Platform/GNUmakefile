@@ -22,6 +22,7 @@ GWPlatform_HEADER_FILES = \
 	GWMonitors.h \
 	GWApplicationWindows.h \
 	GWVolumes.h \
+	GWVolumeUsers.h \
 	GWFileSystemTools.h \
 	GWServices.h
 
@@ -33,6 +34,7 @@ GWPlatform_OBJC_FILES = \
 	GWProcessTree.m \
 	GWMountTable.m \
 	GWVolumes.m \
+	GWVolumeUsers.m \
 	GWServices.m \
 	GWFileManagerBus.m \
 	GWBusConnection.m

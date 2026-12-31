@@ -212,7 +212,8 @@ typedef NS_ENUM(NSInteger, GWUnmountStatus) {
 };
 
 /* The sentence an alert shows for a failed unmount or eject, from the
- * status and the message of the call, never the tool's raw output; nil when
+ * status and the message of the call (for a busy volume that is already the
+ * sentence that names who uses it, S-PLAT-618), never the tool's raw output; nil when
  * the user dismissed the password question, which needs no report
  * (S-PLAT-613). */
 NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message);
@@ -229,6 +230,8 @@ typedef int (^GWCommandRunner)(NSString *tool, NSArray *arguments, NSString **ou
 
 /* Defaults run the tool and wait; tests inject their own. */
 @property (nonatomic, copy) GWCommandRunner runner;
+/* Names the programs of process numbers; defaults to GWProgramTitles. */
+@property (nonatomic, copy) NSArray * (^programNamer)(NSArray *pids);
 /* Answers the absolute path of a system tool or nil; defaults to the
  * system's own directories only (S-PLAT-611). */
 @property (nonatomic, copy) NSString * (^toolLocator)(NSString *name);
@@ -255,8 +258,15 @@ typedef int (^GWCommandRunner)(NSString *tool, NSArray *arguments, NSString **ou
 @property (nonatomic, readonly, copy) NSString *watchMechanism;
 
 /* S-PLAT-606: the least forceful route first; busy is never forced unless
- * force is YES; a lazy unmount is never used. */
+ * force is YES; a lazy unmount is never used.  This process lets go of the
+ * volume first (S-PLAT-617), and disk images it mounted from files on it are
+ * unmounted.  The message of a busy volume names who uses it.  Blocks for
+ * seconds: run it off the main thread where that matters. */
 - (GWUnmountStatus)unmountVolume:(GWVolume *)volume force:(BOOL)force error:(NSString **)message;
+/* Names what keeps the disk at path busy, for an alert (S-PLAT-618).  Asks
+ * for the administrator's password only when the user's own programs do not
+ * explain it. */
+- (NSString *)busyTextForPath:(NSString *)path;
 /* S-PLAT-607: unmounts every volume of the whole disk, then ejects it.  A
  * disk that refuses the eject itself afterwards is a success; the reason
  * goes to message. */

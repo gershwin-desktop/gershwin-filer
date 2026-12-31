@@ -17,6 +17,11 @@
  * extension: iso, img, dmg, squashfs, sqfs. */
 BOOL GWIsAttachableImagePath(NSString *path);
 
+/* Where this process mounted the images and archives whose files lie on the
+ * disk at mountPoint: they keep it busy, so they are ejected first
+ * (S-PLAT-617).  Some may have been unmounted since. */
+NSArray *GWMountPointsOfImagesOn(NSString *mountPoint);
+
 @interface GWDiskImageAttacher : NSObject
 
 /* As GWVolumes: tools are run, found and the table read through these. */
