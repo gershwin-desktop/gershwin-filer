@@ -12,6 +12,7 @@
 #import "GWViewerEffects.h"
 #import "GWViewerWindowRules.h"
 #import "GWWindowPlace.h"
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <GWPlatform/GWPlatform.h>
 
 static NSString *const FrameSizeKey = @"GWLookInsideFrameSize";
@@ -268,6 +269,19 @@ static GWLookInsidePanel *SharedPanel;
   /* Opened but still waiting for its first preview counts as open, so the
    * same key closes it again. */
   return _open && ([[self window] isVisible] || _mapPending);
+}
+
++ (void)closeIfShowingDisk:(NSString *)mountPoint
+{
+  if (![self sharedPreviewPanelExists]) {
+    return;
+  }
+  GWLookInsidePanel *panel = [self sharedPreviewPanel];
+  NSInteger shown = panel->_currentPreviewItemIndex;
+  if ([panel isOpen] && shown < [panel itemCount] &&
+      GWPathIsOnDisk([panel itemAtIndex:shown], mountPoint)) {
+    [[panel window] close];
+  }
 }
 
 - (NSInteger)itemCount

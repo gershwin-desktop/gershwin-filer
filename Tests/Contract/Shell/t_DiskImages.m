@@ -888,6 +888,78 @@ int main(void)
       }
   END_SET("a writable disk ejects by every route and the sidebar follows it")
 
+  START_SET("ejecting a disk a program uses")
+    NSString *disk = [env objectForKey: @"WTP_DISK_VOLUME"];
+    NSString *name = [disk lastPathComponent];
+    NSString *inner = [disk stringByAppendingPathComponent: @"inner"];
+    NSTask *user = [[NSTask new] autorelease];
+    NSNumber *side;
+    NSArray *rows, *left;
+    NSString *said;
+    BOOL ejecting = NO, listed = NO;
+    NSUInteger k;
+
+    if (!ready || disk == nil || MountLine(disk) == nil)
+      {
+        SKIP("no application or no disk (see the first set)")
+      }
+    [fm createDirectoryAtPath: inner withIntermediateDirectories: YES attributes: nil error: NULL];
+    WaitItem(client, dn, name, YES, 15.0);
+    side = [[client.app openFolder: ShHome() newBrowser: YES] objectForKey: WTPKeyWindow];
+    [client.app openFolder: inner newBrowser: YES];
+    PASS(ShViewerFor(client, inner, 10.0) != nil, "a window shows a folder on the disk")
+    [client waitUntilIdle: 10.0];
+    /* Its working folder is on the disk, as a shell's in a terminal. */
+    [user setLaunchPath: @"/bin/sleep"];
+    [user setArguments: [NSArray arrayWithObject: @"120"]];
+    [user setCurrentDirectoryPath: inner];
+    [user launch];
+    [NSThread sleepForTimeInterval: 0.5];
+    PASS(Eject(client, dn, name, @"context"), "Eject is chosen")
+    for (k = 0; k < 100 && [[ShWindows(client) valueForKey: WTPWindowModal]
+                              containsObject: [NSNumber numberWithBool: YES]] == NO; k++)
+      {
+        [NSThread sleepForTimeInterval: 0.1];
+      }
+    Shot(@"disk-in-use");
+    said = ShSh(@"grep -ah 'EauAlertPanel runModal' "
+                @"\"$CONTRACT_KEEP\"/Contract-Shell*app.log | tail -n 1", NULL);
+    if ([said length] > 0)
+      {
+        WTP_RULE_HOLDS([said rangeOfString: @"sleep"].location != NSNotFound,
+                       "S-PLAT-618", "the alert names the program that uses the disk (%s)",
+                       WTPStr(said));
+      }
+    PASS(AnswerAlerts(client, 5.0), "an alert says that the disk could not be ejected")
+    PASS(MountLine(disk) != nil, "the disk is not forced out")
+    left = WaitViewersGone(client, disk, 5.0);
+    PASS([left count] == 0, "S-VIEW-439 the window on the disk was closed first (%s)",
+         WTPStr([left valueForKey: WTPWindowPath]))
+    rows = ShPlain([client.app sidebarRowsInWindow: side]);
+    for (k = 0; k < [rows count]; k++)
+      {
+        if ([[[rows objectAtIndex: k] objectForKey: WTPSidebarPath] isEqual: disk])
+          {
+            listed = YES;
+            ejecting = [[[rows objectAtIndex: k] objectForKey: WTPSidebarEjecting] boolValue];
+          }
+      }
+    PASS(listed && !ejecting, "S-VIEW-372 its row has the eject button back")
+    [user terminate];
+    [user waitUntilExit];
+    /* Filer's own window, watches and readers never keep it (S-PLAT-617). */
+    [client.app openFolder: inner newBrowser: YES];
+    ShViewerFor(client, inner, 10.0);
+    Eject(client, dn, name, @"context");
+    PASS(WaitUnmounted(disk, 15.0), "S-PLAT-617 it ejects once the program is gone, though a window "
+                                    "shows a folder on it")
+    PASS(!AnswerAlerts(client, 1.0), "and raises no alert")
+    [client.app closeWindow: side];
+    [client waitUntilIdle: 10.0];
+    ShSh([NSString stringWithFormat: @"mount '%@'", disk], NULL);
+    [fm removeItemAtPath: inner error: NULL];
+  END_SET("ejecting a disk a program uses")
+
   if (ready)
     {
       ShCloseViewersUnder(client, @"/");

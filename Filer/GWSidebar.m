@@ -16,6 +16,7 @@
 #import <GWCore/GWPreferencesDescriptions.h>
 #import <GWCore/GWSettings.h>
 #import <GWCore/GWStallGuard.h>
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <GWCoreServices/GWPaths.h>
 #import <GWPlatform/GWNetwork.h>
 #import <GWPlatform/GWVolumes.h>
@@ -400,6 +401,18 @@ static void FillTriangle(NSRect box, BOOL open)
 
 #pragma mark - Sidebar
 
+/* The rows whose disk or server is on its way out: they show a spinner in
+ * place of the eject button (S-VIEW-372).  One set for all sidebars, used
+ * on the main thread only. */
+static NSMutableSet *EjectingPaths(void)
+{
+  static NSMutableSet *paths;
+  if (paths == nil) {
+    paths = [[NSMutableSet alloc] init];
+  }
+  return paths;
+}
+
 @implementation GWSidebar {
   /* Shown rows top to bottom; a section title row has "section". */
   NSArray *_rows;
@@ -407,6 +420,8 @@ static void FillTriangle(NSRect box, BOOL open)
   NSMutableSet *_folded;
   /* The place a drag is over. */
   NSString *_dropPath;
+  /* Path of a row -> the spinner in the place of its eject button. */
+  NSDictionary *_spinners;
 }
 
 static NSMutableSet *FoldedSections(void)
@@ -434,6 +449,16 @@ static NSMutableSet *FoldedSections(void)
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(rebuildFromNotification:)
                                                  name:GWSidebarVolumesDidChangeNotification
+                                               object:nil];
+    /* From the first step of an unmount until the disk is gone, or until it
+     * is known to stay (S-VIEW-372). */
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(diskWillLeave:)
+                                                 name:GWDiskWillLeaveNotification
+                                               object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(diskStays:)
+                                                 name:GWDiskStaysNotification
                                                object:nil];
     /* S-NET-114: servers come and go as discovery finds them. */
     [[NSNotificationCenter defaultCenter] addObserver:self
@@ -464,6 +489,58 @@ static NSMutableSet *FoldedSections(void)
   return YES;
 }
 
+- (void)diskWillLeave:(NSNotification *)notification
+{
+  [EjectingPaths() addObject:[[notification userInfo] objectForKey:GWDiskPathKey]];
+  [self placeSpinners];
+}
+
+- (void)diskStays:(NSNotification *)notification
+{
+  [EjectingPaths() removeObject:[[notification userInfo] objectForKey:GWDiskPathKey]];
+  [self placeSpinners];
+}
+
+- (BOOL)isEjectingRow:(NSDictionary *)row
+{
+  return [[row objectForKey:@"eject"] boolValue] &&
+         [EjectingPaths() containsObject:[row objectForKey:@"path"]];
+}
+
+/* One spinner in the place of each eject button whose disk is leaving. */
+- (void)placeSpinners
+{
+  NSMutableDictionary *kept = [NSMutableDictionary dictionary];
+  for (NSUInteger i = 0; i < [_rows count]; i++) {
+    NSDictionary *row = [_rows objectAtIndex:i];
+    if (![self isEjectingRow:row]) {
+      continue;
+    }
+    NSString *path = [row objectForKey:@"path"];
+    NSProgressIndicator *spinner = [_spinners objectForKey:path];
+    if (spinner == nil) {
+      spinner = [[NSProgressIndicator alloc] initWithFrame:NSZeroRect];
+      [spinner setStyle:NSProgressIndicatorSpinningStyle];
+      [spinner setControlSize:NSSmallControlSize];
+      [spinner setIndeterminate:YES];
+      [spinner setAutoresizingMask:NSViewMinXMargin];
+      [self addSubview:spinner];
+      [spinner startAnimation:nil];
+    }
+    [spinner setFrame:[self ejectRectInRow:i]];
+    [kept setObject:spinner forKey:path];
+  }
+  for (NSString *path in _spinners) {
+    if ([kept objectForKey:path] == nil) {
+      NSProgressIndicator *spinner = [_spinners objectForKey:path];
+      [spinner stopAnimation:nil];
+      [spinner removeFromSuperview];
+    }
+  }
+  _spinners = kept;
+  [self setNeedsDisplay:YES];
+}
+
 - (void)rebuildFromNotification:(NSNotification *)notification
 {
   [self rebuild];
@@ -488,8 +565,14 @@ static NSMutableSet *FoldedSections(void)
 - (void)rebuild
 {
   NSMutableArray *rows = [NSMutableArray array];
+  NSMutableSet *listed = [NSMutableSet set];
   for (NSDictionary *section in GWSidebarSections()) {
     NSString *title = [section objectForKey:@"title"];
+    for (NSDictionary *row in [section objectForKey:@"rows"]) {
+      if ([row objectForKey:@"path"] != nil) {
+        [listed addObject:[row objectForKey:@"path"]];
+      }
+    }
     [rows addObject:@{ @"title" : title, @"section" : @YES }];
     if (![_folded containsObject:title]) {
       for (NSDictionary *row in [section objectForKey:@"rows"]) {
@@ -506,7 +589,13 @@ static NSMutableSet *FoldedSections(void)
     }
   }
   _rows = rows;
-  [self setNeedsDisplay:YES];
+  /* A disk that is gone starts anew when it is mounted again. */
+  for (NSString *path in [EjectingPaths() allObjects]) {
+    if (![listed containsObject:path] && !GWDiskIsLeaving(path)) {
+      [EjectingPaths() removeObject:path];
+    }
+  }
+  [self placeSpinners];
 }
 
 - (void)setHighlightedPath:(NSString *)path
@@ -566,6 +655,10 @@ static NSMutableSet *FoldedSections(void)
   else if ([[row objectForKey:@"eject"] boolValue] &&
            NSPointInRect([self convertPoint:[event locationInWindow] fromView:nil],
                          [self ejectRectInRow:[self rowIndex:row]])) {
+    /* Pressed again while it leaves: once is enough. */
+    if ([self isEjectingRow:row]) {
+      return;
+    }
     [[NSNotificationCenter defaultCenter]
         postNotificationName:[row objectForKey:@"server"] != nil
                                  ? GWSidebarServerEjectRequestNotification
@@ -665,6 +758,7 @@ static NSMutableSet *FoldedSections(void)
       [d setObject:[row objectForKey:@"path"] forKey:@"path"];
     }
     [d setObject:@([[row objectForKey:@"eject"] boolValue]) forKey:@"eject"];
+    [d setObject:@([self isEjectingRow:row]) forKey:@"ejecting"];
     [descriptions addObject:d];
   }
   return descriptions;
@@ -715,7 +809,7 @@ static NSMutableSet *FoldedSections(void)
     [title drawInRect:NSMakeRect(RowTitleX, NSMidY(box) - size.height / 2, titleRight - RowTitleX,
                                  size.height)
         withAttributes:plain];
-    if (ejectable) {
+    if (ejectable && ![self isEjectingRow:row]) {
       GWDrawImageUpright([NSImage imageNamed:@"GWToolbarEject"], [self ejectRectInRow:i], 1.0);
     }
   }

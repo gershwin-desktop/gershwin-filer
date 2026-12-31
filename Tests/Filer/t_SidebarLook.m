@@ -13,7 +13,9 @@
 #import "GWSidebar.h"
 #import "Testing.h"
 #import <GNUstepGUI/GSTheme.h>
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <GWPlatform/GWPlatform.h>
+#import <objc/runtime.h>
 
 /* What GWSidebar.m takes from the rest of the application: no searches
  * are saved, and items draw no picture of their own. */
@@ -68,6 +70,45 @@ static NSMutableArray *badgeCalls;
                                                    (int)flipped]];
 }
 @end
+
+/* A system with one stick, or none once it is unplugged. */
+static BOOL stickThere;
+
+static id StandInVolumes(id self, SEL _cmd)
+{
+  GWVolumeClassifier *rules =
+      [[[GWVolumeClassifier alloc] initWithSystem:GWSystemLinux
+                                             user:NSUserName()
+                                 labelDirectories:[NSArray array]] autorelease];
+  GWVolumes *volumes = [[[GWVolumes alloc] initWithSystem:GWSystemLinux
+                                               classifier:rules] autorelease];
+  NSString *table =
+      [NSString stringWithFormat:@"/dev/sda1 / ext4 rw 0 0\n%@",
+                                 stickThere ? @"/dev/sdb1 /media/STICK vfat rw 0 0\n" : @""];
+  [volumes setTableReader:^NSArray * {
+    return [GWMountEntry entriesFromTable:table];
+  }];
+  return volumes;
+}
+
+static BOOL IsEjecting(GWSidebar *sidebar)
+{
+  for (NSDictionary *row in [sidebar rowDescriptions]) {
+    if ([[row objectForKey:@"path"] isEqual:@"/media/STICK"]) {
+      return [[row objectForKey:@"ejecting"] boolValue];
+    }
+  }
+  return NO;
+}
+
+static NSUInteger SpinnersIn(NSView *view)
+{
+  NSUInteger count = 0;
+  for (NSView *part in [view subviews]) {
+    count += [part isKindOfClass:[NSProgressIndicator class]] ? 1 : 0;
+  }
+  return count;
+}
 
 static NSDictionary *Section(NSArray *sections, NSString *title)
 {
@@ -455,6 +496,39 @@ int main(void)
            GWUserVolumeOfPath(@"/media/ada/STICKY", volumes) == nil,
        "the startup disk is no such volume, nor a folder with a longer name");
   END_SET("S-VIEW-346 the volume a path is on")
+
+  START_SET("S-VIEW-372 a spinner while a disk is ejected")
+  if (!StartApplicationServer()) {
+    SKIP("no Xvfb could start")
+  }
+  Method real = class_getClassMethod([GWVolumes class], @selector(systemVolumes));
+  method_setImplementation(real, (IMP)StandInVolumes);
+  stickThere = YES;
+  GWSidebar *sidebar = [[[GWSidebar alloc] initWithFrame:NSMakeRect(0, 0, 166, 400)] autorelease];
+  BOOL listed = [[[sidebar rowDescriptions] valueForKey:@"path"] containsObject:@"/media/STICK"];
+  PASS(listed && !IsEjecting(sidebar) && SpinnersIn(sidebar) == 0,
+       "a disk at rest has its eject button");
+  GWDiskTell(GWDiskWillLeaveNotification, @"/media/STICK");
+  PASS(IsEjecting(sidebar) && SpinnersIn(sidebar) == 1,
+       "a spinner takes its place from the first step on");
+  GWSidebar *second = [[[GWSidebar alloc] initWithFrame:NSMakeRect(0, 0, 166, 400)] autorelease];
+  PASS(SpinnersIn(second) == 1, "in a window opened meanwhile too");
+  [[NSNotificationCenter defaultCenter] postNotificationName:GWSidebarVolumesDidChangeNotification
+                                                      object:nil];
+  PASS(IsEjecting(sidebar) && SpinnersIn(sidebar) == 1, "another disk's coming does not end it");
+  GWDiskTell(GWDiskStaysNotification, @"/media/STICK");
+  PASS(!IsEjecting(sidebar) && SpinnersIn(sidebar) == 0 && SpinnersIn(second) == 0,
+       "the eject button is back when the disk stays");
+  GWDiskTell(GWDiskWillLeaveNotification, @"/media/STICK");
+  stickThere = NO;
+  [[NSNotificationCenter defaultCenter] postNotificationName:GWSidebarVolumesDidChangeNotification
+                                                      object:nil];
+  PASS(SpinnersIn(sidebar) == 0, "it goes with the disk");
+  stickThere = YES;
+  [[NSNotificationCenter defaultCenter] postNotificationName:GWSidebarVolumesDidChangeNotification
+                                                      object:nil];
+  PASS(!IsEjecting(sidebar), "a disk mounted again starts with its eject button");
+  END_SET("S-VIEW-372 a spinner while a disk is ejected")
 
   [pool release];
   return 0;

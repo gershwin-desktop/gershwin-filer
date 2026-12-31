@@ -94,7 +94,8 @@ BOOL GWSidebarRowShows(NSString *rowPath, NSString *shownPath);
 @property (nonatomic, weak) id<GWPathTarget> target;
 @property (nonatomic, copy) NSString *highlightedPath;
 /* The rows shown, top down, without the section titles: "section" (its
- * title), "title", "path" (none for a search) and "eject" (YES or NO). */
+ * title), "title", "path" (none for a search), "eject" (YES or
+ * NO) and "ejecting" (YES while a spinner stands in for the button). */
 - (NSArray *)rowDescriptions;
 @end
 

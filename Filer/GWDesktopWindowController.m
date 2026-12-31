@@ -29,6 +29,7 @@
 #import "GWViewerWindowRules.h"
 #import "GWVolumePictures.h"
 #import <GNUstepGUI/GSTheme.h>
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <GWPlatform/GWPlatform.h>
 
 #include <unistd.h>
@@ -1241,7 +1242,17 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
       continue;
     }
     GWVolume *volume = [_volumes volumeAtPath:path];
-    if (volume != nil) {
+    if (volume != nil && !GWDiskIsLeaving(path)) {
+      /* Its own work there is not cut off (S-PLAT-617). */
+      if ([GWOperations hasWorkOnDisk:path]) {
+        [self ejectFailed:@{
+          @"name" : volume.name ?: @"",
+          @"message" : GWLocalized(@"Filer is still copying, moving or deleting files there. Wait "
+                                   @"until it has finished or stop it, then try again.",
+                                   @"why a disk cannot be ejected")
+        }];
+        continue;
+      }
       [NSThread detachNewThreadSelector:@selector(ejectInBackground:)
                                toTarget:self
                              withObject:volume];
@@ -1269,9 +1280,11 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   /* Queued, not run from this main thread performer: a modal loop started
    * here can open while the main thread waits for a Distributed Objects
    * reply, and holds that reply back until the alert is closed. */
-  [GWOperationsQuestion tellTitle:[NSString stringWithFormat:@"\"%@\" could not be ejected.",
-                                                             [result objectForKey:@"name"]]
-                             text:[result objectForKey:@"message"]];
+  [GWOperationsQuestion
+      tellTitle:[NSString
+                    stringWithFormat:GWLocalized(@"\"%@\" could not be ejected.", @"alert title"),
+                                     [result objectForKey:@"name"]]
+           text:[result objectForKey:@"message"]];
 }
 
 - (void)changeDesktopBackground:(id)sender

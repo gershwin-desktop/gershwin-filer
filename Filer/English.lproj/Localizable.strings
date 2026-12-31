@@ -2295,3 +2295,8 @@ add comments above this one
 /* File: GWPreferencesWindow.m */
 /* Comment: Preferences */
 "Color:" = "Color:";
+
+/* alert title */
+"\"%@\" could not be ejected." = "\"%@\" could not be ejected.";
+/* why a disk cannot be ejected */
+"Filer is still copying, moving or deleting files there. Wait until it has finished or stop it, then try again." = "Filer is still copying, moving or deleting files there. Wait until it has finished or stop it, then try again.";

@@ -12,10 +12,12 @@
 #import "GWLocalization.h"
 #import "GWNetworkHeader.h"
 #import "GWNetworkPictures.h"
+#import "GWOperationsQuestion.h"
 #import "GWPanelMetrics.h"
 #import "GWServerStore.h"
 #import "GWSidebar.h"
 
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <GWPlatform/GWPlatform.h>
 
 /* S-NET-002: discovery waits for the session's windows. */
@@ -812,15 +814,20 @@ static BOOL RunDialog(NSString *title, NSArray *controls, NSString *action, CGFl
   NSArray *points = [self mountPointsOfServer:server];
   [Mounts removeObjectForKey:server];
   if ([points count] > 0) {
-    [NSThread detachNewThreadSelector:@selector(unmount:) toTarget:self withObject:points];
+    /* The server's row shows that it is on its way (S-VIEW-372). */
+    GWDiskTell(GWDiskWillLeaveNotification, server);
+    [NSThread detachNewThreadSelector:@selector(unmount:)
+                             toTarget:self
+                           withObject:@{ @"points" : points, @"server" : server }];
   }
 }
 
 /* On a worker: an unmount of a share that stopped answering can wait. */
-+ (void)unmount:(NSArray *)points
++ (void)unmount:(NSDictionary *)request
 {
   @autoreleasepool {
-    for (NSString *point in points) {
+    NSArray *failed = nil; /* name and reason */
+    for (NSString *point in [request objectForKey:@"points"]) {
       NSString *mount = point;
       /* An smbnetfs share is a folder inside the server's mount. */
       for (GWVolume *volume in [[GWVolumes systemVolumes] currentVolumes]) {
@@ -828,17 +835,40 @@ static BOOL RunDialog(NSString *title, NSArray *controls, NSString *action, CGFl
           mount = volume.mountPoint;
         }
       }
-      [[self mounter] unmountPath:mount error:NULL];
+      GWDiskTell(GWDiskWillLeaveNotification, mount);
+      GWDiskRelease(mount);
+      BOOL done = [[self mounter] unmountPath:mount error:NULL];
+      GWDiskReturn(mount);
+      if (!done) {
+        failed = [NSArray arrayWithObjects:[mount lastPathComponent],
+                                           [[GWVolumes systemVolumes] busyTextForPath:mount], nil];
+        GWDiskTell(GWDiskStaysNotification, mount);
+      }
+    }
+    if (failed != nil) {
+      [self performSelectorOnMainThread:@selector(unmountFailed:)
+                             withObject:failed
+                          waitUntilDone:NO];
     }
     [self performSelectorOnMainThread:@selector(unmounted:)
-                           withObject:nil
+                           withObject:[request objectForKey:@"server"]
                         waitUntilDone:NO
                                 modes:@[ NSDefaultRunLoopMode, NSModalPanelRunLoopMode ]];
   }
 }
 
-+ (void)unmounted:(id)unused
++ (void)unmountFailed:(NSArray *)failed
 {
+  [GWOperationsQuestion
+      tellTitle:[NSString
+                    stringWithFormat:GWLocalized(@"\"%@\" could not be ejected.", @"alert title"),
+                                     [failed objectAtIndex:0]]
+           text:[failed objectAtIndex:1]];
+}
+
++ (void)unmounted:(NSString *)server
+{
+  GWDiskTell(GWDiskStaysNotification, server);
   [[NSNotificationCenter defaultCenter] postNotificationName:GWNetworkHostsDidChangeNotification
                                                       object:nil];
 }

@@ -42,6 +42,7 @@
 #import "GWViewerEffects.h"
 #import "GWViewerWindowRules.h"
 #import <GWCore/GWStallGuard.h>
+#import <GWCoreServices/GWLeavingDisks.h>
 #import <GWPlatform/GWIdleHeapTrim.h>
 #import <GWPlatform/GWVolumes.h>
 #import <GWPlatform/GWWindowServer.h>
@@ -285,6 +286,10 @@ static void CreateStandardFolders(void)
   [[NSNotificationCenter defaultCenter] addObserver:self
                                            selector:@selector(volumesChanged:)
                                                name:GWSidebarVolumesDidChangeNotification
+                                             object:nil];
+  [[NSNotificationCenter defaultCenter] addObserver:self
+                                           selector:@selector(diskWillLeave:)
+                                               name:GWDiskWillLeaveNotification
                                              object:nil];
 
   if ([[[NSProcessInfo processInfo] arguments] containsObject:@"-d"]) {
@@ -579,6 +584,20 @@ static void GWTakeOffForReplacement(GWViewerWindowController *viewer)
 {
   [_focusOrder removeObjectIdenticalTo:viewer];
   [_focusOrder insertObject:viewer atIndex:0];
+}
+
+/* A disk about to be unmounted: the windows that show it or a folder on it
+ * close first, and so does Look Inside when it shows a file there
+ * (S-VIEW-439).  They stay closed when the disk stays after all. */
+- (void)diskWillLeave:(NSNotification *)note
+{
+  NSString *disk = [[note userInfo] objectForKey:GWDiskPathKey];
+  for (GWViewerWindowController *viewer in [_viewers copy]) {
+    if (GWPathIsOnDisk(viewer.path, disk)) {
+      [[viewer window] close];
+    }
+  }
+  [GWLookInsidePanel closeIfShowingDisk:disk];
 }
 
 /* A volume that went takes the windows that show it or anything on it

@@ -1156,7 +1156,9 @@ is persisted; everything else is shared.
   such as one under `/mnt` is on the desktop only.  An ejectable disk or image has a small eject
   glyph (`GWToolbarEject.tiff`) at the right end of its row; pressing it
   ejects the disk exactly as Eject on the disk's desktop icon does
-  (S-DESK-035).  Cards: none (screenshots of the earlier Workspace).  Test: unit
+  (S-DESK-035).  From then until the disk is gone a spinner stands in the
+  glyph's place, in every window; when the disk could not be unmounted the
+  glyph is back.  A server in SHARED does the same.  Cards: none (screenshots of the earlier Workspace).  Test: unit
   `Tests/Filer/t_SidebarLook.m`, `Tests/Platform/t_Volumes.m`;
   contract Shell/t_DiskImages.m (run by `Tests/run-disk-images.sh`).
 - **S-VIEW-373** A browsing window keeps its view (icons, list, columns, Item
@@ -1641,6 +1643,9 @@ is persisted; everything else is shared.
   (performance).  Test: unit `Tests/Filer/t_IconLayoutVirtual.m`
   (the pixels after each of 40 scroll steps against a painting of the whole
   view; the strip above a selected icon).
+- **S-VIEW-439** The windows that show a disk or a folder on it close before
+  the disk is unmounted, and stay closed when it could not be.  Test:
+  contract Shell/t_DiskImages.m (run by `Tests/run-disk-images.sh`).
 
 ### 4.7 Item Flow
 

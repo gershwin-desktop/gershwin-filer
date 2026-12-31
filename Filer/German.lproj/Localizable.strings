@@ -2293,3 +2293,8 @@ add comments above this one
 /* File: GWPreferencesWindow.m */
 /* Comment: Preferences */
 "Color:" = "Farbe:";
+
+/* alert title */
+"\"%@\" could not be ejected." = "„%@“ konnte nicht ausgeworfen werden.";
+/* why a disk cannot be ejected */
+"Filer is still copying, moving or deleting files there. Wait until it has finished or stop it, then try again." = "Filer kopiert, bewegt oder löscht dort noch Dateien. Warten Sie, bis der Vorgang beendet ist, oder stoppen Sie ihn, und versuchen Sie es erneut.";

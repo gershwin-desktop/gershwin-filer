@@ -9,6 +9,7 @@
 #import "GWOperationsProgress.h"
 #import "GWOperationsQuestion.h"
 #import "GWRequestServices.h"
+#import <GWCoreServices/GWLeavingDisks.h>
 
 #include <sys/stat.h>
 #include <unistd.h>
@@ -194,6 +195,17 @@ NSString *const GWOperationsActivityNotification = @"GWOperationsActivity";
   /* Commands that still look at the disks before they start anything. */
   NSUInteger _looking;
   GWLowDiskWatch *_startupDisk;
+}
+
++ (BOOL)hasWorkOnDisk:(NSString *)mountPoint
+{
+  for (GWOperation *operation in [GWOperationQueue sharedQueue].operations) {
+    if (GWPathIsOnDisk(operation.request.source, mountPoint) ||
+        GWPathIsOnDisk(operation.request.destination, mountPoint)) {
+      return YES;
+    }
+  }
+  return NO;
 }
 
 + (instancetype)sharedOperations

@@ -122,6 +122,7 @@
 #define WTPSidebarTitle @"title"      /* as shown */
 #define WTPSidebarPath @"path"        /* the place it shows, absent for a search */
 #define WTPSidebarEject @"eject"      /* BOOL: has an eject button */
+#define WTPSidebarEjecting @"ejecting" /* BOOL: a spinner stands in for it */
 
 /* Column description keys (-columnsInWindow:). */
 #define WTPColumnPath @"path"         /* folder listed, or the item previewed */

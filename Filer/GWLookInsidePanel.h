@@ -25,6 +25,9 @@
 
 + (instancetype)sharedPreviewPanel;
 + (BOOL)sharedPreviewPanelExists;
+/* Closes the panel, and so everything it plays or reads, when what it shows
+ * is on the disk mounted at mountPoint (S-PLAT-617). */
++ (void)closeIfShowingDisk:(NSString *)mountPoint;
 
 @property (nonatomic, weak) id<GWLookInsideDataSource> dataSource;
 @property (nonatomic) NSInteger currentPreviewItemIndex;

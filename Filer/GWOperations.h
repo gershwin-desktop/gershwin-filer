@@ -35,6 +35,9 @@ extern NSString *const GWOperationsActivityNotification;
 @interface GWOperations : NSObject <GWOperationDelegate>
 
 + (instancetype)sharedOperations;
+/* Whether an operation that is not finished reads or writes on the disk
+ * mounted at mountPoint. */
++ (BOOL)hasWorkOnDisk:(NSString *)mountPoint;
 /* Tells the user when the startup disk has less than 3 percent free, at
  * launch and whenever it falls below that later (S-DESK-049). */
 - (void)watchStartupDisk;
