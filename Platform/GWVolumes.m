@@ -297,6 +297,24 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
   return [[GWVolumes alloc] initWithSystem:system classifier:classifier];
 }
 
+- (void)listenForUnmountsOn:(NSNotificationCenter *)center
+{
+  [center addObserver:self
+             selector:@selector(volumeWillUnmount:)
+                 name:@"NSWorkspaceWillUnmountNotification"
+               object:nil];
+}
+
+/* Without this, an unmount by Disk Utility looks like a pulled cable. */
+- (void)volumeWillUnmount:(NSNotification *)notification
+{
+  NSString *path = [[notification userInfo] objectForKey:@"NSDevicePath"];
+
+  if (path != nil) {
+    [_removals noteUserUnmountOfPath:path at:[NSDate date]];
+  }
+}
+
 - (void)dealloc
 {
   [self stopWatching];

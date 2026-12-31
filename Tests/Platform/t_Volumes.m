@@ -537,6 +537,26 @@ int main(void)
     }
     END_SET("removal record (S-PLAT-608)")
 
+    START_SET("unmounts other applications announce (S-DESK-043)")
+    {
+      NSNotificationCenter *center = [[[NSNotificationCenter alloc] init] autorelease];
+      GWVolumeClassifier *none =
+          [[[GWVolumeClassifier alloc] initWithSystem:GWCurrentSystem()
+                                                 user:@"ada"
+                                     labelDirectories:@[]] autorelease];
+      GWVolumes *listening =
+          [[[GWVolumes alloc] initWithSystem:GWCurrentSystem() classifier:none] autorelease];
+
+      [listening listenForUnmountsOn:center];
+      [center postNotificationName:@"NSWorkspaceWillUnmountNotification"
+                            object:nil
+                          userInfo:@{ @"NSDevicePath" : @"/media/ada/USB STICK" }];
+      PASS([listening.removals takeExpectedRemovalOfPath:@"/media/ada/USB STICK"
+                                                      at:[NSDate date]],
+           "an announced unmount is not warned about");
+    }
+    END_SET("unmounts other applications announce (S-DESK-043)")
+
     START_SET("unmount routes (S-PLAT-606)")
     list = [volumes currentVolumes];
     [commands removeAllObjects];

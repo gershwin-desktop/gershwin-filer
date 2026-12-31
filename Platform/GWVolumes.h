@@ -276,6 +276,10 @@ typedef int (^GWCommandRunner)(NSString *tool, NSArray *arguments, NSString **ou
  * label is read again (S-PLAT-611). */
 - (void)noteVolumeAtPath:(NSString *)mountPoint renamedTo:(NSString *)name;
 
+/* Takes NSWorkspaceWillUnmountNotification from center as an announcement
+ * (S-DESK-043).  Whoever owns the center must outlive the receiver. */
+- (void)listenForUnmountsOn:(NSNotificationCenter *)center;
+
 @end
 
 #endif

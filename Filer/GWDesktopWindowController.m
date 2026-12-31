@@ -526,6 +526,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
 - (void)startVolumes
 {
   _volumes = [GWVolumes systemVolumes];
+  [_volumes listenForUnmountsOn:[[NSWorkspace sharedWorkspace] notificationCenter]];
   [self takeVolumes:[_volumes currentVolumes]];
   __weak GWDesktopWindowController *weakSelf = self;
   [_volumes startWatching:^(GWVolumeChanges *changes, NSArray *volumes) {
