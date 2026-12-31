@@ -9,6 +9,7 @@ Contract/Handover/t_HandoverDockClick.m 24
 Contract/Handover/t_HandoverStart.m 1
 Contract/Items/t_Administrator.m 13
 Contract/Items/t_Alias.m 2
+Contract/Items/t_DiskTrash.m 10
 Contract/Items/t_FileAlerts.m 23
 Contract/Items/t_FileOps.m 5
 Contract/Items/t_FolderModel.m 5

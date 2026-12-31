@@ -196,7 +196,7 @@ NSImage *GWPlaceImage(NSString *path, CGFloat size)
   }
   NSMutableDictionary *images = PlaceImages();
   /* The Trash has two pictures. */
-  BOOL full = GWIsTrashFolder(path) && ![[GWTrash defaultTrash] isEmpty];
+  BOOL full = GWIsTrashFolder(path) && ![[GWTrashSet defaultSet] looksEmpty];
   NSString *key = [NSString stringWithFormat:@"%d:%d:%@", (int)size, (int)full, path];
   NSTimeInterval now = [NSDate timeIntervalSinceReferenceDate];
   NSArray *kept = [images objectForKey:key];
@@ -221,8 +221,8 @@ static NSImage *MakePlaceImage(NSString *path, CGFloat size)
     image = GWThemeHardDiskPicture();
   }
   else if (GWIsTrashFolder(path)) {
-    image =
-        [[NSImage imageNamed:GWDockTrashPictureName([[GWTrash defaultTrash] isEmpty], NO)] copy];
+    NSString *name = GWDockTrashPictureName([[GWTrashSet defaultSet] looksEmpty], NO);
+    image = [[NSImage imageNamed:name] copy];
   }
   else {
     NSString *name = ThemeImageNameOfPath(path);

@@ -168,6 +168,10 @@ Support/OperationWordsStubs.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWOperationsProgress.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWLowDiskWarning.m_FILE_FLAGS += -fobjc-arc
 
+# (S-OPS-413) What the Trash window shows of the other disks.
+t_TrashContents_OBJC_FILES += GWTrashContents.m
+../../Filer/GWTrashContents.m_FILE_FLAGS += -fobjc-arc
+
 # (S-OPS-112, S-OPS-113) The end of an operation is reported by the same
 # controller, with the same stand-ins as the words above.
 t_OperationAlerts_OBJC_FILES += Support/OperationWordsShim.m Support/OperationWordsStubs.m \

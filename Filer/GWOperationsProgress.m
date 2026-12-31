@@ -525,8 +525,8 @@ static NSString *DestinationOf(GWOperation *operation)
 {
   GWOperationRequest *request = operation.request;
   if (request.kind == GWOperationKindPutBack) {
-    NSString *origin =
-        [[[GWOperationQueue sharedQueue] trash] originalPathForName:[request.names firstObject]];
+    GWTrash *trash = [[[GWOperationQueue sharedQueue] trashSet] trashContainingPath:request.source];
+    NSString *origin = [trash originalPathForName:[request.names firstObject]];
     return [origin stringByDeletingLastPathComponent];
   }
   return request.destination;

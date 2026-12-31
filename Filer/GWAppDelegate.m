@@ -135,6 +135,14 @@ static const NSTimeInterval FirstWindowWarmDelay = 0.5;
   [GWStallGuard setVolumeResolver:^NSString *(NSString *path) {
     return GWStallingMountPointOfPath(path);
   }];
+  [GWTrashSet setDiskLister:^NSArray * {
+    NSMutableArray *disks = [NSMutableArray array];
+    for (GWMountEntry *entry in [GWMountEntry currentEntries]) {
+      [disks addObject:[GWTrashDisk diskAtPath:[entry mountPoint]
+                                    keepsTrash:GWMountEntryKeepsTrash(entry)]];
+    }
+    return disks;
+  }];
   /* Trash requests of other processes (S-OPS-603).  Served before anything
    * asks NSWorkspace: until this process serves the workspace name,
    * NSWorkspace looks for another workspace application, starts one and

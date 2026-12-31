@@ -96,6 +96,35 @@ static NSString *RefusalText(NSError *error)
   }
 }
 
+/* The words of the questions two ways lead to (S-OPS-009). */
+static NSString *DeleteQuestion(NSArray *names)
+{
+  if ([names count] == 1) {
+    return
+        [NSString stringWithFormat:GWLocalized(@"Are you sure you want to delete %@?", @"question"),
+                                   Quoted([names firstObject])];
+  }
+  return [NSString stringWithFormat:GWLocalized(@"Are you sure you want to delete these %lu items?",
+                                                @"question"),
+                                    (unsigned long)[names count]];
+}
+
+static NSString *EmptyTrashQuestion(void)
+{
+  return GWLocalized(@"Are you sure you want to permanently erase the items in the Trash?",
+                     @"question");
+}
+
+static NSString *EmptyTrashExplanation(void)
+{
+  return GWLocalized(@"You can\u2019t undo this action.", @"question");
+}
+
+static NSArray *EmptyTrashButtons(void)
+{
+  return @[ GWLocalized(@"Empty Trash", @"button"), GWLocalized(@"Cancel", @"button") ];
+}
+
 /* The menu title of an undo record (S-OPS-501): one format per action,
  * with the item or "%lu Items" in it, so that a language may order the
  * words its own way. */
@@ -162,6 +191,8 @@ NSString *const GWOperationsActivityNotification = @"GWOperationsActivity";
   /* When the last operation ended: its changes reach the views through
    * the folder models' change sources a moment later. */
   NSTimeInterval _lastEnd;
+  /* Commands that still look at the disks before they start anything. */
+  NSUInteger _looking;
   GWLowDiskWatch *_startupDisk;
 }
 
@@ -230,17 +261,17 @@ static NSArray *RequestsByFolder(GWOperationKind kind, NSArray *paths, NSString 
 
 - (BOOL)isInTrash:(NSString *)path
 {
-  return [_queue.trash containsPath:[path stringByStandardizingPath]];
+  return [_queue.trashSet trashContainingPath:path] != nil;
 }
 
 - (NSString *)renameRefusalForPath:(NSString *)path
 {
-  return [_queue.trash renameRefusalForPath:path];
+  return [[_queue.trashSet trashContainingPath:path] renameRefusalForPath:path];
 }
 
 - (BOOL)isTrashFolder:(NSString *)path
 {
-  return [[path stringByStandardizingPath] isEqual:[_queue.trash.path stringByStandardizingPath]];
+  return [[path stringByStandardizingPath] isEqual:[_queue.trashSet trashContainingPath:path].path];
 }
 
 - (BOOL)transferPaths:(NSArray *)paths
@@ -325,12 +356,72 @@ static NSArray *RequestsByFolder(GWOperationKind kind, NSArray *paths, NSString 
     request.confirmed = confirmed;
   }
   NSUInteger first = [loud count];
-  [self startAll:requests
-            then:^(NSArray *operations) {
-              for (NSUInteger i = first; i < [operations count]; i++) {
-                [self->_quiet addObject:[operations objectAtIndex:i]];
-              }
-            }];
+  GWOperationQueue *queue = _queue;
+  [queue addRequests:requests
+            delegate:self
+                done:^(NSArray *operations, NSError *failure) {
+                  if ([[failure domain] isEqual:GWOperationErrorDomain] &&
+                      [failure code] == GWOperationErrorNoTrash) {
+                    [self offerToDeleteAmong:requests];
+                    return;
+                  }
+                  if (operations == nil) {
+                    [GWOperationsQuestion tellTitle:RefusalText(failure) text:nil];
+                    return;
+                  }
+                  for (NSUInteger i = first; i < [operations count]; i++) {
+                    [self->_quiet addObject:[operations objectAtIndex:i]];
+                  }
+                }];
+}
+
+/* Some of what requests throw away is on a disk that can have no Trash: it
+ * is never copied to another disk's, and deleted only when the user says so
+ * (S-OPS-412).  Cancel leaves everything where it is. */
+- (void)offerToDeleteAmong:(NSArray *)requests
+{
+  NSMutableArray *kept = [NSMutableArray array];
+  NSMutableArray *deleted = [NSMutableArray array];
+  _looking++;
+  GWDetach(
+      ^{
+        for (GWOperationRequest *request in requests) {
+          if ([self->_queue canTrashItemsInFolder:request.source]) {
+            [kept addObject:request];
+            continue;
+          }
+          GWOperationRequest *deletion = [GWOperationRequest requestWithKind:GWOperationKindDelete
+                                                                      source:request.source
+                                                                 destination:request.source
+                                                                       names:request.names];
+          deletion.confirmed = YES;
+          [deleted addObject:deletion];
+        }
+      },
+      ^{
+        self->_looking--;
+        NSMutableArray *names = [NSMutableArray array];
+        for (GWOperationRequest *request in deleted) {
+          [names addObjectsFromArray:request.names];
+        }
+        [GWOperationsQuestion
+            confirmTitle:DeleteQuestion(names)
+                    text:[names count] == 1
+                             ? GWLocalized(@"The disk it is on has no Trash, so this item will be "
+                                           @"deleted immediately. You can\u2019t undo this action.",
+                                           @"question")
+                             : GWLocalized(@"The disk they are on has no Trash, so these items "
+                                           @"will be deleted immediately. You can\u2019t undo "
+                                           @"this action.",
+                                           @"question")
+                 buttons:@[ GWLocalized(@"Delete", @"button"), GWLocalized(@"Cancel", @"button") ]
+             cancelIndex:1
+                   reply:^(NSUInteger index) {
+                     if (index == 0) {
+                       [self startAll:[kept arrayByAddingObjectsFromArray:deleted] then:nil];
+                     }
+                   }];
+      });
 }
 
 /* Menus ask on every event, and the Trash's records may lie on a volume
@@ -343,8 +434,9 @@ static NSArray *RequestsByFolder(GWOperationKind kind, NSArray *paths, NSString 
   NSString *key = [@"putback:" stringByAppendingString:[paths componentsJoinedByString:@":"]];
   return [GWAskWithin(key, GWAskLimit, @NO, ^id {
     for (NSArray *group in GroupsByParent(paths)) {
-      if (![self isTrashFolder:[group firstObject]] ||
-          ![_queue.trash canPutBackNames:[group lastObject]]) {
+      GWTrash *trash = [_queue.trashSet trashContainingPath:[group firstObject]];
+      if (![trash.path isEqual:[group firstObject]] ||
+          ![trash canPutBackNames:[group lastObject]]) {
         return @NO;
       }
     }
@@ -367,7 +459,7 @@ static NSArray *RequestsByFolder(GWOperationKind kind, NSArray *paths, NSString 
 
 - (BOOL)trashHasItems
 {
-  return ![_queue.trash isEmpty];
+  return ![_queue.trashSet looksEmpty];
 }
 
 - (void)emptyTrash
@@ -375,12 +467,48 @@ static NSArray *RequestsByFolder(GWOperationKind kind, NSArray *paths, NSString 
   if (![self trashHasItems]) {
     return;
   }
-  GWTrash *trash = _queue.trash;
-  [self startAll:@[ [GWOperationRequest requestWithKind:GWOperationKindEmptyTrash
-                                                 source:trash.path
-                                            destination:trash.path
-                                                  names:[trash visibleNames]] ]
-            then:nil];
+  NSMutableArray *requests = [NSMutableArray array];
+  _looking++;
+  GWDetach(
+      ^{
+        for (GWTrash *trash in [self->_queue.trashSet trashes]) {
+          NSArray *names = [trash visibleNames];
+          if ([names count] > 0) {
+            [requests addObject:[GWOperationRequest requestWithKind:GWOperationKindEmptyTrash
+                                                             source:trash.path
+                                                        destination:trash.path
+                                                              names:names]];
+          }
+        }
+      },
+      ^{
+        self->_looking--;
+        [self emptyWithRequests:requests];
+      });
+}
+
+/* One request per disk, but the Trash is one to the user, who is asked
+ * once (S-OPS-413). */
+- (void)emptyWithRequests:(NSArray *)requests
+{
+  if ([requests count] < 2 || ![GWOperationQueue kindNeedsConfirmation:GWOperationKindEmptyTrash
+                                                              defaults:_queue.defaults]) {
+    [self startAll:requests then:nil];
+    return;
+  }
+  [GWOperationsQuestion confirmTitle:EmptyTrashQuestion()
+                                text:EmptyTrashExplanation()
+                             buttons:EmptyTrashButtons()
+                         cancelIndex:1
+                               reply:^(NSUInteger index) {
+                                 if (index != 0) {
+                                   return;
+                                 }
+                                 for (GWOperationRequest *request in requests) {
+                                   request.confirmed = YES;
+                                 }
+                                 [self startAll:requests then:nil];
+                               }];
 }
 
 #pragma mark - User data of a bundle (S-OPS-408)
@@ -782,7 +910,8 @@ static const NSTimeInterval StartupDiskInterval = 120;
   /* An operation waiting for an answer is not running: whoever is asked
    * answers the panel next.  A pending one waits either for its
    * confirmation, which is such a question, or for another operation. */
-  if (_queue.submissions > 0 || [NSDate timeIntervalSinceReferenceDate] - _lastEnd < 0.5) {
+  if (_looking > 0 || _queue.submissions > 0 ||
+      [NSDate timeIntervalSinceReferenceDate] - _lastEnd < 0.5) {
     return NO;
   }
   BOOL asking = [GWOperationsQuestion isAsking];
@@ -811,19 +940,13 @@ static const NSTimeInterval StartupDiskInterval = 120;
    * (S-OPS-009). */
   switch (request.kind) {
     case GWOperationKindDelete:
+      title = DeleteQuestion(request.names);
       if (count == 1) {
-        title = [NSString
-            stringWithFormat:GWLocalized(@"Are you sure you want to delete %@?", @"question"),
-                             Quoted([request.names firstObject])];
         text =
             GWLocalized(@"This item will be deleted immediately. You can\u2019t undo this action.",
                         @"question");
       }
       else {
-        title = [NSString
-            stringWithFormat:GWLocalized(@"Are you sure you want to delete these %lu items?",
-                                         @"question"),
-                             (unsigned long)count];
         text = GWLocalized(
             @"These items will be deleted immediately. You can\u2019t undo this action.",
             @"question");
@@ -831,10 +954,9 @@ static const NSTimeInterval StartupDiskInterval = 120;
       buttons = @[ GWLocalized(@"Delete", @"button"), GWLocalized(@"Cancel", @"button") ];
       break;
     case GWOperationKindEmptyTrash:
-      title = GWLocalized(@"Are you sure you want to permanently erase the items in the Trash?",
-                          @"question");
-      text = GWLocalized(@"You can\u2019t undo this action.", @"question");
-      buttons = @[ GWLocalized(@"Empty Trash", @"button"), GWLocalized(@"Cancel", @"button") ];
+      title = EmptyTrashQuestion();
+      text = EmptyTrashExplanation();
+      buttons = EmptyTrashButtons();
       break;
     case GWOperationKindTrash:
       title =

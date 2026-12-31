@@ -605,6 +605,16 @@ static BOOL IsPlainFolder(NSString *path)
   NSString *trash = [[GWTrash defaultTrash] path];
   _trashModel = [GWFolderModel modelForPath:trash];
   [_trashModel addObserver:self];
+  /* The Trashes of the other disks are not watched, as a watch keeps a disk
+   * from being ejected on some systems: they change through this
+   * application, or with the disks (S-OPS-413). */
+  for (NSString *notice in
+       @[ GWFileSystemDidChangeNotification, GWSidebarVolumesDidChangeNotification ]) {
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(updateTrashImage)
+                                                 name:notice
+                                               object:nil];
+  }
   [self updateTrashImage];
 
   /* Applications change their own tiles through this (S-PLAT-705). */
@@ -853,7 +863,8 @@ static BOOL IsPlainFolder(NSString *path)
     case GWDockTileFiler:
       return _workspaceIcon ?: [NSApp applicationIconImage];
     case GWDockTileTrash: {
-      NSString *name = GWDockTrashPictureName([[GWTrash defaultTrash] isEmpty], _trashShowsEject);
+      NSString *name =
+          GWDockTrashPictureName([[GWTrashSet defaultSet] looksEmpty], _trashShowsEject);
       return [name isEqualToString:GWPictureEject] ? GWOwnPicture(name) : [NSImage imageNamed:name];
     }
     case GWDockTileProgram:
@@ -3301,7 +3312,7 @@ static BOOL IsPlainFolder(NSString *path)
       [[self addItem:GWLocalized(@"Empty Trash", @"Dock menu item")
               action:@selector(emptyTrashFromTile:)
                 tile:tile
-                  to:menu] setEnabled:![[GWTrash defaultTrash] isEmpty]];
+                  to:menu] setEnabled:![[GWTrashSet defaultSet] looksEmpty]];
       break;
     case GWDockTileFolder:
       [self addStackChoicesFor:tile to:menu];
@@ -4451,7 +4462,7 @@ static NSDragOperation DiscardOperation(id<NSDraggingInfo> info)
                    : NSDragOperationNone;
       }
       for (NSString *path in paths) {
-        if ([[GWTrash defaultTrash] containsPath:path]) {
+        if ([[GWTrashSet defaultSet] trashContainingPath:path] != nil) {
           return NSDragOperationNone;
         }
       }

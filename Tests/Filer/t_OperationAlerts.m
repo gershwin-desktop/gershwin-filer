@@ -172,6 +172,47 @@ int main(void)
   PASS([alert objectForKey:@"tell"] != nil, "it is an alert with one OK button")
   END_SET("S-OPS-113 an error that is not about one item shows one alert")
 
+  START_SET("S-OPS-412 items of a disk without a Trash")
+  NSString *share = [P(root, @"share") stringByResolvingSymlinksInPath];
+  [fm createDirectoryAtPath:share withIntermediateDirectories:YES attributes:nil error:NULL];
+  share = [share stringByResolvingSymlinksInPath];
+  [@"x" writeToFile:P(share, @"s.txt") atomically:NO encoding:NSUTF8StringEncoding error:NULL];
+  [GWTrashSet setDiskLister:^NSArray * {
+    return @[
+      [GWTrashDisk diskAtPath:@"/" keepsTrash:YES], [GWTrashDisk diskAtPath:share keepsTrash:NO]
+    ];
+  }];
+  [GWStubAsked() removeAllObjects];
+  GWStubAnswer(1, NO);
+  [ops trashPaths:@[ P(share, @"s.txt") ]];
+  NSDate *limit = [NSDate dateWithTimeIntervalSinceNow:15];
+  while ((![ops isIdle] || [GWStubAsked() count] == 0) && [limit timeIntervalSinceNow] > 0) {
+    [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode
+                             beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.02]];
+  }
+  alert = [GWStubAsked() lastObject];
+  PASS_EQUAL([alert objectForKey:@"title"], @"Are you sure you want to delete \u201cs.txt\u201d?",
+             "the user is asked")
+  PASS([[alert objectForKey:@"text"] rangeOfString:@"has no Trash"].length > 0, "and told why")
+  PASS([GWStubAsked() count] == 1 && [fm fileExistsAtPath:P(share, @"s.txt")],
+       "Cancel leaves the item where it is")
+  GWStubAnswer(0, NO);
+  /* The progress window cannot open here, so the delete is looked at, not
+   * waited for. */
+  [ops queue].postsDistributedNotifications = NO;
+  [ops trashPaths:@[ P(share, @"s.txt") ]];
+  limit = [NSDate dateWithTimeIntervalSinceNow:15];
+  while ([[[ops queue] operations] count] == 0 && [limit timeIntervalSinceNow] > 0) {
+    [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode
+                             beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.02]];
+  }
+  request = [(GWOperation *)[[[ops queue] operations] firstObject] request];
+  PASS(request.kind == GWOperationKindDelete && [request.source isEqual:share] &&
+           [GWStubAsked() count] == 2,
+       "Delete deletes it, with no second question")
+  [GWTrashSet setDiskLister:nil];
+  END_SET("S-OPS-412 items of a disk without a Trash")
+
   START_SET("S-CORE-079 a queued rename of an item in the Trash is refused")
   /* The refusal comes before anything is looked up, so the item need not
    * exist; the shared queue's Trash is the one asked. */

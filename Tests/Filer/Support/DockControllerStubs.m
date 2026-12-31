@@ -11,11 +11,13 @@
 #import "GWDesktopWindowController.h"
 #import "GWOpenWith.h"
 #import "GWOperations.h"
+#import "GWSidebar.h"
 #import "GWSystemPreferences.h"
 
 NSString *const GWDockReservationDidChangeNotification = @"GWDockReservationDidChange";
 NSString *const GWDockEdgeKey = @"edge";
 NSString *const GWDockThicknessKey = @"thickness";
+NSString *const GWSidebarVolumesDidChangeNotification = @"GWSidebarVolumesDidChange";
 NSString *const GWOperationsActivityNotification = @"GWOperationsActivity";
 
 NSMutableArray *GWStubTrashed(void)
@@ -68,6 +70,11 @@ NSMutableArray *GWStubNotedApplications(void)
     shared = [[self alloc] init];
   }
   return shared;
+}
+
+- (BOOL)isTrashFolder:(NSString *)path
+{
+  return NO;
 }
 
 + (BOOL)isPackage:(NSString *)path

@@ -31,6 +31,7 @@
 #import "GWSidebar.h"
 #import "GWSpringLoader.h"
 #import "GWTopSeparator.h"
+#import "GWTrashContents.h"
 #import "GWViewOptionsPanel.h"
 #import "GWViewerEffects.h"
 #import "GWViewerWindowRules.h"
@@ -120,6 +121,7 @@ static NSString *MainThreadStoreStamp(NSString *folder)
 
 @implementation GWViewerWindowController {
   GWFolderModel *_model;
+  GWTrashContents *_trashContents; /* the other disks, in the Trash window */
   NSArray *_wantedNames; /* to select once the listing has them */
   GWFolderViewState *_state;
   GWNavigationHistory *_history;
@@ -752,6 +754,28 @@ static NSDictionary *SortKeyNames(void)
   return arrangement >= 0 ? arrangement : GWCommandTagNone;
 }
 
+/* What the window's folder holds: in the Trash window that of every disk
+ * (S-OPS-413). */
+- (NSArray *)folderItems
+{
+  return _trashContents != nil ? [_trashContents itemsWithModel:_model] : (_model.items ?: @[]);
+}
+
+- (void)followTrashes
+{
+  [_trashContents close];
+  _trashContents = nil;
+  if (![self showsTrashFolder]) {
+    return;
+  }
+  __weak GWViewerWindowController *weakSelf = self;
+  _trashContents =
+      [[GWTrashContents alloc] initWithTrashSet:[[GWOperations sharedOperations] queue].trashSet
+                                        changed:^{
+                                          [weakSelf folderChanged:nil];
+                                        }];
+}
+
 - (NSArray *)filteredItems
 {
   return [self filteredItemsAfterChange:nil];
@@ -765,7 +789,7 @@ static NSDictionary *SortKeyNames(void)
     _arrangedItems = nil;
     return [_search resultItems] ?: @[];
   }
-  NSArray *items = _model.items ?: @[];
+  NSArray *items = [self folderItems];
   /* A kept arrangement is this window's order, whatever order other
    * windows of the folder keep; new and changed items fall into place.
    * The folder's own order is taken as it is when it is that order, and
@@ -805,14 +829,16 @@ static NSDictionary *SortKeyNames(void)
   NSArray *items = [self filteredItemsAfterChange:change];
   BOOL search = [_search isActive];
   /* Items held back are not what the next change starts from. */
-  _shownModelItems = search || _heldBack ? nil : (_model.items ?: @[]);
+  _shownModelItems = search || _heldBack ? nil : [self folderItems];
   if (search) {
     _collection.items = items;
     return;
   }
   /* The change says what differs only from the items it started from. */
   BOOL follows = change != nil && known != nil && change.previousItems == known;
-  [_collection setItems:items ofModel:_model change:follows ? change : nil];
+  /* The items of several folders are not the ones the model finds by name. */
+  BOOL modelOnly = [self folderItems] == (_model.items ?: @[]);
+  [_collection setItems:items ofModel:modelOnly ? _model : nil change:follows ? change : nil];
 }
 
 - (void)loadFolder:(NSString *)path selecting:(NSArray *)names
@@ -821,6 +847,7 @@ static NSDictionary *SortKeyNames(void)
   _path = [path copy];
   _model = [GWFolderModel modelShownForPath:path];
   [_model addObserver:self];
+  [self followTrashes];
   [[self window] setTitle:[self titleForPath:path]];
   [[GWRecentFolders sharedRecentFolders] noteFolder:path];
   [_listLayout collapseAll];
@@ -896,6 +923,11 @@ static NSDictionary *SortKeyNames(void)
   if (model != _model) {
     return;
   }
+  [self folderChanged:change];
+}
+
+- (void)folderChanged:(GWFolderChange *)change
+{
   if (_mapping) {
     _changeDeferred = YES;
     [self touch];
@@ -921,7 +953,7 @@ static NSDictionary *SortKeyNames(void)
   _changeDeferred = NO;
   BOOL follows = change != nil && _shownModelItems != nil &&
                  (change.previousItems == _shownModelItems ||
-                  (change.previousItems == nil && _model.items == _shownModelItems));
+                  (change.previousItems == nil && [self folderItems] == _shownModelItems));
   BOOL looksOnly = follows && change.previousItems == nil;
   if (!looksOnly) {
     [self showModelItemsAfterChange:change];
@@ -1508,7 +1540,7 @@ static NSDictionary *SortKeyNames(void)
     _restoredScroll = offset;
   }
   if (_positionsChanged) {
-    [_state setIconPositions:[_iconLayout shownPlaces]];
+    [_state setIconPositions:[self placesInFolder:[_iconLayout shownPlaces]]];
     _positionsChanged = NO;
   }
   if (!_state.dirty) {
@@ -1647,6 +1679,22 @@ static BOOL ItemFlowBuiltIn(void)
     [[self layout] scrollItemToVisible:[items lastObject]];
   }
   return nil;
+}
+
+/* The places of the folder's own items: those of others, whose keys are
+ * paths, are not the folder's to keep. */
+- (NSDictionary *)placesInFolder:(NSDictionary *)places
+{
+  if (_trashContents == nil) {
+    return places;
+  }
+  NSMutableDictionary *own = [NSMutableDictionary dictionary];
+  for (NSString *key in places) {
+    if ([key rangeOfString:@"/"].location == NSNotFound) {
+      [own setObject:[places objectForKey:key] forKey:key];
+    }
+  }
+  return own;
 }
 
 - (void)selectResultNames:(NSArray *)names
@@ -2228,8 +2276,8 @@ static BOOL ItemFlowBuiltIn(void)
      * can go back (S-OPS-404). */
     GWOperations *operations = [GWOperations sharedOperations];
     NSString *first = [[[_collection selectedItemsUpTo:1] firstObject] path];
-    BOOL inTrash = first != nil && [operations isInTrash:first] &&
-                   ![first isEqual:[[operations queue] trash].path];
+    BOOL inTrash =
+        first != nil && [operations isInTrash:first] && ![operations isTrashFolder:first];
     [item setTitle:inTrash ? GWLocalized(@"Put Back", @"menu item")
                            : GWLocalized(@"Move to Trash", @"menu item")];
     if (inTrash) {
@@ -2904,6 +2952,8 @@ static BOOL ItemFlowBuiltIn(void)
   _changeDeferred = NO;
   [self stopWatchingStore];
   [_model removeObserver:self];
+  [_trashContents close];
+  _trashContents = nil;
   [_viewerOwner viewerWillClose:self];
   [self releaseItems];
   /* The folder's items are freed with the window; glibc keeps that memory

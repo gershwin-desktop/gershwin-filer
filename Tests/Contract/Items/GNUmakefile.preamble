@@ -21,6 +21,8 @@ ITEMS_TESTS += CopyFidelity
 ITEMS_TESTS += BusyItems
 # (S-OPS-320) Comment records travel with an item.
 ITEMS_TESTS += CommentRecord
+# (S-OPS-410) Every disk has its own Trash.
+ITEMS_TESTS += DiskTrash
 # (S-INSP-104) What Get Info counts.
 ITEMS_TESTS += InfoCount
 # (S-VIEW-391, S-VIEW-392) The dsutil command.
