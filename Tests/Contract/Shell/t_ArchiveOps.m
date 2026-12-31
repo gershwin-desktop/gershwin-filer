@@ -119,7 +119,7 @@ static NSDictionary *WaitOperation(WTPClient *client, NSString *type, NSTimeInte
   return nil;
 }
 
-/* Presses Stop (titled x) in whichever panel shows one, waiting a while
+/* Presses Stop in whichever panel shows one, waiting a while
  * for the panel; YES when pressed. */
 static BOOL PressStop(WTPClient *client)
 {
@@ -134,7 +134,7 @@ static BOOL PressStop(WTPClient *client)
         {
           NSNumber *w = [[panels objectAtIndex: i] objectForKey: WTPWindowNumber];
 
-          if ([WTPClient succeeded: [client.app pressButton: @"x" inWindow: w]])
+          if ([WTPClient succeeded: [client.app pressButton: @"Stop" inWindow: w]])
             {
               return YES;
             }

@@ -892,10 +892,16 @@ static NSUInteger ModifierMask(NSString *list)
   return WTPOK();
 }
 
+/* A button that shows only a picture goes by its tool tip, as its title is
+ * whatever the toolkit gave it. */
 - (NSButton *)buttonTitled:(NSString *)title inView:(NSView *)view
 {
-  if ([view isKindOfClass:[NSButton class]] && [[(NSButton *)view title] isEqualToString:title]) {
-    return (NSButton *)view;
+  if ([view isKindOfClass:[NSButton class]]) {
+    BOOL picture = [(NSButton *)view imagePosition] == NSImageOnly;
+    NSString *name = picture ? [view toolTip] : [(NSButton *)view title];
+    if ([name isEqualToString:title]) {
+      return (NSButton *)view;
+    }
   }
   for (NSView *sub in [view subviews]) {
     NSButton *found = [self buttonTitled:title inView:sub];

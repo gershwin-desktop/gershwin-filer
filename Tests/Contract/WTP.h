@@ -224,8 +224,8 @@
 - (NSDictionary *)setViewType:(NSString *)viewType ofWindow:(NSNumber *)window;
 - (NSDictionary *)closeWindow:(NSNumber *)window;
 
-/* Presses the button titled title (as shown, localized) in a window, a
- * modal panel included: the server answers while a modal session runs, and
+/* Presses the button titled title (as shown, localized; a button with only
+ * a picture goes by its tool tip) in a window, a modal panel included: the server answers while a modal session runs, and
  * the press happens after the answer is sent. */
 - (NSDictionary *)pressButton:(NSString *)title inWindow:(NSNumber *)window;
 
