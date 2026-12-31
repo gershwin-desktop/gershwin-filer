@@ -167,6 +167,12 @@ int main(void)
   PASS(stop != nil && NSWidth([stop frame]) == 14 && NSHeight([stop frame]) == 14 &&
            [[stop toolTip] isEqual:@"Stop"],
        "the Stop button is 14 points square with the tooltip Stop");
+  PASS(stop != nil && ![stop isBordered] && [stop imagePosition] == NSImageOnly &&
+           [stop image] != nil && [stop image] == [NSImage imageNamed:@"GSStop"],
+       "it is the theme's Stop picture alone, without a border or a letter");
+  PASS([[stop cell] highlightsBy] == NSContentsCellMask &&
+           [[stop cell] showsStateBy] == NSNoCellMask,
+       "and a press changes nothing but the picture");
   PASS(NSMinX([icon frame]) < NSMinX([stop frame]) && [rows count] > 0,
        "the icon is at the left and the Stop button at the right");
   END_SET("S-OPS-204 a row holds a 32 point icon, a bar, two lines and a 14 point Stop button")

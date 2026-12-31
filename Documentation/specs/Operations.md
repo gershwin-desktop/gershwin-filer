@@ -381,7 +381,9 @@ history.
   one-point line.  Cards: none.  Test: unit `Tests/Filer/t_ProgressWindow.m`, `Tests/Filer/t_WindowPlace.m` (the sizes, row frames and one-point lines as arithmetic).
 - **S-OPS-204** A row shows, left to right, the icon (32) of what the
   operation works on, a title line, a progress bar, a status line and a Stop
-  button (14 square, tooltip "Stop").  The icon is the item's own icon for
+  button (14 square, tooltip "Stop").  The button is the theme's Stop
+  picture (`GSStop`) without a border, as in the progress window of Build.
+  The icon is the item's own icon for
   one item, the stack-of-documents icon for several, and the Trash icon for
   Empty Trash.  Rows changed while the window is off screen are redrawn
   explicitly when it is shown, and the rows stand on an opaque ground so a

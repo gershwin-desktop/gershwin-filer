@@ -288,8 +288,11 @@ static NSImage *IconFor(GWOperation *operation)
     _status = RowLabel(NSMakeRect(left, 6, PanelWidth - left - right, 15), 10);
     [self addSubview:_status];
     _stop = [[NSButton alloc] initWithFrame:NSMakeRect(PanelWidth - 22, 24, 14, 14)];
-    [_stop setTitle:@"x"];
-    [_stop setFont:[NSFont systemFontOfSize:9]];
+    /* The same button as in the progress window of Build. */
+    [_stop setButtonType:NSMomentaryChangeButton];
+    [_stop setBordered:NO];
+    [_stop setImagePosition:NSImageOnly];
+    [_stop setImage:[NSImage imageNamed:@"GSStop"]];
     [_stop setToolTip:GWLocalized(@"Stop", @"button")];
     [_stop setTarget:self];
     [_stop setAction:@selector(stopOperation:)];
