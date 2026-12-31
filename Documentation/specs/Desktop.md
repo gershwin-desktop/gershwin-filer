@@ -850,10 +850,13 @@ not a separate process.
   bundle's information (the window manager declares it there) or in its
   defaults domain, which is named by the bundle identifier or, without one,
   by the executable.  Reading only the domain of the bundle identifier gave
-  the window manager, which has no identifier, a tile with its "X" picture
- .  Cards: Q-B-0184.  Test: Shell/t_Dock.m (the window manager has
+  the window manager, which has no identifier, a tile with its "X" picture.
+  The parts of the desktop in `Library/CoreServices/Applications` count as
+  applications here: otherwise the menu bar's About This Computer window
+  passed for a plain X11 program (S-DOCK-068) and got a tile.  Cards:
+  Q-B-0184.  Test: Shell/t_Dock.m (the window manager has
   no Dock tile), Shell/t_Look.m (no tile for a bundle that sets the key),
-  Tests/Filer/t_DockWindowMatch.m.
+  Tests/Filer/t_DockWindowMatch.m, Tests/Filer/t_DockAdoption.m.
 - **S-DOCK-013** The Trash tile is always last and cannot be dragged or
   removed.  It shows a full icon while the Trash holds anything but its
   reserved entries and an empty icon otherwise, updated as the Trash changes.

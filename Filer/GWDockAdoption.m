@@ -7,12 +7,23 @@
 #import "GWDockWindowMatch.h"
 #import <GWPlatform/GWPlatform.h>
 
+NSArray *GWApplicationFolders(void)
+{
+  NSMutableArray *folders =
+      [NSMutableArray arrayWithArray:NSSearchPathForDirectoriesInDomains(NSAllApplicationsDirectory,
+                                                                         NSAllDomainsMask, YES)];
+  for (NSString *library in NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,
+                                                                NSAllDomainsMask, YES)) {
+    [folders addObject:[library stringByAppendingPathComponent:@"CoreServices/Applications"]];
+  }
+  return folders;
+}
+
 NSArray *GWInstalledApplicationPaths(void)
 {
   NSMutableArray *paths = [NSMutableArray array];
   NSFileManager *files = [NSFileManager defaultManager];
-  for (NSString *folder in NSSearchPathForDirectoriesInDomains(NSAllApplicationsDirectory,
-                                                               NSAllDomainsMask, YES)) {
+  for (NSString *folder in GWApplicationFolders()) {
     for (NSString *entry in [files contentsOfDirectoryAtPath:folder error:NULL]) {
       if ([[entry pathExtension] isEqualToString:@"app"]) {
         [paths addObject:[folder stringByAppendingPathComponent:entry]];

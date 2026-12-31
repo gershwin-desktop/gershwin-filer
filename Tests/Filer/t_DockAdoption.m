@@ -63,6 +63,20 @@ int main(void)
   PASS([GWAdoptionsForWindows(windows, @[]) count] == 0, "no bundle adopts nothing");
   END_SET("S-PLAT-504 adoption by window class")
 
+  START_SET("S-DOCK-012 a part of the desktop is an application too")
+  NSArray *folders = GWApplicationFolders();
+  NSArray *applications =
+      NSSearchPathForDirectoriesInDomains(NSAllApplicationsDirectory, NSSystemDomainMask, YES);
+  PASS([applications count] > 0 && [folders containsObject:[applications firstObject]],
+       "the Applications folders are looked through");
+  NSString *library = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSSystemDomainMask,
+                                                           YES) firstObject];
+  PASS([folders
+           containsObject:[library stringByAppendingPathComponent:@"CoreServices/Applications"]],
+       "so is the folder of the menu bar, which else would pass for a plain X11 program and get "
+       "a tile with its About window");
+  END_SET("S-DOCK-012 a part of the desktop is an application too")
+
   START_SET("S-PLAT-505 bounded adoption")
   NSArray *adoptions = @[
     @{@"path" : @"/A/X.app", @"pid" : @5}, @{@"path" : @"/A/Y.app", @"pid" : @6}

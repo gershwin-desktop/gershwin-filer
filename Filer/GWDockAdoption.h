@@ -12,8 +12,14 @@
 
 #import <Foundation/Foundation.h>
 
-/* The application bundles in the system's application folders, one level
- * deep. */
+/* The folders applications are installed in: the Applications folders and,
+ * for the parts of the desktop such as the menu bar, those of the core
+ * services.  Without the latter their windows would pass for those of plain
+ * X11 programs, and what their bundles ask for would go unread
+ * (S-DOCK-012). */
+NSArray *GWApplicationFolders(void);
+
+/* The application bundles in these folders, one level deep. */
 NSArray *GWInstalledApplicationPaths(void);
 
 /* For each bundle of bundlePaths the process of the first window (a
