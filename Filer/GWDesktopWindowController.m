@@ -27,6 +27,7 @@
 #import "GWViewerEffects.h"
 #import "GWViewerWindowController.h"
 #import "GWViewerWindowRules.h"
+#import "GWVolumePictures.h"
 #import <GNUstepGUI/GSTheme.h>
 #import <GWPlatform/GWPlatform.h>
 
@@ -548,6 +549,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
     }
   }
   _volumeItems = items;
+  GWVolumePicturesTakeVolumes(volumes);
 }
 
 - (void)volumesChanged:(GWVolumeChanges *)changes volumes:(NSArray *)volumes

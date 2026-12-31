@@ -193,6 +193,21 @@ int main(void)
        "only the disk that is dragged moves");
   END_SET("S-DESK-055 items of the same name have places of their own")
 
+  START_SET("S-DESK-017 a disk's folder wears the disk's picture in a window")
+  MakeFolder(root, @"mounted");
+  GWItem *mounted = ItemNamed(root, @"mounted");
+  NSData *folderPicture = [GWIconForItem(mounted, 32) TIFFRepresentation];
+  GWStubDiskPaths = @[ mounted.path ];
+  NSData *diskPicture = [GWIconForItem(mounted, 32) TIFFRepresentation];
+  PASS(diskPicture != nil && ![diskPicture isEqual:folderPicture],
+       "the folder a disk is mounted at turns into a disk");
+  PASS(![[GWIconForItem(dir, 32) TIFFRepresentation] isEqual:diskPicture],
+       "the folder beside it stays a folder");
+  GWStubDiskPaths = nil;
+  PASS([[GWIconForItem(mounted, 32) TIFFRepresentation] isEqual:folderPicture],
+       "and is a folder again once the disk is gone");
+  END_SET("S-DESK-017 a disk's folder wears the disk's picture in a window")
+
   START_SET("S-VIEW-008 the info line is off by default and a folder counts its items")
   layout = LayoutOf(@[ dir, file ]);
   PASS(!layout.showItemInfo, "it is off by default");

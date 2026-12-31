@@ -46,6 +46,19 @@ BOOL GWPathIsNetworkPlace(NSString *path);
  * share, else the theme's hard disk (nil only when the theme has none). */
 NSImage *GWVolumePicture(GWVolume *volume);
 
+/* S-DESK-017: the picture name of the disk of the desktop that is mounted at
+ * path; nil for any other folder, also a part of the system on a disk of its
+ * own (/home).  Asked for every folder a view draws: one look into a table
+ * made from the mount table at most once a second. */
+NSString *GWDiskPictureName(NSString *path);
+
+/* The picture of that name, a new image each call. */
+NSImage *GWDiskPicture(NSString *name);
+
+/* What is mounted now, by whoever learned it first: the pictures follow a
+ * disk that comes or goes at once. */
+void GWVolumePicturesTakeVolumes(NSArray *volumes);
+
 /* S-DESK-050, S-DESK-017: the picture of path when it is the mount point of
  * a volume (its own for a disc or a share, else the theme's hard disk), or
  * the Network window's folder; nil for everything else.  The mount table is read at most once a

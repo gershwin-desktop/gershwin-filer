@@ -71,6 +71,18 @@ static NSImage *TypeIconWithoutFile(GWItem *item)
   return [[NSWorkspace sharedWorkspace] iconForFileType:extension];
 }
 
+/* S-DESK-017: the name of the picture of the disk mounted at item, a folder
+ * shown in a window; nil for anything else.  The folders of the system's
+ * root keep theirs, whether or not they are disks (S-VIEW-374). */
+static NSString *DiskPictureNameOfItem(GWItem *item)
+{
+  if (item.kind != GWItemKindFolder || [item conformsToProtocol:@protocol(GWItemPicture)] ||
+      GWRootFolderPictureName(item.path) != nil) {
+    return nil;
+  }
+  return GWDiskPictureName(item.path);
+}
+
 /* The picture that needs no decoration: what the system gives the type. */
 static NSImage *TypeIconForItem(GWItem *item, CGFloat size)
 {
@@ -80,6 +92,7 @@ static NSImage *TypeIconForItem(GWItem *item, CGFloat size)
   }
   /* The same as in the sidebar (S-VIEW-374), whether or not it is a disk. */
   NSString *rootFolder = GWRootFolderPictureName(item.path);
+  NSString *disk = DiskPictureNameOfItem(item);
   NSString *token = rootFolder ?: GWIconCacheToken(item.path, item.kind == GWItemKindFolder);
   /* A program is told by its header, not its name (S-SHELL-116), so it
    * has a key apart from documents with the same extension.  The header
@@ -90,13 +103,17 @@ static NSImage *TypeIconForItem(GWItem *item, CGFloat size)
   if ([item conformsToProtocol:@protocol(GWItemPicture)]) {
     key = [NSString stringWithFormat:@"picture:%@:%d", item.path, (int)size];
   }
+  else if (disk != nil) {
+    key = [NSString stringWithFormat:@"disk:%@:%d", disk, (int)size];
+  }
   NSImage *image = [cache objectForKey:key];
   if (image == nil) {
     image = GWRootFolderPicture(item.path);
     image = image != nil ? image
             : [item conformsToProtocol:@protocol(GWItemPicture)]
                 ? [[(id<GWItemPicture>)item itemPicture] copy]
-            : program ? [[NSImage imageNamed:@"common_UnknownTool"] copy]
+            : disk != nil ? GWDiskPicture(disk)
+            : program     ? [[NSImage imageNamed:@"common_UnknownTool"] copy]
             : [GWStallGuard mayStallAtPath:item.path]
                 ? [TypeIconWithoutFile(item) copy]
                 : [[[NSWorkspace sharedWorkspace] iconForFile:item.path] copy];
@@ -160,6 +177,10 @@ static NSImage *ClassicIcon(GWItem *item, CGFloat size)
 
 static NSImage *BareIconForItem(GWItem *item, CGFloat size, BOOL preview)
 {
+  if (DiskPictureNameOfItem(item) != nil) {
+    /* As on the desktop, whatever icon the folder itself was given. */
+    return TypeIconForItem(item, size);
+  }
   /* A picture's own content, once it is ready (S-LOOK-400). */
   NSImage *thumbnail = preview ? GWThumbnailForItem(item, size) : nil;
   if (thumbnail != nil) {

@@ -66,6 +66,26 @@ int main(void)
   PASS(GWVolumePictureForPath(@"/no/such/mount/point") == nil, "a folder is no volume");
   END_SET("S-DESK-016 a plain volume wears the theme's hard disk")
 
+  START_SET("S-DESK-017 the disks of the desktop, by mount point")
+  GWVolumeClassifier *ada = [[GWVolumeClassifier alloc] initWithSystem:GWSystemLinux
+                                                                  user:@"ada"
+                                                      labelDirectories:@[]];
+  NSArray *table = [GWMountEntry entriesFromTable:@"/dev/sdb1 /media/ada/Stick vfat rw 0 0\n"
+                                                   "/dev/sr0 /media/ada/Disc iso9660 ro 0 0\n"
+                                                   "a@h:/ /home/ada/share fuse.sshfs rw 0 0\n"
+                                                   "/dev/sda3 /home ext4 rw 0 0\n"];
+  GWVolumePicturesTakeVolumes([ada volumesFromEntries:table]);
+  PASS_EQUAL(GWDiskPictureName(@"/media/ada/Stick"), @"HardDisk", "a stick is a hard disk");
+  PASS_EQUAL(GWDiskPictureName(@"/media/ada/Disc"), @"CD", "a disc is a disc");
+  PASS_EQUAL(GWDiskPictureName(@"/home/ada/share"), @"HardDisk",
+             "a share is a disk wherever it is mounted");
+  PASS(GWDiskPictureName(@"/home") == nil,
+       "a part of the system on a disk of its own is a folder, as it is not on the desktop");
+  PASS(GWDiskPictureName(@"/media/ada") == nil && GWDiskPictureName(nil) == nil,
+       "nor is any other folder a disk");
+  PASS(GWDiskPicture(@"HardDisk") != nil, "the hard disk is the theme's");
+  END_SET("S-DESK-017 the disks of the desktop, by mount point")
+
   START_SET("S-NET-110 the Network place")
   PASS(GWPathIsNetworkPlace([GWNetworkFolder defaultPath]), "the Network folder is the place");
   PASS(!GWPathIsNetworkPlace(@"/tmp") && !GWPathIsNetworkPlace(@""), "no other folder is");

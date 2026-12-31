@@ -9,6 +9,8 @@
 NSString *const GWPictureDisc = @"CD";
 NSString *const GWPictureNetwork = @"Network";
 NSString *const GWPictureEject = @"Eject";
+/* The name of the disk picture, which the theme provides. */
+static NSString *const PictureHardDisk = @"HardDisk";
 
 /* The names the kernels give optical drives: Linux sr and scd, the BSDs cd
  * and acd.  A digit must follow, so "/dev/cdrom-backup" is no drive. */
@@ -106,12 +108,60 @@ BOOL GWPathIsNetworkPlace(NSString *path)
   return [path isEqualToString:[GWNetworkFolder defaultPath]];
 }
 
+static NSString *DiskPictureNameOfVolume(GWVolume *volume)
+{
+  return GWVolumePictureName([volume fileSystemType], [volume device]) ?: PictureHardDisk;
+}
+
+NSImage *GWDiskPicture(NSString *name)
+{
+  /* Any volume but a disc is a hard disk, also an image of one; the own
+   * pictures are shared, so a caller who sets the size gets a copy. */
+  return [name isEqualToString:PictureHardDisk] ? GWThemeHardDiskPicture()
+                                                : [GWOwnPicture(name) copy];
+}
+
 NSImage *GWVolumePicture(GWVolume *volume)
 {
-  NSString *name = GWVolumePictureName([volume fileSystemType], [volume device]);
-  /* Any other volume is a hard disk, also an image of one; the own pictures
-   * are shared, so a caller who sets the size gets a copy. */
-  return name != nil ? [GWOwnPicture(name) copy] : GWThemeHardDiskPicture();
+  return GWDiskPicture(DiskPictureNameOfVolume(volume));
+}
+
+/* What is mounted, by mount point, and when that was learned; guarded by
+ * GWPictureEject. */
+static NSDictionary *VolumesByMountPoint;
+static NSDate *VolumesLearned;
+
+void GWVolumePicturesTakeVolumes(NSArray *volumes)
+{
+  NSMutableDictionary *table = [NSMutableDictionary dictionary];
+  for (GWVolume *volume in volumes) {
+    [table setObject:volume forKey:[volume mountPoint]];
+  }
+  @synchronized(GWPictureEject) {
+    VolumesByMountPoint = table;
+    VolumesLearned = [NSDate date];
+  }
+}
+
+static GWVolume *VolumeMountedAt(NSString *path)
+{
+  if (path == nil) {
+    return nil;
+  }
+  @synchronized(GWPictureEject) {
+    if (VolumesByMountPoint == nil || [VolumesLearned timeIntervalSinceNow] < -1.0) {
+      static GWVolumes *source;
+      source = source ?: [GWVolumes systemVolumes];
+      GWVolumePicturesTakeVolumes([source currentVolumes]);
+    }
+    return [VolumesByMountPoint objectForKey:path];
+  }
+}
+
+NSString *GWDiskPictureName(NSString *path)
+{
+  GWVolume *volume = VolumeMountedAt(path);
+  return volume.userMounted ? DiskPictureNameOfVolume(volume) : nil;
 }
 
 NSImage *GWVolumePictureForPath(NSString *path)
@@ -119,22 +169,6 @@ NSImage *GWVolumePictureForPath(NSString *path)
   if (GWPathIsNetworkPlace(path)) {
     return [GWOwnPicture(GWPictureNetwork) copy];
   }
-  static NSArray *volumes;
-  static NSDate *read;
-  static GWVolumes *source;
-  GWVolume *found = nil;
-  @synchronized(GWPictureEject) {
-    if (volumes == nil || [read timeIntervalSinceNow] < -1.0) {
-      source = source ?: [GWVolumes systemVolumes];
-      volumes = [source currentVolumes];
-      read = [NSDate date];
-    }
-    for (GWVolume *volume in volumes) {
-      if ([[volume mountPoint] isEqualToString:path]) {
-        found = volume;
-        break;
-      }
-    }
-  }
-  return found != nil ? GWVolumePicture(found) : nil;
+  GWVolume *volume = VolumeMountedAt(path);
+  return volume != nil ? GWVolumePicture(volume) : nil;
 }

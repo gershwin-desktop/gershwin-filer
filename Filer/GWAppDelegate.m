@@ -582,6 +582,10 @@ static void GWTakeOffForReplacement(GWViewerWindowController *viewer)
     if (GWViewerPathIsOnGoneMount(viewer.path, gone)) {
       [[viewer window] close];
     }
+    else {
+      /* A folder there may have become a disk, or one again (S-DESK-017). */
+      [[[viewer window] contentView] setNeedsDisplay:YES];
+    }
   }
 }
 

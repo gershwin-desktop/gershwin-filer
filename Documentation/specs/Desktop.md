@@ -187,10 +187,14 @@ Dock and the menu bar.
 - **S-DESK-017** Once a path is a desktop disk, every presentation of that
   path is a disk: the path bar, the window of its parent folder and the Info
   window show the disk's icon and kind, not a folder's (the pictures of a
-  disc is S-DESK-050).  Volumes that the
+  disc is S-DESK-050).  In a window this holds in every view and wherever the
+  disk is mounted (`/Volumes`, `/media/<user>`, a folder in the home folder),
+  before any icon the folder itself was given, and follows a disk that comes
+  or goes at once.  A part of the system on a disk of its own (`/home`), which
+  is not on the desktop, stays a folder in a window.  Volumes that the
   workspace's own list does not report (FUSE mounts made by the network
   volume manager) are tracked by the desktop itself.  Cards: Q-B-0217.  Test:
-  missing (Shell/t_NeedsWTP.m skips).
+  unit `Tests/Filer/t_VolumePictures.m`, `Tests/Filer/t_IconLayout.m`.
 - **S-DESK-050** A mounted volume wears the hard disk of the installed
   theme (S-DESK-016) or, when it is an optical disc, `CD.icns`; never the
   globe, which only the Network place wears (S-NET-110).  This holds for a

@@ -160,6 +160,18 @@ NSMutableArray *GWStubPreviewRequests(void)
 }
 @end
 
+NSArray *GWStubDiskPaths;
+
+NSString *GWDiskPictureName(NSString *path)
+{
+  return [GWStubDiskPaths containsObject:path] ? @"HardDisk" : nil;
+}
+
+NSImage *GWDiskPicture(NSString *name)
+{
+  return [[NSImage alloc] initWithSize:NSMakeSize(7, 7)];
+}
+
 NSString *GWRootFolderPictureName(NSString *path)
 {
   return nil;
