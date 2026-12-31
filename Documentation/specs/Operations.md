@@ -668,8 +668,9 @@ history.
 
 ## 1.5 Trash (4xx)
 
-- **S-OPS-401** The Trash is the folder `.Trash` in the user's home
-  directory.  A window showing it is titled "Trash".  Everywhere the user
+- **S-OPS-401** The Trash is one place to the user, made of the folder
+  `.Trash` in the user's home directory and of one folder on each other disk
+  (S-OPS-410).  The window showing it is titled "Trash".  Everywhere the user
   sees the word it is "Trash", not "Recycler" (decision: the earlier Workspace
   mixes the two; section 4.2).  Cards: Q-C-0040.  Test: unit `Tests/Core/t_Trash.m`.
 - **S-OPS-402** Move to Trash (File menu, Command with Backspace or the forward
@@ -683,8 +684,10 @@ history.
 - **S-OPS-403** Where an item came from is kept so that it can be put back,
   also after a restart: in the Trash folder's own `.DS_Store` store, for each
   trashed item, the records `ptbN` (the original name, a string) and `ptbL`
-  (the original folder from the root without the leading slash and ending in
-  a slash, an empty string for the root), keyed by the name the item has in
+  (the original folder without the leading slash and ending in a slash, an
+  empty string for the top; from the root in the home folder's Trash, from the
+  top of the disk in a disk's Trash, as another system mounts the disk
+  elsewhere), keyed by the name the item has in
   the Trash.  When origins are written, records of items no longer in the
   Trash are removed.  A store that does not exist is created; one that
   exists but cannot be read is left untouched, and the items are trashed all
@@ -756,6 +759,43 @@ history.
   flight plays when there is nothing visible to animate from.  Cards:
   Q-B-0101 to Q-B-0103, Q-B-0248.  Test: unit `Tests/Filer/t_TrashFlightPath.m`, `Tests/Filer/t_TrashFlight.m`.  The overlay window is
   in S-PLAT-312.
+- **S-OPS-410** An item is thrown away on its own disk: it is renamed into
+  that disk's Trash and never copied to another disk.  Items on the disk of
+  the home folder go to `~/.Trash`; on any other disk they go to
+  `.Trashes/<user number>` at its top, where other systems keep them too.
+  Which disk an item is on is told by the mount table, not by device numbers,
+  as nothing can be renamed between two mounts of one file system.  Where no
+  mount is known, the disk's top is the last folder upwards with the same
+  device number.  Test: unit `Tests/Core/t_TrashSet.m`,
+  `Tests/Platform/t_Volumes.m`; contract Items/t_DiskTrash.m.
+- **S-OPS-411** A disk's Trash is made when the first item is thrown away
+  there.  `.Trashes` may be added to by every user and listed by none (mode
+  1333); each user's folder is private (mode 0700).  A symbolic link, a file
+  or another user's folder in its place is not used.  Where the top of the
+  disk is not the user's to change, the user is asked once to authenticate
+  (S-OPS-012); the administrator's side makes the folders, and the user's
+  own belongs to the user.  An origin (S-OPS-403) that would lead off the
+  disk, by `..`, by a slash in the name or through a link, counts as unknown.
+  Test: unit `Tests/Core/t_TrashSet.m`, `Tests/Core/t_OpsAdministrator.m`.
+- **S-OPS-412** A disk without a Trash.  Network shares have none, nor does a
+  disk where S-OPS-411 cannot make one.  Nothing is copied off it: the user is
+  asked "Are you sure you want to delete "name"?" with the reason that the
+  disk has no Trash and the buttons Delete and Cancel, whatever the
+  Confirmation preferences say.  Cancel leaves all items of the action where
+  they are.  Undoing a copy to such a disk deletes the copy, with the question
+  of S-OPS-009.  Test: unit `Tests/Core/t_TrashSet.m`,
+  `Tests/Filer/t_OperationAlerts.m`.
+- **S-OPS-413** One Trash.  The Trash window lists the items of the Trashes
+  of all disks that are there, also items of one name from two disks.  The
+  Dock and sidebar pictures are full when any of them holds something, and
+  Empty Trash asks once and erases them all.  When a disk is ejected its
+  items leave the Trash, and they are back when it is.  Put Back takes each
+  item to its own disk.  Only the open Trash window watches the folders of
+  the other disks, so that the Dock keeps no disk busy: its picture follows
+  this application's operations and the coming and going of disks.  Icon
+  places are kept for the items of the home folder's Trash only.  Test: unit
+  `Tests/Core/t_TrashSet.m`, `Tests/Filer/t_TrashContents.m`; contract
+  Items/t_DiskTrash.m.
 
 ## 1.6 Undo and redo (5xx)
 
@@ -2528,15 +2568,13 @@ Decided (2026-12-16, recorded in the rules):
 
 Open (genuine product decisions):
 
-1. Whether each volume gets its own Trash (the freedesktop per-volume
-   Trash folders) or everything goes to the home Trash.
-2. Whether titles count every entry of a folder tree or only the items a
+1. Whether titles count every entry of a folder tree or only the items a
    user sees.
-3. Put Back when the original folder is gone: disable the command, or
+2. Put Back when the original folder is gone: disable the command, or
    alert, or recreate the folder.
-4. Option-Get Info summary, applying permissions to enclosed items, and
+3. Option-Get Info summary, applying permissions to enclosed items, and
    editing several items at once (the live Inspector is S-INSP-501).
-5. The Disk Arbitration back end on Linux and Windows volumes.
+4. The Disk Arbitration back end on Linux and Windows volumes.
 
 ## 4.3 Test needs
 

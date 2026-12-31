@@ -120,6 +120,7 @@ typedef NS_ENUM(NSInteger, GWOperationErrorCode) {
   GWOperationErrorSourceNotDeleted,
   GWOperationErrorReadOnlyVolume, /* S-OPS-012 */
   GWOperationErrorInTrash,        /* S-CORE-079: nothing inside the Trash is renamed */
+  GWOperationErrorNoTrash,        /* S-OPS-412: the items' disk can have no Trash */
   /* (S-OPS-705) Compress or Extract failed: the description is the
    * alert's title, the recovery suggestion its text.  Nothing of the
    * failed output is left. */

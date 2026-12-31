@@ -624,7 +624,7 @@ typedef NS_ENUM(NSInteger, GWStep) { GWStepDone = 0, GWStepFailed, GWStepStop };
 - (BOOL)needsConfirmation
 {
   return [GWOperationQueue kindNeedsConfirmation:_kind defaults:_queue.defaults] &&
-         !_request.confirmed && _request.undoRole == GWUndoRoleNone;
+         !_request.confirmed;
 }
 
 - (NSString *)currentPath
@@ -2161,15 +2161,16 @@ static int OpenFolderNoFollow(NSString *path)
 - (void)runAsAdministrator
 {
   NSError *failure = nil;
-  /* Made here, so the Trash is the user's folder, not root's. */
-  if (_kind == GWOperationKindTrash && ![_trash ensureExists:&failure]) {
+  /* Made here, so the Trash is the user's folder, not root's; the other
+   * side makes only what the user may not, and gives it to the user. */
+  if (_kind == GWOperationKindTrash && _trash.standing != GWTrashNeedsAdministrator &&
+      ![_trash ensureExists:&failure]) {
     [_condition lock];
     _error = failure;
     [_condition unlock];
     return;
   }
-  NSDictionary *end =
-      GWRunAsAdministrator(_administratorCommand, _request, _trash.path, self, &failure);
+  NSDictionary *end = GWRunAsAdministrator(_administratorCommand, _request, _trash, self, &failure);
   NSMutableDictionary *origins = [NSMutableDictionary dictionary];
   for (NSArray *pair in [end objectForKey:GWAdministratorCompletedKey]) {
     NSString *from = [[pair objectAtIndex:0] length] > 0 ? [pair objectAtIndex:0] : nil;

@@ -100,6 +100,5 @@ extern NSString *const GWAdministratorErrorKey;     /* NSError, when it failed *
  * its end, with the paths as the request named them.  nil and the reason
  * when the run was refused (no password) or the other side ended early
  * (S-OPS-013). */
-NSDictionary *GWRunAsAdministrator(NSArray *command, GWOperationRequest *request,
-                                   NSString *trashPath, id<GWAdministratorRelay> relay,
-                                   NSError **failure);
+NSDictionary *GWRunAsAdministrator(NSArray *command, GWOperationRequest *request, GWTrash *trash,
+                                   id<GWAdministratorRelay> relay, NSError **failure);

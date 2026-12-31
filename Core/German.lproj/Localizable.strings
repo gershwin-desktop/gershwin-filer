@@ -411,6 +411,9 @@ add comments above this one
 /* File: GWOperationQueue.m:393 */
 /* Comment: reason, made a sentence */
 "the destination folder does not exist" = "der Zielordner ist nicht vorhanden";
+/* File: GWOperationQueue.m:502 */
+/* Comment: reason, made a sentence */
+"the disk has no Trash" = "das Volume hat keinen Papierkorb";
 /* File: GWOperationQueue.m:318 */
 /* Comment: reason, made a sentence */
 "the folder does not exist" = "der Ordner ist nicht vorhanden";

@@ -68,7 +68,8 @@ typedef NS_ENUM(NSInteger, GWLabel) {
 @property (nonatomic, readonly, copy) NSString *displayName;
 
 /* The key a view keeps the item's place under: the name, which is unique in
- * a folder.  Items that can share a name, as disks can, have another one. */
+ * a folder.  Items that can share a name, as disks and what lies in the
+ * Trashes of several disks can, have their path. */
 @property (nonatomic, readonly, copy) NSString *placeKey;
 
 /* Read on first use and cached for the life of the item (S-CORE-004).

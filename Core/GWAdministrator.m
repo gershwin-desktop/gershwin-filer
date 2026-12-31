@@ -173,6 +173,11 @@ static NSString *ScanRequest(GWOperationRequest *request, GWTrash *trash)
        * is an error of the tool (S-OPS-705). */
       break;
   }
+  /* A Trash that only the administrator can make at the top of its disk. */
+  if (kind == GWOperationKindTrash && !trash.exists &&
+      trash.standing == GWTrashNeedsAdministrator) {
+    return trash.disk;
+  }
   for (NSString *folder in receivers) {
     /* A rename stays where it is: the item is named, below. */
     if (IsRealFolder(folder) && !MayChangeEntriesOf(folder) &&
@@ -439,22 +444,49 @@ static NSString *Resolved(NSString *path)
   _done = YES;
 }
 
+/* The Trash the request names, made if it is the one of a disk that has
+ * none yet; nil when it is no folder reached without links. */
+static GWTrash *TrashOfRequest(NSDictionary *plist)
+{
+  NSString *path = [plist objectForKey:@"trash"];
+  NSString *disk = [plist objectForKey:@"trashDisk"];
+  NSNumber *user = [plist objectForKey:@"user"];
+  GWTrash *trash = nil;
+  if (disk != nil) {
+    if (!IsPlainFolder(disk) || ![user isKindOfClass:[NSNumber class]]) {
+      return nil;
+    }
+    trash = [GWTrash trashOfDisk:disk user:[user unsignedIntValue]];
+    if (![trash.path isEqual:path] ||
+        ([[plist objectForKey:@"kind"] isEqual:@(GWOperationKindTrash)] &&
+         ![trash ensureExists:NULL])) {
+      return nil;
+    }
+  }
+  if (!IsPlainFolder(path)) {
+    return nil;
+  }
+  trash = trash ?: [[GWTrash alloc] initWithPath:path];
+  trash.keepsOriginsUnchanged = YES;
+  return trash;
+}
+
 - (void)startOperation:(NSDictionary *)plist
 {
   NSNumber *kind = [plist objectForKey:@"kind"];
   NSString *source = [plist objectForKey:@"source"];
   NSString *destination = [plist objectForKey:@"destination"];
-  NSString *trashPath = [plist objectForKey:@"trash"];
   NSArray *targets = [plist objectForKey:@"targets"];
   NSNumber *options = [plist objectForKey:@"options"];
   BOOL valid = [kind isKindOfClass:[NSNumber class]] && [kind integerValue] >= 0 &&
                [kind integerValue] <= GWOperationKindAlias && IsPlainFolder(source) &&
-               (destination == nil || IsPlainFolder(destination)) && IsPlainFolder(trashPath) &&
+               (destination == nil || IsPlainFolder(destination)) &&
                ArePlainNames([plist objectForKey:@"names"]) &&
                (targets == nil || ArePlainNames(targets)) &&
                [options isKindOfClass:[NSNumber class]];
   NSError *error = nil;
-  if (valid) {
+  GWTrash *trash = valid ? TrashOfRequest(plist) : nil;
+  if (trash != nil) {
     GWOperationRequest *request =
         [GWOperationRequest requestWithKind:(GWOperationKind)[kind integerValue]
                                      source:source
@@ -464,8 +496,6 @@ static NSString *Resolved(NSString *path)
     request.options = (GWOperationOptions)[options unsignedIntegerValue];
     request.duplicatesInPlace = [[plist objectForKey:@"inPlace"] boolValue];
     request.confirmed = YES;
-    GWTrash *trash = [[GWTrash alloc] initWithPath:trashPath];
-    trash.keepsOriginsUnchanged = YES;
     _queue = [[GWOperationQueue alloc] initWithTrash:trash];
     _operation = [_queue addRequest:request delegate:self error:&error];
   }
@@ -767,18 +797,18 @@ static NSArray *AnswerQuestion(NSArray *message, id<GWAdministratorRelay> relay,
   return nil;
 }
 
-NSDictionary *GWRunAsAdministrator(NSArray *command, GWOperationRequest *request,
-                                   NSString *trashPath, id<GWAdministratorRelay> relay,
-                                   NSError **failure)
+NSDictionary *GWRunAsAdministrator(NSArray *command, GWOperationRequest *request, GWTrash *trash,
+                                   id<GWAdministratorRelay> relay, NSError **failure)
 {
   /* The administrator side refuses paths through links, so it gets the
    * resolved ones; the results are mapped back. */
   NSMutableDictionary *originals = [NSMutableDictionary dictionary];
   NSMutableDictionary *plist = [NSMutableDictionary dictionary];
   NSDictionary *named = @{
-    @"source" : request.source ?: trashPath,
+    @"source" : request.source ?: trash.path,
     @"destination" : request.destination ?: @"",
-    @"trash" : trashPath
+    @"trash" : trash.path,
+    @"trashDisk" : trash.disk ?: @""
   };
   for (NSString *key in named) {
     NSString *path = [named objectForKey:key];
@@ -790,6 +820,8 @@ NSDictionary *GWRunAsAdministrator(NSArray *command, GWOperationRequest *request
       }
     }
   }
+  /* Whose Trash it is: the other side runs as somebody else. */
+  [plist setObject:@((unsigned int)getuid()) forKey:@"user"];
   [plist setObject:@(request.kind) forKey:@"kind"];
   [plist setObject:request.names ?: @[] forKey:@"names"];
   [plist setObject:@(request.options) forKey:@"options"];

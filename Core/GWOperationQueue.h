@@ -12,7 +12,7 @@
 #import "GWOperation.h"
 #import <Foundation/Foundation.h>
 
-@class GWTrash, GWUndoStack;
+@class GWTrash, GWTrashSet, GWUndoStack;
 
 /* How long an operation runs before its progress row shows and its items
  * are drawn dimmed: what ends sooner never flickers on screen (S-OPS-201,
@@ -46,10 +46,19 @@ extern NSString *const GWOperationBusyItemsDidChangeNotification;
 /* The application's queue over the user's Trash and standard defaults. */
 + (instancetype)sharedQueue;
 
-/* A queue over another Trash; tests pass one in a temporary folder. */
+/* A queue over other Trashes; the second takes everything to the one
+ * Trash it is given, as the tests and the administrator's side want. */
+- (instancetype)initWithTrashSet:(GWTrashSet *)trashSet;
 - (instancetype)initWithTrash:(GWTrash *)trash;
 
-@property (nonatomic, readonly, strong) GWTrash *trash;
+@property (nonatomic, readonly, strong) GWTrashSet *trashSet;
+/* The home folder's, whose window shows them all. */
+@property (nonatomic, readonly) GWTrash *trash;
+
+/* Whether the disk of folder has a Trash or can be given one, by the
+ * administrator if need be.  Where not, Move to Trash is refused with
+ * GWOperationErrorNoTrash (S-OPS-412).  Looks at the disk. */
+- (BOOL)canTrashItemsInFolder:(NSString *)folder;
 @property (nonatomic, readonly, strong) GWUndoStack *undoStack;
 
 /* Folders that may be copied but not moved, trashed, deleted or renamed

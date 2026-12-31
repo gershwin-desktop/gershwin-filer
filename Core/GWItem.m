@@ -11,6 +11,7 @@
 #import "GWSettings.h"
 #import "GWSort.h"
 #import "GWStallGuard.h"
+#import "GWTrash.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -105,6 +106,9 @@ GWItemReadCounts GWItemReads;
   size_t _systemPrefixLength;
   unsigned long long _device;
   int _stalls; /* 0 not asked, 1 no, 2 yes */
+  /* The Trash of a disk: its items are shown among those of others, which
+   * can have the same names (S-OPS-413). */
+  BOOL _sharesNames;
   /* 1: the folder's file system keeps no extended attributes, as an entry
    * and then the folder itself said, so the other entries are not asked
    * (S-CORE-130); 2: it keeps them, and an entry that says otherwise is on
@@ -131,6 +135,8 @@ GWItemReadCounts GWItemReads;
   if (self != nil) {
     _path = [path copy];
     _device = device;
+    _sharesNames = [[[path stringByDeletingLastPathComponent] lastPathComponent]
+        isEqualToString:GWDiskTrashesName];
     /* The toolkit's own joining once, so every path is what it would give. */
     NSString *probe = [_path stringByAppendingPathComponent:@"x"];
     _prefix = [probe substringToIndex:[probe length] - 1];
@@ -1032,7 +1038,7 @@ NSUInteger GWExtensionStart(NSString *name)
 
 - (NSString *)placeKey
 {
-  return self.name;
+  return _folder->_sharesNames ? self.path : self.name;
 }
 
 - (NSString *)displayName

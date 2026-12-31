@@ -33,6 +33,7 @@ GWCore_HEADER_FILES = \
 	GWOperation.h \
 	GWOperationQueue.h \
 	GWTrash.h \
+	GWTrashSet.h \
 	GWUndoStack.h \
 	GWItemInfo.h \
 	GWSearchCriteria.h \

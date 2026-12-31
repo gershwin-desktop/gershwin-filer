@@ -15,6 +15,7 @@
 
 #import "GWAdministrator.h"
 #import "GWPrivilegedChannel.h"
+#import "GWTrashSet.h"
 #import "OpsTestSupport.h"
 #import "Testing.h"
 #include <dlfcn.h>
@@ -319,8 +320,8 @@ int main(int argc, char **argv)
   NSArray *named = [command arrayByAddingObject:@"--ready-then-name-requester"];
   NSError *failure = nil;
   setenv("ASKPASS_REQUESTER", "Filer", 1);
-  GWRunAsAdministrator(named, Req(GWOperationKindCopy, src, dst, @[ @"a.txt" ]), queue.trash.path,
-                       nil, &failure);
+  GWRunAsAdministrator(named, Req(GWOperationKindCopy, src, dst, @[ @"a.txt" ]), queue.trash, nil,
+                       &failure);
   unsetenv("ASKPASS_REQUESTER");
   PASS([[failure localizedDescription] rangeOfString:@"asked by Filer"].length > 0,
        "the elevation is told who asks (%s)", [[failure localizedDescription] UTF8String])
@@ -358,6 +359,42 @@ int main(int argc, char **argv)
   PASS([[[op.completedItems firstObject] fromPath] isEqual:P(link, @"f")],
        "paths come back as the request named them")
   END_SET("the run on the other side")
+
+  START_SET("the Trash of a disk whose top is not the user's (S-OPS-411)")
+  NSString *disk = P(root, @"disk");
+  MakeFolder(root, @"disk");
+  MakeFolder(disk, @"mine");
+  WriteText(P(P(disk, @"mine"), @"d.txt"), @"d");
+  chmod([disk fileSystemRepresentation], 0555);
+  GWTrash *trash = [GWTrash trashOfDisk:disk];
+  GWOperationRequest *throwing = Req(GWOperationKindTrash, P(disk, @"mine"), nil, @[ @"d.txt" ]);
+  PASS(trash.standing == GWTrashNeedsAdministrator &&
+           [GWPathNeedingAdministrator(throwing, trash) isEqual:disk],
+       "the administrator is asked about the disk")
+  /* Nobody here can be the administrator, so the other side is let in. */
+  GWTrashSet *set = [[[GWTrashSet alloc] initWithTrash:queue.trash
+                                                 disks:^NSArray * {
+                                                   return @[
+                                                     [GWTrashDisk diskAtPath:@"/" keepsTrash:YES],
+                                                     [GWTrashDisk diskAtPath:disk keepsTrash:YES]
+                                                   ];
+                                                 }] autorelease];
+  GWOperationQueue *disks = [[[GWOperationQueue alloc] initWithTrashSet:set] autorelease];
+  disks.protectedPaths = @[];
+  PASS(![disks canTrashItemsInFolder:P(disk, @"mine")], "without one it has no Trash")
+  disks.administratorCommand = @[
+    @"/bin/sh", @"-c", [NSString stringWithFormat:@"chmod 755 '%@'; exec \"$@\"", disk], @"sh"
+  ];
+  disks.administratorCommand =
+      [disks.administratorCommand arrayByAddingObjectsFromArray:queue.administratorCommand];
+  op = RunAs(disks, throwing, delegate);
+  PASS(op.state == GWOperationStateDone && Exists(P(trash.path, @"d.txt")) &&
+           [[trash originalPathForName:@"d.txt"] isEqual:P(P(disk, @"mine"), @"d.txt")],
+       "the other side makes the Trash, and this side records the origin")
+  chmod([disk fileSystemRepresentation], 0555);
+  PASS(trash.standing == GWTrashReady, "nobody is asked again")
+  chmod([disk fileSystemRepresentation], 0755);
+  END_SET("the Trash of a disk whose top is not the user's (S-OPS-411)")
 
   START_SET("an administrator run that ends early (S-OPS-013)")
   queue.administratorCommand = @[ @"/bin/sh", @"-c", @"echo 'no password' >&2; exit 1" ];

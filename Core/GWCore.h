@@ -40,6 +40,7 @@
 #import <GWCore/GWStallGuard.h>
 #import <GWCore/GWThumbnailStore.h>
 #import <GWCore/GWTrash.h>
+#import <GWCore/GWTrashSet.h>
 #import <GWCore/GWUndoStack.h>
 /* List view values and rules. */
 #import <GWCore/GWListSupport.h>

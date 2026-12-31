@@ -11,6 +11,7 @@
 #import "GWOperationPrivate.h"
 #import "GWPreferencesDescriptions.h"
 #import "GWTrash.h"
+#import "GWTrashSet.h"
 #import "GWUndoStack.h"
 
 #include <sys/stat.h>
@@ -29,6 +30,9 @@
 @property (nonatomic, copy) NSArray *originals; /* where Put Back writes */
 @property (nonatomic, copy) NSString *volumeKey;
 @property (nonatomic, copy) NSString *needsAdministrator;
+/* Where the operation throws away, or what it takes out of; nil when the
+ * items' disk can have no Trash. */
+@property (nonatomic, strong) GWTrash *trash;
 @end
 
 @implementation GWRequestFacts
@@ -242,7 +246,7 @@ static NSString *ConfirmKey(GWOperationKind kind)
 {
   static GWOperationQueue *shared;
   if (shared == nil) {
-    shared = [[self alloc] initWithTrash:[GWTrash defaultTrash]];
+    shared = [[self alloc] initWithTrashSet:[GWTrashSet defaultSet]];
     shared.postsDistributedNotifications = YES;
   }
   return shared;
@@ -266,9 +270,14 @@ static NSString *ConfirmKey(GWOperationKind kind)
 
 - (instancetype)initWithTrash:(GWTrash *)trash
 {
+  return [self initWithTrashSet:[[GWTrashSet alloc] initWithTrash:trash disks:nil]];
+}
+
+- (instancetype)initWithTrashSet:(GWTrashSet *)trashSet
+{
   self = [super init];
   if (self != nil) {
-    _trash = trash;
+    _trashSet = trashSet;
     _undoStack = [[GWUndoStack alloc] init];
     _operations = [NSMutableArray array];
     _protectedPaths = [[[self class] standardProtectedPaths] copy];
@@ -284,7 +293,12 @@ static NSString *ConfirmKey(GWOperationKind kind)
 
 - (instancetype)init
 {
-  return [self initWithTrash:[GWTrash defaultTrash]];
+  return [self initWithTrashSet:[GWTrashSet defaultSet]];
+}
+
+- (GWTrash *)trash
+{
+  return _trashSet.home;
 }
 
 - (NSArray *)operations
@@ -351,11 +365,32 @@ static BOOL IsFolder(NSString *path)
 
 #pragma mark Facts
 
+/* The Trash an item of folder goes to; nil when its disk has none and none
+ * can be made there, not even by the administrator where one may be asked. */
+- (GWTrash *)trashForItemsInFolder:(NSString *)folder asksAdministrator:(BOOL)asks
+{
+  GWTrash *trash = [_trashSet trashForItemsInFolder:folder];
+  GWTrashStanding standing = trash.standing;
+  if (standing == GWTrashUnusable || (standing == GWTrashNeedsAdministrator && !asks)) {
+    return nil;
+  }
+  return trash;
+}
+
+- (BOOL)canTrashItemsInFolder:(NSString *)folder
+{
+  return [self trashForItemsInFolder:folder asksAdministrator:_administratorCommand != nil] != nil;
+}
+
 - (GWRequestFacts *)factsForRequest:(GWOperationRequest *)request asksAdministrator:(BOOL)asks
 {
   GWRequestFacts *facts = [[GWRequestFacts alloc] init];
   GWOperationKind kind = request.kind;
   NSString *source = request.source;
+  facts.trash = kind == GWOperationKindTrash
+                    ? [self trashForItemsInFolder:source
+                                  asksAdministrator:asks || request.asAdministrator]
+                    : [_trashSet trashContainingPath:source] ?: _trashSet.home;
   facts.sourceIsFolder = IsFolder(source);
   facts.destinationIsFolder = IsFolder(request.destination);
   BOOL transfers =
@@ -388,7 +423,7 @@ static BOOL IsFolder(NSString *path)
       [volumes addObject:path];
     }
     if (kind == GWOperationKindPutBack) {
-      NSString *original = [_trash originalPathForName:name];
+      NSString *original = [facts.trash originalPathForName:name];
       if (original != nil) {
         [originals addObject:original];
       }
@@ -401,16 +436,16 @@ static BOOL IsFolder(NSString *path)
   unsigned long long from = 0;
   unsigned long long to = 0;
   NSString *standard = [source stringByStandardizingPath];
-  GWDeviceOfPath(standard ?: _trash.path, &from);
+  GWDeviceOfPath(standard ?: facts.trash.path, &from);
   NSString *target = kind == GWOperationKindTrash
-                         ? _trash.path
+                         ? facts.trash.path
                          : ([request.destination stringByStandardizingPath] ?: standard);
-  if (!GWDeviceOfPath(target, &to)) {
+  if (target == nil || !GWDeviceOfPath(target, &to)) {
     to = from;
   }
   facts.volumeKey = [NSString stringWithFormat:@"%llu:%llu", from, to];
   if (asks) {
-    facts.needsAdministrator = GWPathNeedingAdministrator(facts.request, _trash);
+    facts.needsAdministrator = GWPathNeedingAdministrator(facts.request, facts.trash);
   }
   return facts;
 }
@@ -462,6 +497,10 @@ static BOOL IsFolder(NSString *path)
     return Refuse(error, GWOperationErrorReadOnlyVolume, source,
                   GWLocalized(@"the volume is read-only", @"reason, made a sentence"));
   }
+  if (kind == GWOperationKindTrash && facts.trash == nil) {
+    return Refuse(error, GWOperationErrorNoTrash, source,
+                  GWLocalized(@"the disk has no Trash", @"reason, made a sentence"));
+  }
   for (NSString *name in request.names) {
     NSString *path = [source stringByAppendingPathComponent:name];
     if (takesAway && [self isProtected:path]) {
@@ -470,7 +509,9 @@ static BOOL IsFolder(NSString *path)
     }
     /* Every client of the queue is refused, not only the window that
      * keeps the name field closed (S-CORE-079). */
-    NSString *inTrash = kind == GWOperationKindRename ? [_trash renameRefusalForPath:path] : nil;
+    NSString *inTrash = kind == GWOperationKindRename
+                            ? [[_trashSet trashContainingPath:path] renameRefusalForPath:path]
+                            : nil;
     if (inTrash != nil) {
       return Refuse(error, GWOperationErrorInTrash, path, inTrash);
     }
@@ -555,7 +596,7 @@ static BOOL IsFolder(NSString *path)
       break;
     case GWOperationKindTrash:
       [exclusive addObjectsFromArray:items];
-      [exclusive addObject:_trash.path];
+      [exclusive addObject:facts.trash.path];
       break;
     case GWOperationKindPutBack:
       [exclusive addObjectsFromArray:items];
@@ -566,7 +607,7 @@ static BOOL IsFolder(NSString *path)
       [exclusive addObjectsFromArray:items];
       break;
     case GWOperationKindEmptyTrash:
-      [exclusive addObject:_trash.path];
+      [exclusive addObject:facts.trash.path];
       break;
     case GWOperationKindRename:
       [exclusive addObjectsFromArray:items];
@@ -628,13 +669,13 @@ static BOOL IsFolder(NSString *path)
       }
       break;
     case GWOperationKindTrash:
-      folder = [_trash.path stringByStandardizingPath];
+      folder = [facts.trash.path stringByStandardizingPath];
       break;
     case GWOperationKindPutBack:
       [busy addObjectsFromArray:facts.originals];
       break;
     case GWOperationKindEmptyTrash:
-      [busy addObject:[_trash.path stringByStandardizingPath]];
+      [busy addObject:[facts.trash.path stringByStandardizingPath]];
       break;
     case GWOperationKindRename:
       [busy
@@ -703,7 +744,7 @@ static BOOL IsFolder(NSString *path)
   GWOperation *op = [[GWOperation alloc] initWithRequest:request
                                               identifier:_nextIdentifier++
                                                    queue:self
-                                                   trash:_trash];
+                                                   trash:facts.trash];
   op.delegate = delegate;
   op.group = _currentGroup;
   op.treatsMovesAsCrossVolume = _treatsMovesAsCrossVolume;
@@ -928,7 +969,7 @@ static BOOL IsFolder(NSString *path)
   _currentGroup = _nextGroup++;
   for (GWOperationRequest *request in requests) {
     request.undoRole = role;
-    request.confirmed = YES;
+    request.confirmed = request.kind != GWOperationKindDelete;
     GWOperation *op = [self addRequest:request delegate:delegate error:error];
     if (op == nil) {
       for (GWOperation *added in ops) {
@@ -948,11 +989,12 @@ static BOOL IsFolder(NSString *path)
 - (BOOL)requestsAreFree:(NSArray *)requests error:(NSError **)error
 {
   for (GWOperationRequest *request in requests) {
+    GWRequestFacts *facts = [self factsForRequest:request asksAdministrator:NO];
     GWOperation *probe = [[GWOperation alloc] initWithRequest:request
                                                    identifier:0
                                                         queue:self
-                                                        trash:_trash];
-    [self assignLocks:probe facts:[self factsForRequest:request asksAdministrator:NO]];
+                                                        trash:facts.trash];
+    [self assignLocks:probe facts:facts];
     if ([self operationIsBlocked:probe]) {
       return Refuse(
           error, GWOperationErrorInUse, request.source,
@@ -960,6 +1002,19 @@ static BOOL IsFolder(NSString *path)
     }
   }
   return YES;
+}
+
+/* Copies are undone by throwing them away; on a disk without a Trash they
+ * are deleted, after the question a delete asks (S-OPS-412). */
+- (NSArray *)requestsWithoutMissingTrash:(NSArray *)requests
+{
+  NSMutableArray *result = requests != nil ? [NSMutableArray array] : nil;
+  for (GWOperationRequest *request in requests) {
+    BOOL deletes =
+        request.kind == GWOperationKindTrash && ![self canTrashItemsInFolder:request.source];
+    [result addObject:deletes ? [request copyWithKind:GWOperationKindDelete] : request];
+  }
+  return result;
 }
 
 - (NSArray *)undoWithDelegate:(id<GWOperationDelegate>)delegate error:(NSError **)error
@@ -970,7 +1025,7 @@ static BOOL IsFolder(NSString *path)
            GWLocalized(@"there is nothing to undo", @"reason, made a sentence"));
     return nil;
   }
-  NSArray *requests = [record undoRequests:error];
+  NSArray *requests = [self requestsWithoutMissingTrash:[record undoRequests:error]];
   if (requests == nil || ![self requestsAreFree:requests error:error]) {
     return nil;
   }

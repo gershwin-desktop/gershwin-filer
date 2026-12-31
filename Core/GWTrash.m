@@ -10,7 +10,10 @@
 #import "GWOperation.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
 #include <sys/stat.h>
@@ -20,7 +23,37 @@ static NSString *const GWStoreName = @".DS_Store";
 static NSString *const GWOriginNameCode = @"ptbN";
 static NSString *const GWOriginFolderCode = @"ptbL";
 
-@implementation GWTrash
+NSString *const GWDiskTrashesName = @".Trashes";
+
+/* The path of folder from the top of the disk, without the leading slash;
+ * nil when it is not on the disk. */
+static NSString *PathFromTop(NSString *folder, NSString *top)
+{
+  if ([folder isEqual:top]) {
+    return @"";
+  }
+  NSString *prefix = [top hasSuffix:@"/"] ? top : [top stringByAppendingString:@"/"];
+  return [folder hasPrefix:prefix] ? [folder substringFromIndex:[prefix length]] : nil;
+}
+
+static NSString *RealPath(NSString *path)
+{
+  char resolved[PATH_MAX];
+  if (realpath([path fileSystemRepresentation], resolved) == NULL) {
+    return nil;
+  }
+  return [[NSFileManager defaultManager] stringWithFileSystemRepresentation:resolved
+                                                                     length:strlen(resolved)];
+}
+
+static BOOL MayAddTo(NSString *folder)
+{
+  return access([folder fileSystemRepresentation], W_OK | X_OK) == 0;
+}
+
+@implementation GWTrash {
+  uid_t _user;
+}
 
 + (instancetype)defaultTrash
 {
@@ -36,6 +69,115 @@ static NSString *const GWOriginFolderCode = @"ptbL";
   return self;
 }
 
++ (instancetype)trashOfDisk:(NSString *)disk
+{
+  return [self trashOfDisk:disk user:(unsigned int)getuid()];
+}
+
++ (instancetype)trashOfDisk:(NSString *)disk user:(unsigned int)user
+{
+  return [[self alloc] initWithDisk:disk user:(uid_t)user];
+}
+
+- (instancetype)initWithDisk:(NSString *)disk user:(uid_t)user
+{
+  NSString *trashes = [disk stringByAppendingPathComponent:GWDiskTrashesName];
+  self = [self
+      initWithPath:[trashes
+                       stringByAppendingPathComponent:[NSString
+                                                          stringWithFormat:@"%lu",
+                                                                           (unsigned long)user]]];
+  if (self != nil) {
+    _disk = [disk copy];
+    _user = user;
+  }
+  return self;
+}
+
+/* Whether the folder found on a disk belongs to the user.  A file system
+ * without owners shows one owner for everything on it. */
+- (BOOL)isOwnFolder:(const struct stat *)found
+{
+  struct stat top;
+  return S_ISDIR(found->st_mode) &&
+         (found->st_uid == _user ||
+          (stat([_disk fileSystemRepresentation], &top) == 0 && found->st_uid == top.st_uid));
+}
+
+- (BOOL)exists
+{
+  struct stat st;
+  const char *path = [_path fileSystemRepresentation];
+  if (_disk == nil) {
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+  }
+  return lstat(path, &st) == 0 && [self isOwnFolder:&st];
+}
+
+- (GWTrashStanding)standing
+{
+  if (_disk == nil) {
+    return GWTrashReady;
+  }
+  struct stat st;
+  if (lstat([_path fileSystemRepresentation], &st) == 0) {
+    if (![self isOwnFolder:&st]) {
+      return GWTrashUnusable;
+    }
+    return MayAddTo(_path) ? GWTrashReady : GWTrashNeedsAdministrator;
+  }
+  NSString *trashes = [_path stringByDeletingLastPathComponent];
+  if (lstat([trashes fileSystemRepresentation], &st) == 0) {
+    if (!S_ISDIR(st.st_mode)) {
+      return GWTrashUnusable;
+    }
+    return MayAddTo(trashes) ? GWTrashReady : GWTrashNeedsAdministrator;
+  }
+  return MayAddTo(_disk) ? GWTrashReady : GWTrashNeedsAdministrator;
+}
+
+/* A failed call leaves its reason in errno. */
+- (BOOL)makeOnDisk
+{
+  /* Every user may add a folder of their own and none may list the others'
+   * or take them away.  The mode is set again because the mask of the
+   * process applies to a new folder; a file system without modes refuses
+   * that, and has nothing to protect. */
+  const char *trashes = [[_path stringByDeletingLastPathComponent] fileSystemRepresentation];
+  const char *own = [_path fileSystemRepresentation];
+  const mode_t everyone = S_ISVTX | S_IWUSR | S_IXUSR | S_IWGRP | S_IXGRP | S_IWOTH | S_IXOTH;
+  struct stat st;
+  if (mkdir(trashes, everyone) == 0) {
+    (void)chmod(trashes, everyone);
+  }
+  else if (errno != EEXIST) {
+    return NO;
+  }
+  if (lstat(trashes, &st) != 0) {
+    return NO;
+  }
+  if (!S_ISDIR(st.st_mode)) {
+    errno = ENOTDIR;
+    return NO;
+  }
+  if (mkdir(own, S_IRWXU) == 0) {
+    if (_user != geteuid() && lchown(own, _user, (gid_t)-1) != 0 && errno != EPERM) {
+      return NO;
+    }
+  }
+  else if (errno != EEXIST) {
+    return NO;
+  }
+  if (lstat(own, &st) != 0) {
+    return NO;
+  }
+  if (![self isOwnFolder:&st]) {
+    errno = EACCES;
+    return NO;
+  }
+  return YES;
+}
+
 - (NSString *)storePath
 {
   return [_path stringByAppendingPathComponent:GWStoreName];
@@ -43,6 +185,20 @@ static NSString *const GWOriginFolderCode = @"ptbL";
 
 - (BOOL)ensureExists:(NSError **)error
 {
+  if (_disk != nil) {
+    if ([self makeOnDisk]) {
+      return YES;
+    }
+    if (error != NULL) {
+      *error = [NSError errorWithDomain:NSPOSIXErrorDomain
+                                   code:errno
+                               userInfo:@{
+                                 NSLocalizedDescriptionKey : @(strerror(errno)),
+                                 NSFilePathErrorKey : _path
+                               }];
+    }
+    return NO;
+  }
   BOOL isDir = NO;
   if ([[NSFileManager defaultManager] fileExistsAtPath:_path isDirectory:&isDir] && isDir) {
     return YES;
@@ -124,7 +280,38 @@ static NSString *const GWOriginFolderCode = @"ptbL";
   if (original == nil || folder == nil) {
     return nil;
   }
-  return [[@"/" stringByAppendingString:folder] stringByAppendingPathComponent:original];
+  if (_disk == nil) {
+    return [[@"/" stringByAppendingString:folder] stringByAppendingPathComponent:original];
+  }
+  /* What a disk from elsewhere says must not lead off the disk, neither by
+   * the names nor through a link on it. */
+  if ([[folder pathComponents] containsObject:@".."] || [original isEqual:@".."] ||
+      [original rangeOfString:@"/"].location != NSNotFound) {
+    return nil;
+  }
+  NSString *parent = [_disk stringByAppendingPathComponent:folder];
+  NSString *real = RealPath(parent);
+  if (real != nil && PathFromTop(real, RealPath(_disk) ?: _disk) == nil) {
+    return nil;
+  }
+  return [parent stringByAppendingPathComponent:original];
+}
+
+/* The folder as the store names it: from the root, or from the top of the
+ * disk, which another system mounts elsewhere; without the leading slash
+ * and ending in a slash.  The top itself is the empty string.  nil for a
+ * folder that is not on the disk. */
+- (NSString *)locationOfFolder:(NSString *)folder
+{
+  NSString *location = @"";
+  if (_disk != nil) {
+    location = PathFromTop(folder, _disk)
+                   ?: PathFromTop(RealPath(folder) ?: folder, RealPath(_disk) ?: _disk);
+  }
+  else if ([folder length] > 1) {
+    location = [folder substringFromIndex:1];
+  }
+  return [location length] > 0 ? [location stringByAppendingString:@"/"] : location;
 }
 
 /* Drops the records of names no longer in the Trash. */
@@ -194,11 +381,9 @@ static NSString *const GWOriginFolderCode = @"ptbL";
   for (NSString *name in originalPathsByName) {
     NSString *original = [originalPathsByName objectForKey:name];
     NSString *folder = [[original stringByStandardizingPath] stringByDeletingLastPathComponent];
-    /* The folder is written from the root without the leading slash and
-     * ending in a slash; the root itself is the empty string. */
-    NSString *location = @"";
-    if ([folder length] > 1) {
-      location = [[folder substringFromIndex:1] stringByAppendingString:@"/"];
+    NSString *location = [self locationOfFolder:folder];
+    if (location == nil) {
+      continue;
     }
     [store setString:[original lastPathComponent] forName:name code:GWOriginNameCode];
     [store setString:location forName:name code:GWOriginFolderCode];
