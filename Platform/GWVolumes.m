@@ -784,7 +784,7 @@ static BOOL RunsAsRoot(void)
   if (tool->labelOffline) {
     /* Unmounted and mounted again: a folder the system named after the old
      * name follows the new one, as it would after the next insertion. */
-    if ([[mountPoint lastPathComponent] isEqual:[volume name]]) {
+    if ([volume mountPointFollowsName]) {
       NSString *folder = [label stringByReplacingOccurrencesOfString:@"/" withString:@"_"];
       folder = [folder hasPrefix:@"."]
                    ? [@"_" stringByAppendingString:[folder substringFromIndex:1]]

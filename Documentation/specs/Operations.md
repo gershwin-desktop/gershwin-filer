@@ -1967,6 +1967,14 @@ shape.
   when the mount table changes; OpenBSD has no label directory.  The
   application shows the label as the disk's name everywhere (desktop, sidebar,
   Info, path bar).  Cards: Q-B-0119.  Test: unit `Tests/Platform/t_Volumes.m`.
+- **S-PLAT-616** When several disks have one label, the first is called by it
+  and the next are numbered from 2: "USB", "USB 2", "USB 3".  The system
+  numbers their mount points in its own way ("USB1", "USB-2", "USB 1"), which
+  is not shown as the disk's name; a window of the folder they are mounted in
+  shows the folders' own names.  A number that belongs to a name stays: it
+  is read as a count only when a disk is mounted beside it under the name
+  without the number and one of the two has that name as its label.  Test:
+  unit `Tests/Platform/t_Volumes.m`.
 - **S-PLAT-611** Renaming a disk writes the file system's own label, so
   every system that reads the disk, not only Filer, shows the new name.
   One table (`Platform/GWFileSystemTools.h`, shared by GWVolumes and

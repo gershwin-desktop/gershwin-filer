@@ -673,6 +673,8 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
 @property (nonatomic) BOOL isFUSE;
 @property (nonatomic) BOOL readOnly;
 @property (nonatomic) BOOL ofAnotherUser;
+/* The name holds the number the system gave the mount point (S-PLAT-616). */
+@property (nonatomic) BOOL numbered;
 @end
 
 @implementation GWVolume
@@ -701,6 +703,11 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
    * off the desktop; a disc through FUSE is listed wherever it is. */
   return ![_mountPoint isEqualToString:@"/"] &&
          (_removable || _kind == GWVolumeKindNetwork || (_kind == GWVolumeKindImage && _isFUSE));
+}
+
+- (BOOL)mountPointFollowsName
+{
+  return _numbered || [[_mountPoint lastPathComponent] isEqual:_name];
 }
 
 - (BOOL)isShownHidingDotFiles:(BOOL)hidingDotFiles
@@ -969,7 +976,43 @@ static void readLabelDirectory(NSString *directory, NSMutableDictionary *labels)
     [byPoint setObject:volume forKey:[volume mountPoint]];
     [volumes addObject:volume];
   }
+  for (GWVolume *volume in volumes) {
+    [self numberVolume:volume among:byPoint];
+  }
   return volumes;
+}
+
+/* S-PLAT-616: a disk whose label another one has already is mounted at that
+ * name with a number: "USB1" by udisks, "USB-2" by udevil, "USB 1" by a disk
+ * arbitration daemon.  The user sees "USB 2" for each of these.  The label
+ * directories list one device for a label, so either of the two disks may
+ * be without; one of them must have it, or the number is part of a name. */
+- (void)numberVolume:(GWVolume *)volume among:(NSDictionary *)byPoint
+{
+  NSString *folder = [[volume mountPoint] lastPathComponent];
+  NSString *parent = [[volume mountPoint] stringByDeletingLastPathComponent];
+  NSUInteger start = [folder length];
+  while (start > 1 && isDigit([folder characterAtIndex:start - 1])) {
+    start--;
+    NSString *number = [folder substringFromIndex:start];
+    if ([number hasPrefix:@"0"]) {
+      continue;
+    }
+    unichar before = [folder characterAtIndex:start - 1];
+    BOOL separated = start > 1 && (before == ' ' || before == '-');
+    NSString *label = [folder substringToIndex:separated ? start - 1 : start];
+    GWVolume *first = [byPoint objectForKey:[parent stringByAppendingPathComponent:label]];
+    BOOL sameLabel = [[first label] isEqual:label] || [[volume label] isEqual:label];
+    BOOL otherLabel = ([first label] != nil && ![[first label] isEqual:label]) ||
+                      ([volume label] != nil && ![[volume label] isEqual:label]);
+    if (first != nil && sameLabel && !otherLabel) {
+      /* Counting begins at 2 after a hyphen, else at 1. */
+      long long count = [number longLongValue] + (separated && before == '-' ? 0 : 1);
+      [volume setName:[NSString stringWithFormat:@"%@ %lld", label, count]];
+      [volume setNumbered:YES];
+      return;
+    }
+  }
 }
 
 @end

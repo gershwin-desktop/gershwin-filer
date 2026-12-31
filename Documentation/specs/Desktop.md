@@ -243,7 +243,8 @@ Dock and the menu bar.
   the earlier Workspace.  Test: unit `Tests/Filer/t_DiskNameEdit.m`.
 - **S-DESK-055** Several disks may have the same name (three sticks named
   "USB", or a disk and a file of the Desktop folder of one name).  Each has an
-  icon of its own with that name and a place of its own: places are kept by
+  icon of its own (numbered by S-PLAT-616 when the system numbers their mount
+  points) and a place of its own: places are kept by
   the disk's mount point, not by its name, so moving, selecting, renaming or
   ejecting one leaves the others alone, and a file keeps its stored place.
   Test: Shell/t_DesktopVolumes.m, unit `Tests/Filer/t_IconLayout.m`, `Tests/Filer/t_DiskNameEdit.m`.

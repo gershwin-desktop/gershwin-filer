@@ -400,6 +400,47 @@ int main(void)
          "hides the disk with such files, wherever it is mounted");
     END_SET("S-DESK-016 a label that starts with a dot")
 
+    START_SET("S-PLAT-616 disks of one label are numbered from 2")
+    /* The system lists one device for a label: here sdt1 for "USB". */
+    Link(labels, "USB", "/dev/sdt1");
+    Link(labels, "Own1", "/dev/sdv1");
+    Link(labels, "Own", "/dev/sdw1");
+    list = [MakeVolumes(GWSystemLinux,
+                        @"/dev/sdt1 /media/ada/USB vfat rw 0 0\n"
+                         "/dev/sdu1 /media/ada/USB1 vfat rw 0 0\n"
+                         "/dev/sdu2 /media/ada/USB2 vfat rw 0 0\n"
+                         "/dev/sdu3 /media/ada/USB-2 vfat rw 0 0\n"
+                         "/dev/sdu4 /media/ada/USB\\0401 vfat rw 0 0\n"
+                         "/dev/sdu5 /media/ada/USB11 vfat rw 0 0\n"
+                         "/dev/sdv1 /media/ada/Own1 ext4 rw 0 0\n"
+                         "/dev/sdw1 /media/ada/Own ext4 rw 0 0\n"
+                         "/dev/sdx1 /media/ada/disk ext4 rw 0 0\n"
+                         "/dev/sdx2 /media/ada/disk1 ext4 rw 0 0\n"
+                         "/dev/sdx3 /media/USB1 ext4 rw 0 0\n",
+                        @[ labels ]) currentVolumes];
+    PASS_EQUAL([Named(list, @"/media/ada/USB") name], @"USB", "the first has no number");
+    PASS([[Named(list, @"/media/ada/USB1") name] isEqual:@"USB 2"] &&
+             [[Named(list, @"/media/ada/USB2") name] isEqual:@"USB 3"] &&
+             [[Named(list, @"/media/ada/USB11") name] isEqual:@"USB 12"],
+         "the next are 2 and 3 where the system counts from 1");
+    PASS_EQUAL([Named(list, @"/media/ada/USB 1") name], @"USB 2", "also with a space");
+    PASS_EQUAL([Named(list, @"/media/ada/USB-2") name], @"USB 2",
+               "and 2 where it counts from 2 after a hyphen");
+    PASS_EQUAL([Named(list, @"/media/ada/Own1") name], @"Own1",
+               "a disk whose label ends in a digit keeps it");
+    PASS_EQUAL([Named(list, @"/media/ada/disk1") name], @"disk1",
+               "folders that follow no label are not numbered anew");
+    PASS_EQUAL([Named(list, @"/media/USB1") name], @"USB1", "nor is one in another folder");
+    /* The label may just as well lead to the disk mounted last. */
+    list = [MakeVolumes(GWSystemLinux,
+                        @"/dev/sdu1 /media/ada/USB vfat rw 0 0\n"
+                         "/dev/sdt1 /media/ada/USB1 vfat rw 0 0\n",
+                        @[ labels ]) currentVolumes];
+    PASS([[Named(list, @"/media/ada/USB") name] isEqual:@"USB"] &&
+             [[Named(list, @"/media/ada/USB1") name] isEqual:@"USB 2"],
+         "whichever of the two the system lists");
+    END_SET("S-PLAT-616 disks of one label are numbered from 2")
+
     START_SET("names (S-PLAT-610)")
     PASS([GWLabelFromEntryName(@"USB\\x20STICK") isEqual:@"USB STICK"] &&
              [GWLabelFromEntryName(@"Caf\\xc3\\xa9") isEqual:@"Café"] &&

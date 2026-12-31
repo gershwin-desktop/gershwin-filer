@@ -117,7 +117,11 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *fileSystemType, GWSyste
 @property (nonatomic, readonly, copy) NSString *device;
 @property (nonatomic, readonly, copy) NSString *wholeDisk;
 @property (nonatomic, readonly, copy) NSString *fileSystemType;
-@property (nonatomic, readonly, copy) NSString *name;  /* the label, else the folder's name */
+/* The label, else the folder's name; "USB 2" for the second disk labelled
+ * "USB" (S-PLAT-616). */
+@property (nonatomic, readonly, copy) NSString *name;
+/* The system named the mount point after the disk, with a number or without. */
+@property (nonatomic, readonly) BOOL mountPointFollowsName;
 @property (nonatomic, readonly, copy) NSString *label; /* nil without one */
 @property (nonatomic, readonly) GWVolumeKind kind;
 @property (nonatomic, readonly) BOOL removable; /* under a volume folder */
