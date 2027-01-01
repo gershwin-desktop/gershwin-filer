@@ -143,6 +143,8 @@ int main(void)
                @"GSMDItemTextContent == \"*over*\"c && GSMDItemTextContent == \"*lazy*\"c && "
                @"GSMDItemTextContent == \"*dogs*\"c",
                "contents word by word, without words too short to be indexed")
+    PASS_EQUAL([GWSearchIndex queryForSpec:Spec(@"/data", @"*.iso", GWSearchMatchName, @[])],
+               @"GSMDItemFSName == \"*.iso\"c", "a name with wildcards is asked as it is")
     PASS([GWSearchIndex queryForSpec:Spec(@"/data", @"2026", GWSearchMatchContents, @[])] == nil,
          "a text without a word cannot be asked for")
     PASS_EQUAL([GWSearchIndex queryForSpec:Spec(@"/data", @"", GWSearchMatchName,
@@ -238,15 +240,15 @@ int main(void)
     NSString *answer =
         RunSearchTool(tool, Spec(root, @"gwunindexed", GWSearchMatchName, @[]), root, &status);
     PASS([answer hasPrefix:@"searchtool-ready"] &&
-             [answer rangeOfString:@"gwunindexed.txt"].location == NSNotFound,
-         "a folder the index covers is not walked")
+             [answer rangeOfString:@"gwunindexed.txt"].location != NSNotFound && status == 0,
+         "a folder the index covers is walked when the index finds nothing there")
     answer =
         RunSearchTool(tool, Spec(other, @"gwunindexed", GWSearchMatchName, @[]), root, &status);
     PASS([answer rangeOfString:@"gwunindexed.txt"].location != NSNotFound && status == 0,
          "a folder outside the index is walked")
     answer = RunSearchTool(tool, Spec(root, @"2026", GWSearchMatchContents, @[]), root, &status);
-    PASS([answer hasPrefix:@"searchtool-ready"] && status == 1,
-         "a search the index cannot answer ends with a failure and no result")
+    PASS([answer hasPrefix:@"searchtool-ready"] && status == 0,
+         "a search the index cannot answer is walked instead")
     RemoveFolder(root);
     RemoveFolder(other);
     END_SET("S-SRCH-210 the helper asks the index")

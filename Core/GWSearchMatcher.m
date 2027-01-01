@@ -12,6 +12,7 @@
 
 #include <dirent.h>
 #include <fcntl.h>
+#include <fnmatch.h>
 #include <pwd.h>
 #include <string.h>
 #include <unistd.h>
@@ -60,10 +61,27 @@ static const size_t ChunkSize = 64 * 1024;
 
 #pragma mark - Single tests
 
+/* With a wildcard the text is a pattern for the whole name, so "*.iso"
+ * does not match "foo.iso.bar": no word is found inside the name. */
+static BOOL GlobMatches(NSString *subject, NSString *op, NSString *text)
+{
+  /* Lowercased, not FNM_CASEFOLD: that flag is a GNU extension. */
+  BOOL matched = fnmatch([[text lowercaseString] UTF8String],
+                         [[subject lowercaseString] UTF8String], 0) == 0;
+  if ([op isEqualToString:GWSearchNotContains] || [op isEqualToString:GWSearchIsNot]) {
+    return !matched;
+  }
+  return matched;
+}
+
 static BOOL TextMatches(NSString *subject, NSString *op, NSString *text)
 {
   if (subject == nil) {
     return NO;
+  }
+  if ([text rangeOfString:@"*"].location != NSNotFound ||
+      [text rangeOfString:@"?"].location != NSNotFound) {
+    return GlobMatches(subject, op, text);
   }
   const NSStringCompareOptions ci = NSCaseInsensitiveSearch;
   if ([op isEqualToString:GWSearchContains]) {

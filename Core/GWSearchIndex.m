@@ -160,18 +160,26 @@ static NSArray *IndexedWords(NSString *text)
       }
     }
     else if ([row.criterion isEqualToString:GWSearchName]) {
+      BOOL indexable = [row.op isEqualToString:GWSearchContains] ||
+                       [row.op isEqualToString:GWSearchStartsWith] ||
+                       [row.op isEqualToString:GWSearchEndsWith] ||
+                       [row.op isEqualToString:GWSearchIs];
+      if (!indexable) {
+        continue;
+      }
       NSString *pattern = NamePattern(row.value);
-      if ([row.op isEqualToString:GWSearchContains]) {
+      /* A wildcard already says where the name may begin and end; the
+       * matcher then tests the whole name. */
+      BOOL wildcard = [row.value rangeOfString:@"*"].location != NSNotFound ||
+                      [row.value rangeOfString:@"?"].location != NSNotFound;
+      if (!wildcard && [row.op isEqualToString:GWSearchContains]) {
         pattern = [NSString stringWithFormat:@"*%@*", pattern];
       }
-      else if ([row.op isEqualToString:GWSearchStartsWith]) {
+      else if (!wildcard && [row.op isEqualToString:GWSearchStartsWith]) {
         pattern = [pattern stringByAppendingString:@"*"];
       }
-      else if ([row.op isEqualToString:GWSearchEndsWith]) {
+      else if (!wildcard && [row.op isEqualToString:GWSearchEndsWith]) {
         pattern = [@"*" stringByAppendingString:pattern];
-      }
-      else if (![row.op isEqualToString:GWSearchIs]) {
-        continue;
       }
       [terms addObject:[NSString stringWithFormat:@"GSMDItemFSName == \"%@\"c", pattern]];
     }

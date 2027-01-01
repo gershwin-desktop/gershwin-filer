@@ -5,9 +5,11 @@
 
 /* searchtool: a search in a process of its own (S-SRCH-202), so one that
  * blocks never stalls Filer.  The metadata index answers a search of the
- * computer and of every folder it covers; only other folders are walked
- * (S-SRCH-210).  An index that cannot answer ends the search with the reason
- * on standard error and status 1, never with a walk.  Protocol
+ * computer and of every folder it covers; other folders are walked.  The
+ * index can lag behind the disk (an extractor that has not finished, or was
+ * stopped), so a search it answers with nothing, or cannot answer at all, is
+ * walked too: a file that exists must never be missing from the results
+ * because of the index.  Protocol
  * (ours, Search.md 1.8): the query arrives on standard input as an XML
  * property list followed by a NUL byte; found paths leave on standard
  * output, each followed by a NUL, after the word "searchtool-ready".  The
@@ -97,16 +99,24 @@ int main(int argc, char **argv)
     BOOL (^send)(NSString *) = ^BOOL(NSString *path) {
       return Send(path);
     };
+    /* Counted so that an empty answer from the index falls back to a walk. */
+    __block NSUInteger indexed = 0;
+    BOOL (^countedSend)(NSString *) = ^BOOL(NSString *path) {
+      indexed++;
+      return send(path);
+    };
     GWSearchIndex *index = [GWSearchIndex userIndex];
     if ([index answersSpec:spec]) {
       NSError *error = nil;
-      if (![index searchWithSpec:spec date:[NSDate date] handler:send error:&error]) {
-        NSLog(@"search: %@; nothing was searched", [error localizedDescription]);
-        return 1;
+      if ([index searchWithSpec:spec date:[NSDate date] handler:countedSend error:&error] &&
+          indexed > 0) {
+        return 0;
       }
-      return 0;
+      NSLog(@"search: the index gave %@; walking %@",
+            error != nil ? [error localizedDescription] : @"no match", spec.scope);
+    } else {
+      NSLog(@"search: %@ is not indexed, walking it", spec.scope);
     }
-    NSLog(@"search: %@ is not indexed, walking it", spec.scope);
     GWSearchMatcher *matcher = [[GWSearchMatcher alloc] initWithSpec:spec date:[NSDate date]];
     [matcher walkWithHandler:send];
   }

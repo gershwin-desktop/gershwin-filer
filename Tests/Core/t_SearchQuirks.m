@@ -57,6 +57,25 @@ static NSString *SearchToolPath(void)
 int main(void)
 {
   @autoreleasepool {
+    START_SET("Search names with wildcards")
+    NSString *globRoot = MakeTempFolder();
+    WriteFile(globRoot, @"a.iso", 1);
+    WriteFile(globRoot, @"b.ISO", 1);
+    WriteFile(globRoot, @"x.iso.sit", 1);
+    WriteFile(globRoot, @"foo.iso.bar", 1);
+    WriteFile(globRoot, @"isolate.txt", 1);
+    WriteFile(globRoot, @"app.txt", 1);
+    WriteFile(globRoot, @"MyApp.AppImage", 1);
+    PASS([Walk(Spec(globRoot, @"*.iso", @[])) count] == 2,
+         "*.iso finds the files that end in .iso, whatever their case")
+    PASS([Walk(Spec(globRoot, @"iso*", @[])) count] == 1,
+         "iso* finds only the names that begin with iso")
+    PASS([Walk(Spec(globRoot, @"*App*", @[])) count] == 2,
+         "*App* finds names that contain App, whatever their case")
+    PASS([Walk(Spec(globRoot, @"iso", @[])) count] == 5,
+         "a name without a wildcard still means contains")
+    END_SET("Search names with wildcards")
+
     START_SET("Q-A-0319 searchtool excluded virtual file systems when the whole computer is searched")
     NSString *root = MakeTempFolder();
     MakeFolder(root, @"virtual");
