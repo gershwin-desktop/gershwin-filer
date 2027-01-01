@@ -1641,6 +1641,11 @@ static const long sourceApplication = 1;
   return 0;
 }
 
+/* Windows decorates and shadows no borderless window. */
+- (void)makeDragImageWindow:(NSWindow *)window
+{
+}
+
 - (GWWindowID)rootWindow
 {
   return 0;
