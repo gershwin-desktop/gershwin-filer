@@ -223,10 +223,11 @@ static CGFloat FanShift(NSUInteger fromTile)
   return round(1.44 * fromTile * fromTile);
 }
 
-/* One thing a stack shows. */
-static NSDictionary *Entry(NSString *path, NSString *name)
+/* One thing a stack shows.  The item is kept for its icon: it reads what
+ * the icon depends on once. */
+static NSDictionary *Entry(GWItem *item, NSString *name)
 {
-  return @{ @"path" : path, @"name" : name };
+  return @{ @"item" : item, @"path" : item.path, @"name" : name };
 }
 
 static NSDictionary *PillAttributes(BOOL highlighted)
@@ -337,8 +338,7 @@ static CGFloat PillWidth(NSString *name)
     NSDictionary *item = [_items objectAtIndex:i];
     NSRect icon = [self iconRectInCell:cell];
     /* Not by flipping the shared picture, which other views draw too. */
-    GWDrawImageUpright([[NSWorkspace sharedWorkspace] iconForFile:[item objectForKey:@"path"]],
-                       icon, 1.0);
+    GWDrawImageUpright(GWOwnIconForItem([item objectForKey:@"item"], NSWidth(icon)), icon, 1.0);
     if (_fan) {
       [self drawFanName:[item objectForKey:@"name"] besideIcon:icon lit:(NSInteger)i == _under];
     }
@@ -381,12 +381,12 @@ static CGFloat PillWidth(NSString *name)
   if (_pressed < 0 || hypot(point.x - _pressPoint.x, point.y - _pressPoint.y) <= DragThreshold) {
     return;
   }
-  NSString *path = [[_items objectAtIndex:(NSUInteger)_pressed] objectForKey:@"path"];
+  NSDictionary *entry = [_items objectAtIndex:(NSUInteger)_pressed];
   _pressed = -1;
   NSPasteboard *board = [NSPasteboard pasteboardWithName:NSDragPboard];
   [board declareTypes:@[ NSFilenamesPboardType ] owner:nil];
-  [board setPropertyList:@[ path ] forType:NSFilenamesPboardType];
-  NSImage *image = [[[NSWorkspace sharedWorkspace] iconForFile:path] copy];
+  [board setPropertyList:@[ [entry objectForKey:@"path"] ] forType:NSFilenamesPboardType];
+  NSImage *image = [GWOwnIconForItem([entry objectForKey:@"item"], GridIcon) copy];
   [image setSize:NSMakeSize(GridIcon, GridIcon)];
   GWDragImage(self, image, NSMakePoint(point.x - GridIcon / 2, point.y + GridIcon / 2), event,
               board, self);
@@ -414,9 +414,9 @@ static CGFloat PillWidth(NSString *name)
 
 /* A menu sizes its rows by the image's representations, so the icon is
  * drawn into an image that only has the small one. */
-static NSImage *SmallIcon(NSString *path)
+static NSImage *SmallIcon(GWItem *item)
 {
-  NSImage *icon = [[NSWorkspace sharedWorkspace] iconForFile:path];
+  NSImage *icon = GWOwnIconForItem(item, 16);
   NSImage *small = [[NSImage alloc] initWithSize:NSMakeSize(16, 16)];
   [small lockFocus];
   GWDrawImageUpright(icon, NSMakeRect(0, 0, 16, 16), 1.0);
@@ -491,7 +491,7 @@ static NSImage *SmallIcon(NSString *path)
     return;
   }
   if (GWOpenAnimationPlays(folder, committed)) {
-    GWAnimateOpening([[NSWorkspace sharedWorkspace] iconForFile:path], rect, view);
+    GWAnimateOpening(GWOwnIconForItem([GWItem itemAtPath:path], NSWidth(rect)), rect, view);
     [panel performSelector:@selector(orderOut:) withObject:nil afterDelay:GWOpenAnimationDuration];
   }
   else {
@@ -542,14 +542,14 @@ static NSImage *SmallIcon(NSString *path)
   }
   NSMutableArray *entries = [NSMutableArray array];
   for (GWItem *item in [_items subarrayWithRange:NSMakeRange(0, count)]) {
-    [entries addObject:Entry(item.path, item.displayName)];
+    [entries addObject:Entry(item, item.displayName)];
   }
   if (!fan) {
     return entries;
   }
   /* A fan grows from the tile: its first item is the one nearest it. */
-  NSMutableArray *rows =
-      [NSMutableArray arrayWithObject:Entry(_folder, [self openTitleShowing:count])];
+  NSMutableArray *rows = [NSMutableArray
+      arrayWithObject:Entry([GWItem itemAtPath:_folder], [self openTitleShowing:count])];
   [rows addObjectsFromArray:[[entries reverseObjectEnumerator] allObjects]];
   return rows;
 }
@@ -701,7 +701,7 @@ static NSImage *SmallIcon(NSString *path)
                                             keyEquivalent:@""];
     [entry setTarget:self];
     [entry setRepresentedObject:item.path];
-    [entry setImage:SmallIcon(item.path)];
+    [entry setImage:SmallIcon(item)];
     [menu addItem:entry];
     if (item.kind == GWItemKindFolder && ![GWOperations isPackage:item.path]) {
       /* Attached after the item is in the menu, as adding an item

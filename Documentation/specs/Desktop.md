@@ -1585,6 +1585,14 @@ not a separate process.
   not shown: the tile is then drawn at once.  Test: unit
   `Tests/Filer/t_DockController.m`, `Tests/Filer/t_TrashFlight.m`; contract
   Shell/t_AddToDock.m.
+- **S-DOCK-087** Whatever is in the Dock shows the icon the windows show for
+  it: the picture an AppImage, a launcher, a classic application or a custom
+  icon carries, the picture of a disk or a program file's.  So do the items
+  in a stack and in the pile on a folder's tile.  Left out are the label's
+  dot and the picture of a document's content.  An icon that is read only
+  later (an AppImage seen for the first time) or changed in the Info window
+  replaces the one shown.  Test: unit `Tests/Filer/t_DockController.m`;
+  contract Shell/t_AppImage.m ("in the Dock").
 - **S-DOCK-085** Without a compositing manager the Dock shows nothing but
   its bar: no magnification, no launch hop, the flat opaque Classic bar
   whatever the style, and the window shaped to the bar.  This is read when

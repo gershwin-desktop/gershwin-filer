@@ -6,6 +6,8 @@
 #import "GWAppImageIcons.h"
 #import <Foundation/Foundation.h>
 
+NSString *const GWAppImageIconDidArriveNotification = @"GWAppImageIconDidArrive";
+
 @interface GWAppImageIcons : NSObject
 + (instancetype)shared;
 - (NSImage *)iconForItem:(GWItem *)item size:(CGFloat)size;
@@ -144,7 +146,7 @@ static NSArray *StoredIcon(NSString *path)
       NSData *png = [self examine:[job objectAtIndex:0]];
       if (png != nil) {
         [self performSelectorOnMainThread:@selector(iconArrived:)
-                               withObject:@[ [job objectAtIndex:1], png ]
+                               withObject:@[ [job objectAtIndex:1], png, [job objectAtIndex:0] ]
                             waitUntilDone:NO];
       }
     }
@@ -193,6 +195,8 @@ static NSArray *StoredIcon(NSString *path)
     return;
   }
   [_icons setObject:icon forKey:[arrival objectAtIndex:0]];
+  [[NSNotificationCenter defaultCenter] postNotificationName:GWAppImageIconDidArriveNotification
+                                                      object:[arrival objectAtIndex:2]];
   for (NSWindow *window in [NSApp windows]) {
     if ([window isVisible]) {
       [[window contentView] setNeedsDisplay:YES];

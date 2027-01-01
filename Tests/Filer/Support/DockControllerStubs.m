@@ -8,7 +8,9 @@
  * is a folder with one of a few extensions. */
 
 #import "DockControllerStubs.h"
+#import "GWAppImageIcons.h"
 #import "GWDesktopWindowController.h"
+#import "GWLayoutHost.h"
 #import "GWOpenWith.h"
 #import "GWOperations.h"
 #import "GWSidebar.h"
@@ -19,6 +21,25 @@ NSString *const GWDockEdgeKey = @"edge";
 NSString *const GWDockThicknessKey = @"thickness";
 NSString *const GWSidebarVolumesDidChangeNotification = @"GWSidebarVolumesDidChange";
 NSString *const GWOperationsActivityNotification = @"GWOperationsActivity";
+
+NSString *const GWAppImageIconDidArriveNotification = @"GWAppImageIconDidArrive";
+
+/* The pictures the icon code of the windows gives the test's items; all
+ * else has the system's. */
+NSMutableDictionary *GWStubIcons(void)
+{
+  static NSMutableDictionary *icons;
+  if (icons == nil) {
+    icons = [[NSMutableDictionary alloc] init];
+  }
+  return icons;
+}
+
+NSImage *GWOwnIconForItem(GWItem *item, CGFloat size)
+{
+  return [GWStubIcons() objectForKey:item.path]
+             ?: [[NSWorkspace sharedWorkspace] iconForFile:item.path];
+}
 
 NSMutableArray *GWStubTrashed(void)
 {

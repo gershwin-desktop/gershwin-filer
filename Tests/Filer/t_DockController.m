@@ -32,6 +32,7 @@ extern BOOL ShimIsPlainFolder(NSString *path);
 extern NSString *ShimDockServiceName(void);
 extern void ShimIsolateFromSession(void);
 extern NSMutableArray *GWStubTrashed(void);
+extern NSMutableDictionary *GWStubIcons(void);
 extern NSMutableArray *GWStubNotedApplications(void);
 
 /* Defaults that live in memory only, so a test never touches the user's.
@@ -1629,6 +1630,24 @@ int main(void)
   PASS_EQUAL(Names(dock, GWDockTileApplication), (@[ @"Alpha", @"Beta" ]),
              "several dropped applications are all kept");
   END_SET("S-DOCK-038 applications dropped on the Dock")
+
+  START_SET("S-DOCK-087 a tile wears the icon the windows show")
+  {
+    NSImage *own = [[[NSImage alloc] initWithSize:NSMakeSize(128, 128)] autorelease];
+    NSString *real = [beta stringByResolvingSymlinksInPath];
+    [GWStubIcons() setObject:own forKey:real];
+    dock = MakeDock(@{@"applications" : @{ @"0" : Entry(@"Alpha", alpha) }});
+    [dock keepPaths:@[ beta ] atAlong:5000];
+    PASS(TileNamed(dock, @"Beta").image == own, "an item added to the Dock has its own icon");
+    NSImage *later = [[[NSImage alloc] initWithSize:NSMakeSize(128, 128)] autorelease];
+    [GWStubIcons() setObject:later forKey:real];
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"GWAppImageIconDidArrive"
+                                                        object:beta];
+    PASS(TileNamed(dock, @"Beta").image == later,
+         "one that is read later replaces the generic one");
+    [GWStubIcons() removeAllObjects];
+  }
+  END_SET("S-DOCK-087 a tile wears the icon the windows show")
 
   START_SET("S-DOCK-086 Add to Dock")
   dock = MakeDock(@{@"applications" : @{ @"0" : Entry(@"Alpha", alpha) }});

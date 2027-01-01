@@ -229,6 +229,12 @@ NSImage *GWIconForItemInLayout(id<GWLayoutView> layout, GWItem *item, CGFloat si
   return GWIconForItemShowingPreview(item, size, preview);
 }
 
+NSImage *GWOwnIconForItem(GWItem *item, CGFloat size)
+{
+  [item loadDecoration];
+  return BareIconForItem(item, size, NO);
+}
+
 NSImage *GWIconForItemShowingPreview(GWItem *item, CGFloat size, BOOL preview)
 {
   /* The decoration first: the picture depends on it (S-SHELL-116). */

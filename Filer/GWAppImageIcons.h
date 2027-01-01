@@ -16,3 +16,6 @@
 
 /* The icon of an AppImage at size, or nil for the generic icon. */
 NSImage *GWAppImageIconForItem(GWItem *item, CGFloat size);
+/* The icon of the AppImage whose path is the object has been read: what
+ * keeps its picture, as the Dock does, asks for it again. */
+extern NSString *const GWAppImageIconDidArriveNotification;

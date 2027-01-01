@@ -182,6 +182,20 @@ static BOOL ClosePanelsNotIn(WTPClient *c, NSSet *before)
   return NO;
 }
 
+/* The Dock's tile of that name as MagentaShare reads an item. */
+static NSDictionary *TileAsItem(WTPClient *client, NSString *name)
+{
+  for (NSDictionary *tile in ShTiles(client))
+    {
+      if ([[tile objectForKey: WTPTileName] isEqual: name])
+        {
+          return [NSDictionary dictionaryWithObject: [tile objectForKey: WTPTileFrame]
+                                             forKey: WTPItemIconFrame];
+        }
+    }
+  return nil;
+}
+
 int main(void)
 {
   NSAutoreleasePool *pool = [NSAutoreleasePool new];
@@ -250,6 +264,25 @@ int main(void)
     share = MagentaShareWhenRead(client, n, @"wtpai-bare.AppImage", @"icon-bare");
     WTP_RULE_HOLDS(share > 0.25, "S-LOOK-411",
                    "without the executable bit it shows its icon too (%.2f)", share);
+
+    /* S-DOCK-087: in the Dock. */
+    {
+      NSRect r = NSRectFromString([ShItemNamed(client, n, @"wtpai-tool.AppImage")
+                                     objectForKey: WTPItemIconFrame]);
+      NSDate *until = [NSDate dateWithTimeIntervalSinceNow: 6.0];
+
+      [client.app performContextMenuItem: @"Add to Dock"
+                                 atPoint: NSStringFromPoint(NSMakePoint(NSMidX(r), NSMidY(r)))
+                                inWindow: n];
+      do
+        {
+          [NSThread sleepForTimeInterval: 0.5];
+          share = MagentaShare(TileAsItem(client, @"wtpai-tool"), @"dock-tool");
+        }
+      while (share <= 0.25 && [until timeIntervalSinceNow] > 0);
+      PASS(share > 0.25, "S-DOCK-087 added to the Dock it shows the same icon there (%.2f)", share)
+      [client.app selectItems: [NSArray array] inWindow: n];
+    }
 
     [client.app setViewType: WTPViewTypeList ofWindow: n];
     [client waitUntilIdle: 10.0];

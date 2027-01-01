@@ -16,6 +16,12 @@
 @interface GWOperations : NSObject
 + (BOOL)isPackage:(NSString *)path;
 @end
+/* The icon code of the windows is not part of these tests. */
+NSImage *GWOwnIconForItem(GWItem *item, CGFloat size)
+{
+  return [[NSWorkspace sharedWorkspace] iconForFile:item.path];
+}
+
 @implementation GWOperations
 + (BOOL)isPackage:(NSString *)path
 {

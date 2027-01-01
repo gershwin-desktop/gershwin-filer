@@ -102,6 +102,9 @@ NSImage *GWIconForItemInLayout(id<GWLayoutView> layout, GWItem *item, CGFloat si
 /* The same; without preview never the picture of the content
  * (S-VIEW-009). */
 NSImage *GWIconForItemShowingPreview(GWItem *item, CGFloat size, BOOL preview);
+/* The icon the item itself has, for the Dock: never the picture of the
+ * content and without the dot of its label (S-DOCK-087). */
+NSImage *GWOwnIconForItem(GWItem *item, CGFloat size);
 
 /* The offset that moves group, the frame around the icons being moved, by
  * offset as far as it stays inside bounds.  One offset for the whole group

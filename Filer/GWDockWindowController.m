@@ -6,6 +6,7 @@
 #import "GWDockWindowController.h"
 #import "GWAppDelegate.h"
 #import "GWAppIdentity.h"
+#import "GWAppImageIcons.h"
 #import "GWDesktopWindowController.h"
 #import "GWDockAdoption.h"
 #import "GWDockAppControl.h"
@@ -22,6 +23,7 @@
 #import "GWImageDrawing.h"
 #import "GWInteractionRules.h"
 #import "GWLauncher.h"
+#import "GWLayoutHost.h"
 #import "GWLinkArrow.h"
 #import "GWLocalization.h"
 #import "GWOpenWith.h"
@@ -98,6 +100,9 @@ static const NSInteger DefaultMiniatureLimit = 8;
  * grows in (S-DOCK-044). */
 static const NSTimeInterval LabelDelay = 0.35;
 static const NSTimeInterval GrowTime = 0.3;
+/* The size tiles ask their icon at: an icon made for a size keeps its
+ * detail when the Dock magnifies it. */
+static const CGFloat TileIconSize = 128;
 /* How long a sprung tile flashes before it opens (S-DOCK-043). */
 /* The longest the Dock waits for the running applications (S-DOCK-062). */
 static const NSTimeInterval StartupWait = 1.5;
@@ -659,6 +664,10 @@ static BOOL IsPlainFolder(NSString *path)
   /* Every launch of the user's ends in the launcher, which says so before
    * it starts the process: the tile bounces from the request on, whoever
    * asked (S-DOCK-022, S-SHELL-104). */
+  for (NSString *notice in
+       @[ GWAppImageIconDidArriveNotification, GWCustomIconDidChangeNotification ]) {
+    [center addObserver:self selector:@selector(iconChanged:) name:notice object:nil];
+  }
   [center addObserver:self
              selector:@selector(launcherWillStart:)
                  name:GWLauncherWillStartApplicationNotification
@@ -876,11 +885,12 @@ static BOOL IsPlainFolder(NSString *path)
       if (tile.path == nil) {
         return nil;
       }
-      NSString *picture =
-          GWDesktopIconPath([[GWLauncher desktopEntryOfFile:tile.path] icon],
-                            GWXDGDataDirectories([[NSProcessInfo processInfo] environment]));
-      NSImage *own = picture != nil ? [[NSImage alloc] initWithContentsOfFile:picture] : nil;
-      return own ?: [[NSWorkspace sharedWorkspace] iconForFile:tile.path];
+      /* The icon the windows show for the item, whatever its kind
+       * (S-DOCK-087); of a link its target's, as the Dock draws the arrow
+       * (S-DOCK-055). */
+      GWItem *item = [GWItem itemAtPath:[tile.path stringByResolvingSymlinksInPath]];
+      return item != nil ? GWOwnIconForItem(item, TileIconSize)
+                         : [[NSWorkspace sharedWorkspace] iconForFile:tile.path];
     }
   }
 }
@@ -1130,7 +1140,7 @@ static BOOL IsPlainFolder(NSString *path)
     if ([icons count] == GWDockStackPileCount) {
       break;
     }
-    NSImage *icon = [[NSWorkspace sharedWorkspace] iconForFile:item.path];
+    NSImage *icon = GWOwnIconForItem(item, TileIconSize);
     if (icon != nil) {
       [icons addObject:icon];
     }
@@ -1143,6 +1153,25 @@ static BOOL IsPlainFolder(NSString *path)
     [self loadImageOf:tile];
   }
   [_view setNeedsDisplay:YES];
+}
+
+/* An icon was read or changed: the tiles that show it, alone or in the
+ * pile of their folder, load theirs again (S-DOCK-087). */
+- (void)iconChanged:(NSNotification *)note
+{
+  NSString *path = [[note object] stringByResolvingSymlinksInPath];
+  for (GWDockTile *tile in _tiles) {
+    NSString *own = [tile.path stringByResolvingSymlinksInPath];
+    if (tile.kind == GWDockTileFolder &&
+        [own isEqualToString:[path stringByDeletingLastPathComponent]]) {
+      [self updatePileOf:tile];
+    }
+    else if ([own isEqualToString:path]) {
+      [self loadImageOf:tile];
+      [self updatePileOf:tile];
+      [_view setNeedsDisplay:YES];
+    }
+  }
 }
 
 #pragma mark - Running applications
