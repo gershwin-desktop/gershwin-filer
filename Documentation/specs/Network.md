@@ -64,7 +64,10 @@ for discovery: the window opens at once and fills as servers are found.
   name taken from the metadata exchange); and the NetBIOS name service (a
   broadcast name query for the wildcard name, then a node status query to
   each answering host).  The last two find SMB servers that never announce
-  over mDNS, which many do not.  Cards: Q-C-0215, Q-C-0219, Q-C-0236.  Test: unit `Tests/Platform/t_Network.m`.
+  over mDNS, which many do not.  Browsing goes on as long as the application
+  runs, and an announced service that does not resolve is asked again, after
+  5 seconds and then ever less often, at most every 5 minutes.  Cards: Q-C-0215, Q-C-0219, Q-C-0236.  Test: unit `Tests/Platform/t_Network.m`,
+  `Tests/Platform/t_NetworkAnnouncements.m`.
 - **S-NET-004** DNS-SD is used only when the base library was built with a
   browser backend, and only once its daemon listens on its socket (for
   Avahi `/run/avahi-daemon/socket` or `/var/run/avahi-daemon/socket`), since
@@ -100,8 +103,9 @@ for discovery: the window opens at once and fills as servers are found.
   is dropped as soon as it is resolved.  Cards: Q-C-0216, Q-C-0223.  Test: unit `Tests/Platform/t_Network.m`.
 - **S-NET-009** A host found only by the SMB rounds leaves the list when a
   round no longer finds it; a host announced over mDNS leaves when its
-  announcement is withdrawn.  A host found by both stays while either finds
-  it.  Cards: Q-C-0234.  Test: unit `Tests/Platform/t_Network.m`.
+  announcement is withdrawn on the last interface it was made on.  A host
+  found by both stays while either finds it.  Cards: Q-C-0234.  Test: unit
+  `Tests/Platform/t_Network.m`, `Tests/Platform/t_NetworkAnnouncements.m`.
 
 ## 1.2 The Network window (1xx)
 

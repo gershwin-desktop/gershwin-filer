@@ -120,7 +120,10 @@ static NSDictionary *ProtocolsByType(void)
   GWSMBRoundPlanner *_planner;
   NSMutableArray *_browsers;
   NSMutableArray *_resolving;
-  NSMutableDictionary *_found; /* "type/name" -> GWNetworkService */
+  /* All keyed "type/name". */
+  NSCountedSet *_announced;    /* once per interface and address family */
+  NSMutableDictionary *_found; /* -> NSMutableArray of GWNetworkService */
+  NSMutableDictionary *_attempts;
   NSTimer *_roundTimer;
   BOOL _roundRunning;
   BOOL _firstRoundDone;
@@ -134,7 +137,9 @@ static NSDictionary *ProtocolsByType(void)
     _planner = [[GWSMBRoundPlanner alloc] init];
     _browsers = [NSMutableArray array];
     _resolving = [NSMutableArray array];
+    _announced = [NSCountedSet set];
     _found = [NSMutableDictionary dictionary];
+    _attempts = [NSMutableDictionary dictionary];
   }
   return self;
 }
@@ -376,31 +381,92 @@ static NSString *FoundKey(NSNetService *service)
            didFindService:(NSNetService *)service
                moreComing:(BOOL)moreComing
 {
+  [_announced addObject:FoundKey(service)];
   [service setDelegate:self];
-  [_resolving addObject:service];
-  @try {
-    [service scheduleInRunLoop:[NSRunLoop currentRunLoop] forMode:NSDefaultRunLoopMode];
-    [service resolveWithTimeout:5];
-  }
-  @catch (NSException *exception) {
-    [_resolving removeObject:service];
-  }
+  [service scheduleInRunLoop:[NSRunLoop currentRunLoop] forMode:NSDefaultRunLoopMode];
+  [self resolve:service];
   /* S-NET-005: hosts that never announce show up in the round that an
    * announcement asks for. */
   [self requestRound];
 }
 
+/* An announcement is withdrawn once per interface; the host is gone only
+ * with the last one (S-NET-009). */
 - (void)netServiceBrowser:(NSNetServiceBrowser *)browser
          didRemoveService:(NSNetService *)service
                moreComing:(BOOL)moreComing
 {
-  GWNetworkService *found = [_found objectForKey:FoundKey(service)];
-  if (found != nil) {
-    [_found removeObjectForKey:FoundKey(service)];
-    if ([_list removeService:found]) {
-      [self publish];
+  NSString *key = FoundKey(service);
+  NSArray *withdrawn;
+  BOOL changed = NO;
+
+  [_announced removeObject:key];
+  if ([_announced countForObject:key] > 0) {
+    return;
+  }
+  withdrawn = [_found objectForKey:key];
+  [_found removeObjectForKey:key];
+  [_attempts removeObjectForKey:key];
+  for (GWNetworkService *gone in withdrawn) {
+    /* Another service type may have found the very same. */
+    BOOL kept = NO;
+    for (NSArray *others in [_found allValues]) {
+      kept = kept || [others containsObject:gone];
+    }
+    if (!kept) {
+      changed = [_list removeService:gone] || changed;
     }
   }
+  if (changed) {
+    [self publish];
+  }
+}
+
+- (void)resolve:(NSNetService *)service
+{
+  [_resolving addObject:service];
+  @try {
+    [service resolveWithTimeout:5];
+  }
+  @catch (NSException *exception) {
+    [self resolveFailed:service];
+  }
+}
+
+/* A host that is still starting announces itself before it answers, and it
+ * is not announced again, so it is asked again for as long as it is. */
+- (void)resolveFailed:(NSNetService *)service
+{
+  NSString *key = FoundKey(service);
+  NSUInteger attempt;
+
+  /* The timer of a resolved service ends in a stop as well. */
+  if (![_resolving containsObject:service]) {
+    return;
+  }
+  [_resolving removeObject:service];
+  if ([_announced countForObject:key] == 0) {
+    return;
+  }
+  attempt = [[_attempts objectForKey:key] unsignedIntegerValue];
+  [_attempts setObject:@(attempt + 1) forKey:key];
+  [NSTimer scheduledTimerWithTimeInterval:MIN(300.0, 5.0 * (1 << MIN(attempt, 6)))
+                                   target:self
+                                 selector:@selector(retryResolve:)
+                                 userInfo:service
+                                  repeats:NO];
+}
+
+- (void)retryResolve:(NSTimer *)timer
+{
+  NSNetService *service = [timer userInfo];
+
+  if (_stopped || [_announced countForObject:FoundKey(service)] == 0) {
+    return;
+  }
+  /* A failed resolve is still pending until stopped. */
+  [service stop];
+  [self resolve:service];
 }
 
 static NSString *IPv4Of(NSArray *addresses)
@@ -440,9 +506,11 @@ static NSString *ModelOf(NSNetService *service)
   GWNetworkService *found;
 
   [_resolving removeObject:service];
-  if (protocol == nil) {
+  /* A late answer must not bring back a withdrawn host. */
+  if (protocol == nil || [_announced countForObject:FoundKey(service)] == 0) {
     return;
   }
+  [_attempts removeObjectForKey:FoundKey(service)];
   if (port == DefaultPort([protocol integerValue])) {
     port = 0;
   }
@@ -455,7 +523,10 @@ static NSString *ModelOf(NSNetService *service)
   if ([protocol integerValue] == GWNetworkProtocolDeviceInfo) {
     found = [found serviceWithModel:ModelOf(service) workgroup:nil];
   }
-  [_found setObject:found forKey:FoundKey(service)];
+  if ([_found objectForKey:FoundKey(service)] == nil) {
+    [_found setObject:[NSMutableArray array] forKey:FoundKey(service)];
+  }
+  [[_found objectForKey:FoundKey(service)] addObject:found];
   /* S-NET-008: dropped by the list when it is this machine. */
   if ([_list addService:found]) {
     [self publish];
@@ -464,7 +535,13 @@ static NSString *ModelOf(NSNetService *service)
 
 - (void)netService:(NSNetService *)service didNotResolve:(NSDictionary *)errors
 {
-  [_resolving removeObject:service];
+  [self resolveFailed:service];
+}
+
+/* How the Avahi backend reports a resolve that timed out. */
+- (void)netServiceDidStop:(NSNetService *)service
+{
+  [self resolveFailed:service];
 }
 
 #pragma mark SMB rounds (S-NET-003, S-NET-005, S-NET-006)
