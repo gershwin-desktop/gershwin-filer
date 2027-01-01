@@ -2733,7 +2733,7 @@ resolution, 2xx the commands.
   same names when those are free.  Cards: Q-A-0138.  Test: unit `Tests/Core/t_Alias.m`.
 - **S-ALIAS-203** A drop with Command and Option makes aliases of the
   dragged items in the destination folder, through the same operation;
-  Command alone keeps making symbolic links (S-CORE-088).  Cards: none.
+  Command alone moves them, as in Mac OS X 10.5 (S-CORE-088).  Cards: none.
   Test: unit `Tests/Filer/t_ItemCollection.m`.
 - **S-ALIAS-204** Opening an alias opens its original: a folder as a
   folder (in place in a browsing window, in a window of its own from a

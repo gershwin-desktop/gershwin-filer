@@ -34,8 +34,8 @@ int main(void)
        "no key: the item moves");
   PASS(GWFolderDropOperation(paths, to, NSAlternateKeyMask, NO, noMounts) == NSDragOperationCopy,
        "Option asks for a copy");
-  PASS(GWFolderDropOperation(paths, to, NSCommandKeyMask, NO, noMounts) == NSDragOperationLink,
-       "Command asks for a link");
+  PASS(GWFolderDropOperation(paths, to, NSCommandKeyMask, NO, noMounts) == NSDragOperationMove,
+       "Command moves, as in Mac OS X 10.5");
   PASS(GWFolderDropOperation(paths, to, NSCommandKeyMask | NSAlternateKeyMask, NO, noMounts) ==
            (NSDragOperationLink | NSDragOperationGeneric),
        "Command with Option asks for an alias, marked apart from a link");
@@ -43,6 +43,11 @@ int main(void)
        "a drop on the Trash moves whatever is held");
   PASS(GWFolderDropOperation(paths, from, 0, NO, noMounts) == NSDragOperationNone,
        "a folder an item is already in takes nothing");
+  /* /dev/shm is another volume where it exists; a plain drag copies across volumes. */
+  if ([fm fileExistsAtPath:@"/dev/shm" isDirectory:NULL]) {
+    PASS(GWFolderDropOperation(paths, @"/dev/shm", 0, NO, noMounts) == NSDragOperationCopy,
+         "a plain drag onto another volume copies");
+  }
   if (getuid() != 0) {
     /* Each change of the rights is seen by a new drag: within one drag
      * the same question is answered from what is known (S-CORE-088). */
@@ -82,7 +87,7 @@ int main(void)
   PASS(GWDragAnswer(NSDragOperationMove, NSDragOperationLink) == NSDragOperationLink,
        "a Control move is answered with what the offer shares, so it is dropped");
   PASS(GWDragAnswer(NSDragOperationLink, NSDragOperationGeneric) == NSDragOperationGeneric,
-       "a Command link likewise");
+       "a Command-Option alias likewise");
   PASS(GWDragAnswer(NSDragOperationNone, all) == NSDragOperationNone, "a refusal stays one");
   END_SET("S-CORE-088 a drag of our own tells the keys by the offer the toolkit narrowed")
 

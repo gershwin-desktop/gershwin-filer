@@ -175,7 +175,11 @@ static NSDragOperation ComputeDropOperation(NSArray *paths, NSString *destinatio
       !folder || !GWFolderTakesItems(destination) || GWSpringPathIsDragged(destination, paths)) {
     return NSDragOperationNone;
   }
-  BOOL canLeave = YES;
+  /* Mac OS X 10.5 rules: a plain drag moves on one volume and copies across
+   * volumes, Option copies, Command moves even across volumes, and
+   * Command-Option makes an alias. */
+  BOOL writable = YES;
+  BOOL sameVolume = YES;
   for (NSString *path in paths) {
     if (GWPathIsMountPoint(path, mounts)) {
       return NSDragOperationNone;
@@ -184,21 +188,23 @@ static NSDragOperation ComputeDropOperation(NSArray *paths, NSString *destinatio
     if ([parent isEqualToString:destination]) {
       return NSDragOperationNone;
     }
-    canLeave = canLeave && GWPathIsWritable(parent) && SameDevice(parent, destination);
+    writable = writable && GWPathIsWritable(parent);
+    sameVolume = sameVolume && SameDevice(parent, destination);
   }
   if (destinationIsTrash) {
     return NSDragOperationMove;
   }
   if ((modifiers & NSCommandKeyMask) && (modifiers & NSAlternateKeyMask)) {
-    /* Command-Option makes aliases (S-ALIAS-203); Generic tells the drop
-     * apart from a Command link. */
+    /* Generic marks the alias apart from a plain link (S-ALIAS-203). */
     return NSDragOperationLink | NSDragOperationGeneric;
   }
-  if (modifiers & NSCommandKeyMask) {
-    return NSDragOperationLink;
+  if (modifiers & NSAlternateKeyMask) {
+    return NSDragOperationCopy;
   }
-  return ((modifiers & NSAlternateKeyMask) || !canLeave) ? NSDragOperationCopy
-                                                         : NSDragOperationMove;
+  if (modifiers & NSCommandKeyMask) {
+    return writable ? NSDragOperationMove : NSDragOperationCopy;
+  }
+  return (writable && sameVolume) ? NSDragOperationMove : NSDragOperationCopy;
 }
 
 NSDragOperation GWFolderDropOperation(NSArray *paths, NSString *destination, NSUInteger modifiers,
@@ -267,12 +273,19 @@ NSDragOperation GWDragAnswer(NSDragOperation operation, NSDragOperation sourceMa
 
 NSUInteger GWModifiersOfDrag(id<NSDraggingInfo> info)
 {
-  if ([info draggingSource] == nil) {
-    return [[NSApp currentEvent] modifierFlags];
+  /* The keys as they are now: the toolkit's offer narrows with the keys
+   * only when the pointer moves, and it names a move-or-copy offer Copy when
+   * no key is held, so the offer cannot tell Option from no key (S-PLAT-403).
+   * Control changes nothing in a drop (S-CORE-088), so it is not read. */
+  GWWindowServer *server = [GWWindowServer sharedServer];
+  NSUInteger modifiers = 0;
+  if ([server optionKeyIsDown]) {
+    modifiers |= NSAlternateKeyMask;
   }
-  NSDragOperation mask = [info draggingSourceOperationMask];
-  return GWDragModifiers(mask, mask == NSDragOperationCopy &&
-                                   [[GWWindowServer sharedServer] commandKeyIsDown]);
+  if ([server commandKeyIsDown]) {
+    modifiers |= NSCommandKeyMask;
+  }
+  return modifiers;
 }
 
 NSDragOperation GWAnswerForDrag(id<NSDraggingInfo> info, NSDragOperation operation)

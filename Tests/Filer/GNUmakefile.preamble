@@ -138,7 +138,7 @@ t_ExtensionsManager_OBJC_FILES += GWExtensionsManager.m \
 # (S-CORE-056 to S-CORE-088) The item collection controller is built in as it
 # is, with ARC like the application; stand-ins replace the operations layer,
 # spring-loading, the drag picture and the layout.
-t_ItemCollection_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+t_ItemCollection_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GWDragEscape.m \
   GWInteractionRules.m Support/ItemCollectionStubs.m
 ../../Filer/GWItemCollectionController.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWInteractionRules.m_FILE_FLAGS += -fobjc-arc
@@ -147,12 +147,12 @@ Support/ItemCollectionStubs.m_FILE_FLAGS += -fobjc-arc
 # (S-CORE-046, S-CORE-063, S-CORE-076, S-CORE-078, S-CORE-082, S-CORE-091,
 # S-CORE-099) The rename session and drop rules are driven through the same
 # controller and stand-ins.
-t_RenameSession_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+t_RenameSession_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GWDragEscape.m \
   GWInteractionRules.m Support/ItemCollectionStubs.m
 
 # (S-CORE-052, S-CORE-078) The name field and the window's field editor, with
 # the stand-in layout's view in a window.
-t_RenameFieldEditor_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+t_RenameFieldEditor_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GWDragEscape.m \
   GWInteractionRules.m Support/ItemCollectionStubs.m
 
 # (S-OPS-501, S-OPS-004 to S-OPS-007) The words of the undo menu and of the
@@ -363,9 +363,9 @@ t_InfoWindowOpen_OBJC_FILES += Support/InspectorOwnerShim.m Support/InfoWindowSh
 # (S-CORE-077, S-CORE-083, S-CORE-084) The start of a rename and the drag
 # from a selection are driven through the same controller and stand-ins as
 # the rename session.
-t_RenameStart_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+t_RenameStart_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GWDragEscape.m \
   GWInteractionRules.m Support/ItemCollectionStubs.m
-t_DragSource_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+t_DragSource_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GWDragEscape.m \
   GWInteractionRules.m Support/ItemCollectionStubs.m
 
 # (S-CORE-084) The views offer move, copy and link to the target; the icon
@@ -406,7 +406,7 @@ t_SidebarHighlight_OBJC_FILES += GWSidebar.m
 # collection test.
 t_LookInsidePanel_OBJC_FILES += GWLookInsidePanel.m \
   GWLookInsidePreview.m GWExternalTool.m \
-  GWItemCollectionController.m GWInteractionRules.m GWDragEscape.m \
+  GWItemCollectionController.m GWDragEmblem.m GWInteractionRules.m GWDragEscape.m \
   Support/ItemCollectionStubs.m
 ../../Filer/GWLookInsidePanel.m_FILE_FLAGS += -fobjc-arc
 # (S-LOOK-012) The panel grows and shrinks through the viewers' effects.
@@ -505,13 +505,13 @@ t_ToolbarSearchField_OBJC_FILES += GWViewerChrome.m
 # selection, built in as in t_LookInsidePanel.
 t_LookInsideSelection_OBJC_FILES += GWLookInsidePanel.m \
   GWLookInsidePreview.m GWExternalTool.m \
-  GWItemCollectionController.m GWInteractionRules.m GWDragEscape.m \
+  GWItemCollectionController.m GWDragEmblem.m GWInteractionRules.m GWDragEscape.m \
   Support/ItemCollectionStubs.m
 # (S-LOOK-012) The icon the panel grows from and shrinks into, built in as
 # for t_LookInsideSelection.
 t_LookInsideZoom_OBJC_FILES += GWLookInsidePanel.m \
   GWLookInsidePreview.m GWExternalTool.m \
-  GWItemCollectionController.m GWInteractionRules.m GWDragEscape.m \
+  GWItemCollectionController.m GWDragEmblem.m GWInteractionRules.m GWDragEscape.m \
   Support/ItemCollectionStubs.m
 
 # (Q-A-0303) The thumbnail reducer is built in as it is, as for t_ThumbnailOpenQuirks.
@@ -757,7 +757,7 @@ t_ListVirtual_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
 
 # (S-CORE-150, S-CORE-151, S-VIEW-434) What the selection of a big folder
 # costs, through the controller and its stand-ins.
-t_SelectionCost_OBJC_FILES += GWItemCollectionController.m GWDragEscape.m \
+t_SelectionCost_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GWDragEscape.m \
   GWInteractionRules.m Support/ItemCollectionStubs.m
 
 # (S-VIEW-430, S-VIEW-434) What a column of the column view costs.
@@ -789,7 +789,7 @@ t_Printing_OBJC_FILES += GWPrinting.m
 
 # (S-DESK-053) A disk's name field: the desktop's disk item and the
 # collection, with the disk rename stood in for by the test.
-t_DiskNameEdit_OBJC_FILES += GWDesktopVolumeItem.m GWItemCollectionController.m \
+t_DiskNameEdit_OBJC_FILES += GWDesktopVolumeItem.m GWItemCollectionController.m GWDragEmblem.m \
   GWDragEscape.m GWInteractionRules.m Support/ItemCollectionStubs.m
 ../../Filer/GWDesktopVolumeItem.m_FILE_FLAGS += -fobjc-arc
 
@@ -831,3 +831,6 @@ t_DockLabel_OBJC_FILES += GWDockPoof.m GWOverlayWindow.m
 t_TrashFlight_OBJC_FILES += GWOverlayWindow.m
 ../../Filer/GWDockPoof.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWOverlayWindow.m_FILE_FLAGS += -fobjc-arc
+
+# (S-CORE-086) The emblem draws the link badge the views use.
+t_DragEmblem_OBJC_FILES += GWLinkArrow.m

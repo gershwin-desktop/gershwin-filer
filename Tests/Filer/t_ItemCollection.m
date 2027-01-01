@@ -702,8 +702,8 @@ int main(void)
   PASS([collection operationForPaths:@[ file ]
                      ontoDestination:dest
                            modifiers:NSCommandKeyMask
-                              mounts:@[]] == NSDragOperationLink,
-       "Command makes an alias");
+                              mounts:@[]] == NSDragOperationMove,
+       "Command moves, as in Mac OS X 10.5");
   op = [collection operationForPaths:@[ file ]
                      ontoDestination:dest
                            modifiers:NSCommandKeyMask | NSAlternateKeyMask
@@ -737,8 +737,8 @@ int main(void)
     PASS([collection operationForPaths:@[ file ]
                        ontoDestination:dest
                              modifiers:NSCommandKeyMask
-                                mounts:@[]] == NSDragOperationLink,
-         "and Command still links");
+                                mounts:@[]] == NSDragOperationCopy,
+         "and Command copies, as no key does");
   }
   chmod([src fileSystemRepresentation], 0755);
   END_SET("S-CORE-088 what a drop does")

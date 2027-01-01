@@ -86,6 +86,10 @@ typedef struct {
 
 /* The X window of an NSWindow of this process, 0 without one. */
 - (GWWindowID)windowIDForWindow:(NSWindow *)window;
+/* Makes a window a drag image that no window manager decorates or shadows:
+ * override-redirect, with a transparent background instead of a copy of the
+ * screen beneath (as the drag picture of the Workspace does). */
+- (void)makeDragImageWindow:(NSWindow *)window;
 
 - (GWWindowID)rootWindow;
 

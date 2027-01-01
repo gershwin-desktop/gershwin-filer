@@ -204,9 +204,9 @@ int main(void)
            DGSTR(Listing(p.from)), DGSTR(Listing(p.to)))
     }
     else if ([what isEqualToString:@"link"]) {
-      PASS(Exists(src) && [Listing(p.to) isEqual:@"a.txt"] &&
-               IsLink([p.to stringByAppendingPathComponent:@"a.txt"]),
-           "S-CORE-088 a drag with Command held makes a symbolic link (from: %s, to: %s)",
+      PASS(!Exists(src) && [Listing(p.to) isEqual:@"a.txt"] &&
+               !IsLink([p.to stringByAppendingPathComponent:@"a.txt"]),
+           "S-CORE-088 a drag with Command held moves, as in Mac OS X 10.5 (from: %s, to: %s)",
            DGSTR(Listing(p.from)), DGSTR(Listing(p.to)))
     }
     else {

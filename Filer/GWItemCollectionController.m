@@ -7,6 +7,7 @@
 #import "GWAlert.h"
 #import "GWDragEscape.h"
 #import "GWDragPicture.h"
+#import "GWDragEmblem.h"
 #import "GWImageWriteOperation.h" /* */
 #import "GWInteractionRules.h"
 #import "GWLocalization.h"
@@ -71,6 +72,10 @@ BOOL GWOpenAnimated(GWItemCollectionController *collection, NSArray *paths, BOOL
 
 @implementation GWItemCollectionController {
   GWTypeSelect *_typeSelect;
+  /* The last point a drag hovered at and the keys it was answered for, so
+   * the emblem can ask the drag again when only the keys change. */
+  NSPoint _dragPoint;
+  NSUInteger _emblemKeys;
   /* The model whose items the collection shows as they are, so its tables
    * answer for an identity or a name; nil when the items are other ones or
    * in another order. */
@@ -1486,6 +1491,7 @@ static BOOL AnyPathIsBusy(NSArray *paths)
   GWDragImage(view, picture ?: GWIconForItem([selected firstObject], 32), origin, event, board,
               view);
   DragOffsets = nil;
+  [GWDragEmblem hide];
   [Highlighting dragLeft];
   [[GWSpringLoader sharedLoader] dragEnded];
 }
@@ -1541,10 +1547,31 @@ static BOOL AnyPathIsBusy(NSArray *paths)
                           mounts:GWMountsOfDragSession([info draggingSequenceNumber])];
 }
 
+/* Asks the drag again only when the keys changed since it was last answered,
+ * so the emblem follows Option and Command pressed with the pointer still. */
+- (void)refreshEmblemForDrag:(id<NSDraggingInfo>)info
+{
+  NSUInteger keys = GWModifiersOfDrag(info);
+  if (keys == _emblemKeys) {
+    return;
+  }
+  [self operationForDrag:info atPoint:_dragPoint];
+}
+
 /* The toolkit's answer for operation, with the pointer showing the operation
  * itself: a move keeps the plain arrow (S-CORE-086). */
 - (NSDragOperation)answer:(NSDragOperation)operation forDrag:(id<NSDraggingInfo>)info
 {
+  /* The emblem names what the drop would run, beside the picture of the
+   * items, and follows each answer (S-CORE-086). */
+  NSDragOperation answered =
+      [info draggingSource] == nil ? operation : GWAnswerForDrag(info, operation);
+  _emblemKeys = GWModifiersOfDrag(info);
+  [GWDragEmblem showOperation:answered
+                atScreenPoint:[NSEvent mouseLocation]
+                      refresh:^{
+                        [self refreshEmblemForDrag:info];
+                      }];
   if ([info draggingSource] == nil || operation == NSDragOperationNone) {
     return operation;
   }
@@ -1592,6 +1619,7 @@ static BOOL AnyPathIsBusy(NSArray *paths)
 
 - (NSDragOperation)operationForDrag:(id<NSDraggingInfo>)info atPoint:(NSPoint)point
 {
+  _dragPoint = point;
   /* Spring-loading hears every update (S-CORE-093). */
   [self noteDragOver:info atPoint:point];
   BOOL takes = NO;
@@ -1615,6 +1643,7 @@ static BOOL AnyPathIsBusy(NSArray *paths)
 
 - (BOOL)performDrag:(id<NSDraggingInfo>)info atPoint:(NSPoint)point
 {
+  [GWDragEmblem hide];
   /* This window stays, the others opened for the drag close (S-CORE-096). */
   [[GWSpringLoader sharedLoader] dropInCollection:self];
   [self highlightItem:nil];

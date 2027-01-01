@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Simon Peter
  */
 
+#import "GWDragEmblem.h"
 #import "GWColumnLayout.h"
 #import "GWExtensionsManager.h"
 #import "GWImageDrawing.h"
@@ -1251,6 +1252,7 @@ static BOOL GWColumnRowLooksInto(GWItem *item)
 
 - (void)draggingExited:(id<NSDraggingInfo>)info
 {
+  [GWDragEmblem hide];
   [self setDropTargetItem:nil];
   [_collection dragLeft];
 }

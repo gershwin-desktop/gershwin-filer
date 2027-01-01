@@ -927,6 +927,13 @@ for link, no badge for move (the plain arrow), nothing for a refused drop.  The 
 current answer (S-CORE-088), not the keys alone.  On GNUstep the toolkit draws
 these badges (its drag copy and drag link cursors) from the operation the
 target answers, so the view only has to answer correctly.
+Beside the picture of the dragged items a small emblem shows the same operation
+as Mac OS X 10.5: a green plus for a copy, the link badge of the views for an alias or link,
+none for a move or a refused drop.  The picture itself is not changed.  The
+emblem follows the place under the pointer and the keys held, also when they
+change with the pointer still; it is hidden when the drag leaves a view and when
+the drop runs.  Cards: none.  Test: unit `Tests/Filer/t_DragEmblem.m` (the
+emblem for each operation).
 Cards: Q-A-0144, Q-A-0155.  Test: unit `Tests/Filer/t_ItemCollection.m` (S-CORE-088 set: the answer the view gives, which the toolkit badges); Misc/t_DragGestures.m (a move keeps the arrow).
 
 **S-CORE-087** Moving icons to another place inside the same free-position view
@@ -950,12 +957,12 @@ the same keys is worked out once; unit `Tests/Filer/t_DropOperation.m`):
   dropped into the folder they already are in: refused.  A drop into a folder that
   already holds a subfolder with the same name as a dragged folder is not refused: it
   raises the merge question of the operations (S-OPS-1xx, Q-A-0108).
-- Otherwise, with no key held the items are moved; Option copies; Command makes an
-  alias (link); Command with Option makes an alias too (the cursor shows the alias
-  arrow).
-- When the items cannot leave where they are (the destination is on another volume,
-  or the source folder is not writable) the answer for "no key" is copy, and Command
-  still links.
+- Otherwise the keys follow Mac OS X 10.5: with no key held the items are moved when
+  they are on the destination's volume and copied across volumes; Option copies;
+  Command moves, across volumes too; Command with Option makes an alias (the cursor
+  shows the alias arrow).  A drag makes no symbolic link.
+- When the items cannot leave their folder (the source folder is not writable) the
+  answer for "no key" and for Command is copy.
 - Items dragged out of the Trash are put back (a move to where they came from); with
   no source folder the drop is a plain operation.
 - A link dragged to become a location file is always a copy whatever the keys.

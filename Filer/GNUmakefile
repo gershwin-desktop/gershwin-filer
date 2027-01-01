@@ -54,6 +54,7 @@ Filer_OBJC_FILES += GWFolderBackground.m GWViewerEffects.m GWViewerWindowRules.m
 # Open With, rename questions, spring-loading, the drag picture and the
 # Dock's name labels.
 Filer_OBJC_FILES += GWInteractionRules.m GWOpenWith.m GWStartImage.m GWSpringLoader.m GWDragPicture.m \
+	GWDragEmblem.m \
 	GWDockLabel.m GWOpenAnimation.m
 # Classic applications, documents and disk images go to Blue.
 Filer_OBJC_FILES += GWClassicOpen.m

@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Simon Peter
  */
 
+#import "GWDragEmblem.h"
 #import "GWIconLayout.h"
 #import "GWAliasCommands.h"
 #import "GWAppImageIcons.h"
@@ -2246,6 +2247,7 @@ static BOOL UsesScreenFonts(void)
 
 - (void)draggingExited:(id<NSDraggingInfo>)info
 {
+  [GWDragEmblem hide];
   [self setDropTargetItem:nil];
 }
 

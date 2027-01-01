@@ -227,6 +227,20 @@ static BOOL haveLastFramedExtents;
   return (GWWindowID)(uintptr_t)[server windowDevice:(int)[window windowNumber]];
 }
 
+- (void)makeDragImageWindow:(NSWindow *)window
+{
+  GWWindowID w = [self windowIDForWindow:window];
+  if (w == 0 || _display == NULL) {
+    return;
+  }
+  /* Without a background of its own the window would show a copy of the
+   * screen beneath, opaque, which a compositor shadows as a rectangle. */
+  XSetWindowBackground(_display, (Window)w, 0);
+  XSetWindowAttributes attributes;
+  attributes.override_redirect = True;
+  XChangeWindowAttributes(_display, (Window)w, CWOverrideRedirect, &attributes);
+}
+
 #pragma mark Atoms, errors, properties
 
 - (Atom)atom:(NSString *)name

@@ -6,6 +6,7 @@
 #import "GWOperationsProgress.h"
 #import "GWLocalization.h"
 #import "GWWindowPlace.h"
+#import "GWInspectorSummary.h"
 
 static NSString *const TopLeftKey = @"GWProgressPanelTopLeft";
 
@@ -281,10 +282,9 @@ static NSImage *IconFor(GWOperation *operation)
   for (NSString *name in request.names) {
     [paths addObject:[request.source stringByAppendingPathComponent:name]];
   }
-  if ([paths count] == 1) {
-    return [workspace iconForFile:[paths firstObject]];
-  }
-  return [workspace iconForFiles:paths];
+  /* Several items wear the same picture as the inspector's, the stack of
+   * documents Workspace showed for them. */
+  return GWSummaryPicture(paths);
 }
 
 - (instancetype)initWithOperation:(GWOperation *)operation destination:(NSString *)destination

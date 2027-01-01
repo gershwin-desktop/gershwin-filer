@@ -3,6 +3,7 @@
  * Copyright (c) 2026 Simon Peter
  */
 
+#import "GWDragEmblem.h"
 #import "GWListLayout.h"
 #import "GWExtensionsManager.h"
 #import "GWImageDrawing.h"
@@ -2232,6 +2233,11 @@ static NSString *CellTextFromFile(NSString *path, NSString * (^read)(void))
 - (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)info
 {
   return [self draggingUpdated:info];
+}
+
+- (void)draggingExited:(id<NSDraggingInfo>)info
+{
+  [GWDragEmblem hide];
 }
 
 - (BOOL)performDragOperation:(id<NSDraggingInfo>)info
