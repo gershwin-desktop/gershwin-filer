@@ -34,6 +34,9 @@ static void Collect(NSView *view, NSMutableArray *found)
   }
 }
 
+/* The button pressed instead of the default one, when set. */
+static NSString *PressTitle;
+
 @interface PanelDriver : NSObject
 - (void)look:(NSTimer *)timer;
 @end
@@ -73,6 +76,13 @@ static void Collect(NSView *view, NSMutableArray *found)
   for (NSButton *button in buttons) {
     if ([[button keyEquivalent] isEqual:@"\r"]) {
       connect = button;
+    }
+  }
+  if (PressTitle != nil) {
+    for (NSButton *button in buttons) {
+      if ([[button title] isEqual:PressTitle]) {
+        connect = button;
+      }
     }
   }
   if (PressCancel) {
@@ -364,6 +374,40 @@ int main(void)
        "Connect tries again with them, remembered by default");
   ShimRestore(NSSelectorFromString(@"startAttempt:"));
   END_SET("S-NET-404 the question about older algorithms")
+
+  START_SET("S-NET-401 the question about a changed server identity")
+  if (!StartApplicationServer()) {
+    SKIP("no Xvfb could start")
+  }
+  Attempts = 0;
+  ShimReplace(NSSelectorFromString(@"startAttempt:"), (IMP)CountAttempt);
+  [Seen removeAllObjects];
+  NSDictionary *changed = @{
+    @"address" : [GWServerAddress addressWithString:@"sftp://Wyse-5070.local./srv" error:NULL],
+    @"result" : @(GWMountNeedsNewIdentity),
+    @"attempt" : @9
+  };
+  WithDriver(NO, ^{
+    [commands performSelector:NSSelectorFromString(@"attemptEnded:") withObject:changed];
+  });
+  NSString *asked = [[Seen firstObject] objectForKey:@"text"];
+  PASS([Seen count] == 1 && [asked rangeOfString:@"set up anew"].location != NSNotFound &&
+           [[[Seen firstObject] objectForKey:@"buttons"] containsObject:@"Accept"] &&
+           [[[Seen firstObject] objectForKey:@"buttons"] containsObject:@"Decline"],
+       "asks whether the computer was set up anew, with Accept and Decline (%s)",
+       [asked UTF8String]);
+  PASS(Attempts == 0, "Return declines: nothing is trusted unasked");
+  PressTitle = @"Accept";
+  WithDriver(NO, ^{
+    [commands performSelector:NSSelectorFromString(@"attemptEnded:") withObject:changed];
+  });
+  PressTitle = nil;
+  PASS(Attempts == 1 && [[LastRequest objectForKey:@"forgetIdentity"] boolValue] &&
+           [[LastRequest objectForKey:@"attempt"] isEqual:@9] &&
+           [LastRequest objectForKey:@"password"] == nil,
+       "Accept forgets the old identity and connects again, without a password");
+  ShimRestore(NSSelectorFromString(@"startAttempt:"));
+  END_SET("S-NET-401 the question about a changed server identity")
 
   START_SET("S-NET-306 the worker hands the result to the main thread")
   if (!StartApplicationServer()) {

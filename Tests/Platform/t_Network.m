@@ -699,8 +699,7 @@ int main(void)
           @"@@@ WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! @@@\nHost key verification failed."
         ] ]);
     result = [mounter mount:sftp user:nil password:nil guest:NO mountPoint:&mounted error:&error];
-    PASS(result == GWMountFailed && [error rangeOfString:@"identity"].location != NSNotFound,
-         "a changed host key fails with a message saying so");
+    PASS(result == GWMountNeedsNewIdentity, "a changed host key asks about the new identity");
     Answer(@"sshfs", @[ @[ @-2, @"" ] ]);
     result = [mounter mount:sftp user:nil password:nil guest:NO mountPoint:&mounted error:&error];
     PASS(result == GWMountFailed && [error rangeOfString:@"did not answer"].location != NSNotFound,
@@ -898,8 +897,8 @@ int main(void)
     [serverSays addObject:@"@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\n"
                           @"Host key verification failed.\n"];
     asked = [asking mount:box user:nil password:nil guest:NO mountPoint:&mountedAt error:&said];
-    PASS(asked == GWMountFailed && [asking approvedAlgorithmsFor:box] == nil,
-         "a changed host key forgets what was allowed for the server");
+    PASS(asked == GWMountNeedsNewIdentity && [asking approvedAlgorithmsFor:box] == nil,
+         "a changed host key asks about the new identity and forgets what was allowed");
 
     [serverSays addObject:@"Unable to negotiate with 192.168.178.24 port 22: no matching key "
                           @"exchange method found. Their offer: kexguess2@matt.ucc.asn.au\n"];
@@ -997,8 +996,33 @@ int main(void)
     sshLogSays = @"@@@@@@@@@@@\n@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\n"
                  @"Host key verification failed.\n";
     said = [told mount:box user:nil password:nil guest:NO mountPoint:&point error:&reason];
+    PASS(said == GWMountNeedsNewIdentity, "a changed host key asks whether to trust the new one");
+
+    sshLogSays = @"Host key verification failed.\n";
+    said = [told mount:box user:nil password:nil guest:NO mountPoint:&point error:&reason];
     PASS(said == GWMountFailed && [reason rangeOfString:@"identity"].location != NSNotFound,
-         "a changed host key says the identity changed (%s)", [reason UTF8String]);
+         "a key that cannot be verified, but did not change, only fails (%s)", [reason UTF8String]);
+
+    GWNetworkMounter *forgetting = Mounter(GWSystemLinux, root, @[]);
+    [commands removeAllObjects];
+    GWServerAddress *named = [GWServerAddress addressWithString:@"sftp://Wyse-5070.local./srv"
+                                                          error:NULL];
+    NSString *keygenRun =
+        [@"ssh-keygen -R wyse-5070.local. -f " stringByAppendingString:forgetting.knownHostsFile];
+    PASS([forgetting forgetIdentityOf:named error:&reason] && [Joined(0) isEqual:keygenRun],
+         "the old key is removed from the application's known hosts (%s)", [Joined(0) UTF8String]);
+    [commands removeAllObjects];
+    GWServerAddress *ported = [GWServerAddress addressWithString:@"sftp://Box.example:2222/srv"
+                                                           error:NULL];
+    PASS([forgetting forgetIdentityOf:ported error:&reason] &&
+             [Joined(0) hasPrefix:@"ssh-keygen -R [box.example]:2222 -f "],
+         "another port is recorded with the port (%s)", [Joined(0) UTF8String]);
+    Answer(@"ssh-keygen", @[ @[ @255, @"ssh-keygen: cannot write\n" ] ]);
+    reason = nil;
+    PASS(![forgetting forgetIdentityOf:named error:&reason] &&
+             [reason rangeOfString:@"cannot write"].location != NSNotFound,
+         "a key that cannot be removed says why (%s)", [reason UTF8String]);
+    [answers removeObjectForKey:@"ssh-keygen"];
 
     sshLogSays = @"ssh: connect to host 192.168.178.24 port 22: Connection refused\n";
     said = [told mount:box user:nil password:nil guest:NO mountPoint:&point error:&reason];

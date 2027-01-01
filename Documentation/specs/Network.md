@@ -362,8 +362,9 @@ for discovery: the window opens at once and fills as servers are found.
 
 - **S-NET-401** The SSH host key is remembered on first sight in the
   application's own known-hosts file, and must match afterwards: a changed
-  key fails the connection with a message saying the server's identity
-  changed.  A password is sent only to a server whose key was already
+  key sends no password and asks whether the computer was set up anew,
+  with Accept and Decline (the default): Accept removes the old key, records
+  the new one and connects again; Decline ends the attempt.  A password is sent only to a server whose key was already
   known: the first attempt runs without a password (so public key login
   works, and the key gets recorded); only if it is refused is the password
   asked for, and the second attempt demands the recorded key.  Only

@@ -232,10 +232,12 @@ typedef int (^GWNetworkRunner)(NSString *tool, NSArray *arguments, NSString *inp
 
 typedef NS_ENUM(NSInteger, GWMountResult) {
   GWMountDone = 0,
-  GWMountNeedsPassword,   /* refused without one: ask, then call again */
-  GWMountNeedsShare,      /* an SMB address without a share */
-  GWMountNeedsAlgorithms, /* the server offers only algorithms not allowed yet: ask
-                             (S-NET-404), then call again with the proposal */
+  GWMountNeedsPassword,    /* refused without one: ask, then call again */
+  GWMountNeedsShare,       /* an SMB address without a share */
+  GWMountNeedsAlgorithms,  /* the server offers only algorithms not allowed yet: ask
+                              (S-NET-404), then call again with the proposal */
+  GWMountNeedsNewIdentity, /* the server's key changed: ask (S-NET-401), forget
+                              the old one, then call again */
   GWMountFailed
 };
 
@@ -313,6 +315,9 @@ extern NSString *const GWApprovedAlgorithmsKey;
             mountPoint:(NSString **)mountPoint
                  error:(NSString **)message;
 
+/* S-NET-401: removes the recorded SSH host key of the server of address, so
+ * the next attempt records the one it has now.  Blocks. */
+- (BOOL)forgetIdentityOf:(GWServerAddress *)address error:(NSString **)message;
 /* S-NET-404: the algorithms allowed for the server of address, nil when
  * none; nil algorithms forget them. */
 - (NSDictionary *)approvedAlgorithmsFor:(GWServerAddress *)address;

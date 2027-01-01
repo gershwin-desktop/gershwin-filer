@@ -594,6 +594,32 @@ static NSString *ListPart(NSString *option, BOOL several)
   return arguments;
 }
 
+- (BOOL)forgetIdentityOf:(GWServerAddress *)address error:(NSString **)message
+{
+  NSString *keygen = _toolLocator(@"ssh-keygen");
+  /* ssh records names in lower case, with the port only when it is not 22
+   * and no HostKeyAlias stands for the server. */
+  NSString *name = [address.host lowercaseString];
+  NSString *output = nil;
+
+  if (keygen == nil) {
+    Failed(message,
+           GWMissingProgramMessage(@"ssh-keygen", GWLocalized(@"Connecting to SFTP servers "
+                                                              @"needs the program %@, which is "
+                                                              @"not installed.",
+                                                              @"connection failure")));
+    return NO;
+  }
+  if (![self usesAddressFor:address] && address.port > 0 && address.port != 22) {
+    name = [NSString stringWithFormat:@"[%@]:%ld", name, (long)address.port];
+  }
+  if (_runner(keygen, @[ @"-R", name, @"-f", _knownHostsFile ], nil, ListDeadline, &output) != 0) {
+    Failed(message, FirstErrorLine(output));
+    return NO;
+  }
+  return YES;
+}
+
 static BOOL Passable(NSString *value)
 {
   return
@@ -883,6 +909,11 @@ static GWMountResult Failed(NSString **message, NSString *text)
     /* What was allowed for the server that was is not for this one. */
     if (approved != nil) {
       [self setApprovedAlgorithms:nil for:address];
+    }
+    /* Only a changed key can be a computer set up anew; one that merely
+     * cannot be verified is not asked about. */
+    if (Says(said, @"IDENTIFICATION HAS CHANGED")) {
+      return GWMountNeedsNewIdentity;
     }
     return Failed(
         message,

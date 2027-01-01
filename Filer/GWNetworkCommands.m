@@ -349,6 +349,25 @@ static BOOL RunDialog(NSString *title, NSArray *controls, NSString *action, CGFl
   return YES;
 }
 
+/* S-NET-401: whether to trust the new key of a server whose key changed.
+ * Declining is the default, as someone else may be answering for it. */
++ (BOOL)askNewIdentityOf:(GWServerAddress *)address
+{
+  NSArray *buttons = @[
+    GWLocalized(@"Decline", @"button: do not trust the server's new identity"),
+    GWLocalized(@"Accept", @"button: trust the server's new identity")
+  ];
+  NSString *information = [NSString
+      stringWithFormat:GWLocalized(@"The identity of the server \"%@\" changed since the last "
+                                   @"connection. If you did not set it up anew, another computer "
+                                   @"may be posing as it. No password was sent.",
+                                   @"question about a changed host key"),
+                       [address serverName]];
+
+  return GWRunAlert(GWLocalized(@"Was this computer set up anew?", @"question title"), information,
+                    buttons, 0) == 1;
+}
+
 /* S-NET-204: the share to connect to; nil when cancelled. */
 + (NSString *)askShareOf:(GWServerAddress *)address among:(NSArray *)shares
 {
@@ -399,15 +418,20 @@ static BOOL RunDialog(NSString *title, NSArray *controls, NSString *action, CGFl
     GWServerAddress *address = [request objectForKey:@"address"];
     NSString *point = nil, *message = nil;
     NSDictionary *proposal = nil;
-    GWMountResult result = [[self mounter] mount:address
-                                            user:[request objectForKey:@"user"]
-                                        password:[request objectForKey:@"password"]
-                                           guest:[[request objectForKey:@"guest"] boolValue]
-                                      algorithms:[request objectForKey:@"algorithms"]
-                                        remember:[[request objectForKey:@"remember"] boolValue]
-                                        proposal:&proposal
-                                      mountPoint:&point
-                                           error:&message];
+    GWMountResult result = GWMountFailed;
+    /* Here, not on the main thread: ssh-keygen may wait for the disk. */
+    if (![[request objectForKey:@"forgetIdentity"] boolValue] ||
+        [[self mounter] forgetIdentityOf:address error:&message]) {
+      result = [[self mounter] mount:address
+                                user:[request objectForKey:@"user"]
+                            password:[request objectForKey:@"password"]
+                               guest:[[request objectForKey:@"guest"] boolValue]
+                          algorithms:[request objectForKey:@"algorithms"]
+                            remember:[[request objectForKey:@"remember"] boolValue]
+                            proposal:&proposal
+                          mountPoint:&point
+                               error:&message];
+    }
     NSMutableDictionary *answer = [NSMutableDictionary dictionary];
     if (proposal != nil) {
       [answer setObject:proposal forKey:@"proposal"];
@@ -537,6 +561,18 @@ static BOOL RunDialog(NSString *title, NSArray *controls, NSString *action, CGFl
       }
       break;
     }
+    case GWMountNeedsNewIdentity:
+      if ([self askNewIdentityOf:address]) {
+        NSMutableDictionary *request = [NSMutableDictionary
+            dictionaryWithObjectsAndKeys:address, @"address", @YES, @"forgetIdentity", nil];
+        for (NSString *key in @[ @"attempt", @"server" ]) {
+          if ([answer objectForKey:key] != nil) {
+            [request setObject:[answer objectForKey:key] forKey:key];
+          }
+        }
+        [self startAttempt:request];
+      }
+      break;
     case GWMountNeedsShare:
       share = [self askShareOf:address among:[answer objectForKey:@"shares"]];
       if ([share length] > 0) {

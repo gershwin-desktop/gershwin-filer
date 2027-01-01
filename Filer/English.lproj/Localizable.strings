@@ -2316,3 +2316,19 @@ add comments above this one
 
 /* Comment: alert */
 "The image must be on the same disk as the boot files, and it must start this computer." = "The image must be on the same disk as the boot files, and it must start this computer.";
+
+/* File: GWNetworkCommands.m */
+/* Comment: button: do not trust the server's new identity */
+"Decline" = "Decline";
+
+/* File: GWNetworkCommands.m */
+/* Comment: button: trust the server's new identity */
+"Accept" = "Accept";
+
+/* File: GWNetworkCommands.m */
+/* Comment: question about a changed host key */
+"The identity of the server \"%@\" changed since the last connection. If you did not set it up anew, another computer may be posing as it. No password was sent." = "The identity of the server \"%@\" changed since the last connection. If you did not set it up anew, another computer may be posing as it. No password was sent.";
+
+/* File: GWNetworkCommands.m */
+/* Comment: question title */
+"Was this computer set up anew?" = "Was this computer set up anew?";
