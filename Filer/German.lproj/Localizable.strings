@@ -2302,3 +2302,15 @@ add comments above this one
 "\"%@\" could not be ejected." = "„%@“ konnte nicht ausgeworfen werden.";
 /* why a disk cannot be ejected */
 "Filer is still copying, moving or deleting files there. Wait until it has finished or stop it, then try again." = "Filer kopiert, bewegt oder löscht dort noch Dateien. Warten Sie, bis der Vorgang beendet ist, oder stoppen Sie ihn, und versuchen Sie es erneut.";
+
+/* Comment: context menu item of an ISO image */
+"Start Up From This Image" = "Von diesem Abbild starten";
+
+/* Comment: alert title */
+"The start image could not be set." = "Das Startabbild konnte nicht gesetzt werden.";
+
+/* Comment: alert */
+"Setting the start image needs administrator rights." = "Zum Setzen des Startabbilds werden Administratorrechte benötigt.";
+
+/* Comment: alert */
+"The image must be on the same disk as the boot files, and it must start this computer." = "Das Abbild muss auf demselben Datenträger wie die Startdateien liegen und diesen Computer starten können.";

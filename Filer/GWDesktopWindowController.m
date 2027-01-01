@@ -20,6 +20,7 @@
 #import "GWLocalization.h"
 #import "GWLookInsidePanel.h"
 #import "GWOpenWith.h"
+#import "GWStartImage.h"
 #import "GWOperations.h"
 #import "GWOperationsQuestion.h"
 #import "GWSavedSearchCommands.h"
@@ -779,6 +780,10 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
           [GWOpenWith menuItemForPaths:[[self selectedFiles] valueForKey:@"path"]];
       if (openWith != nil) {
         [menu addItem:openWith];
+      }
+      NSMenuItem *startImage = [GWStartImage menuItemForPaths:[[self selectedFiles] valueForKey:@"path"]];
+      if (startImage != nil) {
+        [menu addItem:startImage];
       }
       continue;
     }

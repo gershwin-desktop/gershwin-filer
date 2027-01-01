@@ -2304,3 +2304,15 @@ add comments above this one
 "\"%@\" could not be ejected." = "\"%@\" could not be ejected.";
 /* why a disk cannot be ejected */
 "Filer is still copying, moving or deleting files there. Wait until it has finished or stop it, then try again." = "Filer is still copying, moving or deleting files there. Wait until it has finished or stop it, then try again.";
+
+/* Comment: context menu item of an ISO image */
+"Start Up From This Image" = "Start Up From This Image";
+
+/* Comment: alert title */
+"The start image could not be set." = "The start image could not be set.";
+
+/* Comment: alert */
+"Setting the start image needs administrator rights." = "Setting the start image needs administrator rights.";
+
+/* Comment: alert */
+"The image must be on the same disk as the boot files, and it must start this computer." = "The image must be on the same disk as the boot files, and it must start this computer.";

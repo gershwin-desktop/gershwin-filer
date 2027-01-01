@@ -25,6 +25,7 @@
 #import "GWNetworkCommands.h"
 #import "GWNetworkHeader.h"
 #import "GWOpenWith.h"
+#import "GWStartImage.h"
 #import "GWOperations.h"
 #import "GWRecentFolders.h"
 #import "GWSavedSearchCommands.h"
@@ -1963,6 +1964,10 @@ static BOOL ItemFlowBuiltIn(void)
       NSMenuItem *openWith = [GWOpenWith menuItemForPaths:[items valueForKey:@"path"]];
       if (openWith != nil) {
         [menu addItem:openWith];
+      }
+      NSMenuItem *startImage = [GWStartImage menuItemForPaths:[items valueForKey:@"path"]];
+      if (startImage != nil) {
+        [menu addItem:startImage];
       }
       continue;
     }

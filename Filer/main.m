@@ -5,6 +5,7 @@
 
 #import "GWAppDelegate.h"
 #import "GWInspector.h"
+#import "GWStartImage.h"
 #import <AppKit/AppKit.h>
 #import <GWCore/GWCore.h>
 #import <GWPlatform/GWIdleHeapTrim.h>
@@ -14,6 +15,10 @@ int main(int argc, const char *argv[])
   /* The privileged lock helper runs without any window (S-INSP-205). */
   if (argc == 4 && strcmp(argv[1], "--set-locked") == 0) {
     return GWInspectorLockHelperMain(argv[2], argv[3]);
+  }
+  /* The administrator side of the start image menu item, without any window. */
+  if (argc == 3 && strcmp(argv[1], "--set-start-image") == 0) {
+    return GWStartImageHelperMain(argv[2]);
   }
   /* The administrator side of an operation, without any window
    * (S-OPS-012). */
