@@ -132,8 +132,10 @@ CGFloat GWTrashFlightProgress(GWTrashFlightClock *clock, NSTimeInterval now, BOO
 
 @implementation GWTrashFlight {
   NSArray *_plan;
-  NSArray *_starts; /* NSValue, screen */
-  NSRect _target;
+  NSArray *_starts;  /* NSValue, screen */
+  NSArray *_targets; /* NSValue, screen, one for each start */
+  BOOL _copies;      /* the icons stay where they are */
+  void (^_landed)(void);
   NSWindow *_overlay;
   GWTrashFlightView *_view;
   NSTimer *_timer;
@@ -145,26 +147,51 @@ CGFloat GWTrashFlightProgress(GWTrashFlightClock *clock, NSTimeInterval now, BOO
 
 + (void)flyPaths:(NSArray *)paths fromSources:(NSArray *)sources toRect:(NSRect)target
 {
-  if (NSIsEmptyRect(target) || [paths count] == 0 || GWReducedMotion()) {
+  if (NSIsEmptyRect(target) || [paths count] == 0) {
     return;
   }
-  NSArray *plan = GWTrashFlightPlan(sources, paths);
-  if ([plan count] == 0) {
-    return;
+  NSMutableDictionary *targets = [NSMutableDictionary dictionary];
+  for (NSString *path in paths) {
+    [targets setObject:[NSValue valueWithRect:target] forKey:path];
   }
-  [[[self alloc] init] flyPlan:plan toRect:target];
+  GWTrashFlight *flight = [[self alloc] init];
+  [flight flyPlan:[self planFor:paths fromSources:sources] toRects:targets];
 }
 
-- (void)flyPlan:(NSArray *)plan toRect:(NSRect)target
++ (void)flyCopiesToRects:(NSDictionary *)targets
+             fromSources:(NSArray *)sources
+                  landed:(void (^)(void))landed
 {
+  GWTrashFlight *flight = [[self alloc] init];
+  flight->_copies = YES;
+  flight->_landed = [landed copy];
+  [flight flyPlan:[self planFor:[targets allKeys] fromSources:sources] toRects:targets];
+}
+
++ (NSArray *)planFor:(NSArray *)paths fromSources:(NSArray *)sources
+{
+  return GWReducedMotion() ? nil : GWTrashFlightPlan(sources, paths);
+}
+
+- (void)flyPlan:(NSArray *)plan toRects:(NSDictionary *)targets
+{
+  if ([plan count] == 0) {
+    if (_landed != nil) {
+      _landed();
+    }
+    return;
+  }
   NSMutableArray *starts = [NSMutableArray array];
+  NSMutableArray *ends = [NSMutableArray array];
   NSMutableArray *images = [NSMutableArray array];
-  NSRect bounds = target;
+  NSRect bounds = NSZeroRect;
   for (NSArray *step in plan) {
     NSDictionary *rects = [step lastObject];
     for (NSString *path in rects) {
       NSRect start = [[rects objectForKey:path] rectValue];
+      NSRect target = [[targets objectForKey:path] rectValue];
       [starts addObject:[rects objectForKey:path]];
+      [ends addObject:[targets objectForKey:path]];
       [images addObject:GWIconForItem([GWItem itemAtPath:path], NSWidth(start))
                             ?: [[NSImage alloc] initWithSize:start.size]];
       for (int i = 0; i <= BoundSamples; i++) {
@@ -172,11 +199,13 @@ CGFloat GWTrashFlightProgress(GWTrashFlightClock *clock, NSTimeInterval now, BOO
             NSUnionRect(bounds, GWTrashFlightRectAtTime(start, target, (CGFloat)i / BoundSamples));
       }
     }
-    [[step firstObject] setFlyingPaths:[NSSet setWithArray:[rects allKeys]]];
+    if (!_copies) {
+      [[step firstObject] setFlyingPaths:[NSSet setWithArray:[rects allKeys]]];
+    }
   }
   _plan = plan;
   _starts = starts;
-  _target = target;
+  _targets = ends;
   bounds = NSIntegralRect(NSInsetRect(bounds, -2, -2));
   _overlay = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 10, 10)
                                          styleMask:NSBorderlessWindowMask
@@ -219,7 +248,7 @@ CGFloat GWTrashFlightProgress(GWTrashFlightClock *clock, NSTimeInterval now, BOO
 
 - (void)step:(NSTimer *)timer
 {
-  /* The icons are shown on the Trash for a frame before they go, so the
+  /* The icons are shown on the target for a frame before they go, so the
    * flight is seen to arrive. */
   if (_arrived) {
     [self land];
@@ -234,10 +263,11 @@ CGFloat GWTrashFlightProgress(GWTrashFlightClock *clock, NSTimeInterval now, BOO
   CGFloat scale = [_overlay userSpaceScaleFactor] > 0 ? [_overlay userSpaceScaleFactor] : 1;
   NSMutableArray *local = [NSMutableArray array];
   NSMutableArray *pixels = [NSMutableArray array];
-  for (NSValue *start in _starts) {
+  for (NSUInteger i = 0; i < [_starts count]; i++) {
     NSRect shape, drawn;
-    GWTrashFlightPlace(GWTrashFlightRectAtTime([start rectValue], _target, t), frame, scale, &shape,
-                       &drawn);
+    NSRect icon = GWTrashFlightRectAtTime([[_starts objectAtIndex:i] rectValue],
+                                          [[_targets objectAtIndex:i] rectValue], t);
+    GWTrashFlightPlace(icon, frame, scale, &shape, &drawn);
     [local addObject:[NSValue valueWithRect:drawn]];
     [pixels addObject:[NSValue valueWithRect:shape]];
   }
@@ -254,8 +284,14 @@ CGFloat GWTrashFlightProgress(GWTrashFlightClock *clock, NSTimeInterval now, BOO
   _timer = nil;
   [_overlay orderOut:nil];
   [_overlay close];
-  for (NSArray *step in _plan) {
-    [[step firstObject] setFlyingPaths:nil];
+  if (!_copies) {
+    for (NSArray *step in _plan) {
+      [[step firstObject] setFlyingPaths:nil];
+    }
+  }
+  if (_landed != nil) {
+    _landed();
+    _landed = nil;
   }
   _keepAlive = nil;
 }

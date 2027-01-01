@@ -635,7 +635,8 @@ Dock and the menu bar.
   standard Print panel for the selected files (S-OPS-908).  Context menus, same order, no keys: a file:
   Open, Open With, Open in Terminal - Move to Trash - Get Info, Compress
   (for one archive Extract and Mount instead, Mount only when it holds a
-  folder, S-OPS-702), Duplicate, Make Alias, Look Inside - Copy, Cut -
+  folder, S-OPS-702), Duplicate, Make Alias, Add to Dock (applications only,
+  S-DOCK-086), Look Inside - Copy, Cut -
   Label; a disk on the
   Desktop: Open, Open in Terminal - Eject - (Format Disk... -) Get Info, Look Inside; empty
   space of a folder window: New Folder, Open in Terminal, Get Info - Paste
@@ -1572,6 +1573,18 @@ not a separate process.
   in their order before the Trash, the documents TextEdit hid have none and
   come back on a click on its tile while the minimized one stays, and a
   click on a tile restores its window).
+- **S-DOCK-086** The context menu of applications, in a folder window or on
+  the Desktop, has "Add to Dock" after Make Alias: on offer when everything
+  selected is something the Dock keeps as an application (S-DOCK-038) and at
+  least one of them is not kept yet.  They are kept after the last
+  application, or where their tile is when they run, and saved at once.  A
+  copy of each icon flies to its place on the curve and at the pace of the
+  Trash flight (S-OPS-409) while the Dock makes room; the icon itself stays
+  in its folder, and the tile's is drawn once the copy is there.  Nothing
+  flies with reduced motion, a Dock that is not on screen or an icon that is
+  not shown: the tile is then drawn at once.  Test: unit
+  `Tests/Filer/t_DockController.m`, `Tests/Filer/t_TrashFlight.m`; contract
+  Shell/t_AddToDock.m.
 - **S-DOCK-085** Without a compositing manager the Dock shows nothing but
   its bar: no magnification, no launch hop, the flat opaque Classic bar
   whatever the style, and the window shaped to the bar.  This is read when

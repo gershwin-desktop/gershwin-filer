@@ -7,7 +7,9 @@
  * started, the icons of the items fly from where they are shown to the
  * Dock's Trash icon, in a borderless window above all others that is
  * shaped to the icons on every frame and never takes a click.  The curve
- * is GWTrashFlightPath's; the position comes from the time elapsed. */
+ * is GWTrashFlightPath's; the position comes from the time elapsed.
+ * Applications added to the Dock fly to their tiles the same way
+ * (S-DOCK-086). */
 
 #import "GWLayoutHost.h"
 #import <AppKit/AppKit.h>
@@ -54,6 +56,13 @@ void GWTrashFlightPlace(NSRect icon, NSRect frame, CGFloat scale, NSRect *shape,
  * without a target, without a visible icon, or with reduced motion; every
  * icon hidden is shown again at the end. */
 + (void)flyPaths:(NSArray *)paths fromSources:(NSArray *)sources toRect:(NSRect)target;
+/* Flies copies of the icons of the paths in targets, each to its own
+ * rectangle (NSValue, screen coordinates, by path); the icons themselves
+ * stay where they are.  landed is called when the copies have arrived, or at
+ * once when nothing plays. */
++ (void)flyCopiesToRects:(NSDictionary *)targets
+             fromSources:(NSArray *)sources
+                  landed:(void (^)(void))landed;
 @end
 
 /* The flight's clock. */

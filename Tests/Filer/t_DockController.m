@@ -1630,6 +1630,42 @@ int main(void)
              "several dropped applications are all kept");
   END_SET("S-DOCK-038 applications dropped on the Dock")
 
+  START_SET("S-DOCK-086 Add to Dock")
+  dock = MakeDock(@{@"applications" : @{ @"0" : Entry(@"Alpha", alpha) }});
+  PASS_EQUAL([dock applicationsToKeepAmong:(@[ alpha, beta ])], @[ beta ],
+             "it is offered for the applications that are not kept");
+  PASS([[dock applicationsToKeepAmong:@[ alpha ]] count] == 0, "not for one that is");
+  PASS([[dock applicationsToKeepAmong:(@[ beta, [beta stringByDeletingLastPathComponent] ])]
+           count] == 0,
+       "nor when anything but applications is selected");
+  PASS([[dock keepApplications:@[ beta ]] count] == 0 && TileNamed(dock, @"Beta").pinned &&
+           [[dock valueForKey:@"_arriving"] count] == 0,
+       "with the Dock not on screen it is kept, and nothing flies");
+  [dock showDock];
+  NSDictionary *places = [dock keepApplications:@[ gamma ]];
+  GWDockTile *added = TileNamed(dock, @"Gamma");
+  PASS_EQUAL(Names(dock, GWDockTileApplication), (@[ @"Alpha", @"Beta", @"Gamma" ]),
+             "it is kept after the last application");
+  PASS(added.pinned && [[Memory.store objectForKey:@"applications"] count] == 3,
+       "and saved at once");
+  PASS([[dock valueForKey:@"_arriving"] containsObject:added],
+       "its icon is not drawn before it has arrived");
+  [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
+  NSRect cell = NSRectFromString([[[dock protocolTiles]
+      objectAtIndex:[Tiles(dock) indexOfObjectIdenticalTo:added]] objectForKey:@"frame"]);
+  NSRect place = [[places objectForKey:gamma] rectValue];
+  PASS(fabs(NSMidX(place) - NSMidX(cell)) < 2 && NSWidth(place) > NSWidth(cell) / 2,
+       "it arrives where its tile is once the Dock has made room (%s in %s)",
+       [NSStringFromRect(place) UTF8String], [NSStringFromRect(cell) UTF8String]);
+  [dock applicationsDidArrive:@[ gamma ]];
+  PASS([[dock valueForKey:@"_arriving"] count] == 0, "then it is drawn");
+  [dock noteLaunchOf:@"Delta" path:delta pid:(int)getppid()];
+  places = [dock keepApplications:@[ delta ]];
+  PASS(TileNamed(dock, @"Delta").pinned && [places count] == 1 &&
+           [[dock valueForKey:@"_arriving"] count] == 0,
+       "a running application keeps the tile it has, which stays drawn");
+  END_SET("S-DOCK-086 Add to Dock")
+
   START_SET("S-DOCK-039 folders dropped on the Dock")
   dock = MakeDock(@{
     @"applications" : @{ @"0" : Entry(@"Alpha", alpha), @"1" : Entry(@"Beta", beta) },

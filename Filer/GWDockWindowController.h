@@ -59,4 +59,14 @@
 /* The Trash tile in screen coordinates, or NSZeroRect when it is
  * not on screen (S-OPS-409). */
 - (NSRect)trashScreenFrame;
+
+/* (S-DOCK-086) The ones of paths that Add to Dock would keep: applications
+ * not kept yet, or none when something else is among paths. */
+- (NSArray *)applicationsToKeepAmong:(NSArray *)paths;
+/* Keeps them after the last application.  The answer is where each one's
+ * icon will be (NSValue, screen coordinates, by path), empty when the Dock
+ * is not on screen.  The tiles in it that are new open their room but show
+ * no icon until -applicationsDidArrive:. */
+- (NSDictionary *)keepApplications:(NSArray *)paths;
+- (void)applicationsDidArrive:(NSArray *)paths;
 @end

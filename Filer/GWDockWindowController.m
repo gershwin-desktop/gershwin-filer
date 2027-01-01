@@ -550,6 +550,8 @@ static BOOL IsPlainFolder(NSString *path)
   NSPoint _labelPointer;
   /* Tiles growing in, to when they were added (S-DOCK-044). */
   NSMapTable *_growing;
+  /* New tiles whose icon is still on its way to them (S-DOCK-086). */
+  NSMutableSet *_arriving;
   NSArray *_dropQuestion;
   NSDragOperation _dropAnswer;
 }
@@ -567,6 +569,7 @@ static BOOL IsPlainFolder(NSString *path)
   }
   _tiles = [NSMutableArray array];
   _growing = [NSMapTable strongToStrongObjectsMapTable];
+  _arriving = [[NSMutableSet alloc] init];
   _restFrames = [NSMutableArray array];
   _frames = [NSMutableArray array];
   _edge = GWScreenEdgeBottom;
@@ -2900,7 +2903,7 @@ static BOOL IsPlainFolder(NSString *path)
   for (NSUInteger i = 0; i < [_tiles count] && i < [_frames count]; i++) {
     GWDockTile *tile = [_tiles objectAtIndex:i];
     NSRect cell = [[_frames objectAtIndex:i] rectValue];
-    if (!NSIntersectsRect(cell, dirty)) {
+    if (!NSIntersectsRect(cell, dirty) || [_arriving containsObject:tile]) {
       continue;
     }
     if (tile == _pressed && !_dragging) {
@@ -4538,27 +4541,9 @@ static NSDragOperation DiscardOperation(id<NSDraggingInfo> info)
 - (void)keepPaths:(NSArray *)paths atAlong:(CGFloat)along
 {
   for (NSString *path in paths) {
-    BOOL application = IsLaunchable(path);
-    NSString *name = [[GWLauncher desktopEntryOfFile:path] name]
-                         ?: [[path lastPathComponent] stringByDeletingPathExtension];
-    GWDockTile *tile = nil;
-    if (application) {
-      tile = [self applicationTileFor:name path:path];
-    }
-    else {
-      for (GWDockTile *each in _tiles) {
-        if (each.kind == GWDockTileFolder && [each.path isEqualToString:path]) {
-          tile = each;
-        }
-      }
-    }
+    GWDockTile *tile = [self tileKeeping:path];
     if (tile == nil) {
-      tile = [[GWDockTile alloc] initWithKind:application ? GWDockTileApplication : GWDockTileFolder
-                                         name:application ? name : [path lastPathComponent]
-                                         path:path];
-      [self loadImageOf:tile];
-      NSUInteger index = application ? [self applicationSectionEnd] : [self folderSectionEnd];
-      [_tiles insertObject:tile atIndex:index];
+      tile = [self insertTileKeeping:path];
       [self growIn:tile];
       [self layOut];
     }
@@ -4566,6 +4551,124 @@ static NSDragOperation DiscardOperation(id<NSDraggingInfo> info)
     [self moveTile:tile toAlong:along];
   }
   [self saveConfiguration];
+}
+
+static NSString *ApplicationNameOf(NSString *path)
+{
+  return [[GWLauncher desktopEntryOfFile:path] name]
+             ?: [[path lastPathComponent] stringByDeletingPathExtension];
+}
+
+/* The tile path has already, kept or only running. */
+- (GWDockTile *)tileKeeping:(NSString *)path
+{
+  if (IsLaunchable(path)) {
+    return [self applicationTileFor:ApplicationNameOf(path) path:path];
+  }
+  for (GWDockTile *tile in _tiles) {
+    if (tile.kind == GWDockTileFolder && [tile.path isEqualToString:path]) {
+      return tile;
+    }
+  }
+  return nil;
+}
+
+/* A new tile at the end of its section. */
+- (GWDockTile *)insertTileKeeping:(NSString *)path
+{
+  BOOL application = IsLaunchable(path);
+  GWDockTile *tile = [[GWDockTile alloc]
+      initWithKind:application ? GWDockTileApplication : GWDockTileFolder
+              name:application ? ApplicationNameOf(path) : [path lastPathComponent]
+              path:path];
+  [self loadImageOf:tile];
+  [_tiles insertObject:tile
+               atIndex:application ? [self applicationSectionEnd] : [self folderSectionEnd]];
+  return tile;
+}
+
+#pragma mark - Add to Dock (S-DOCK-086)
+
+- (NSArray *)applicationsToKeepAmong:(NSArray *)paths
+{
+  NSString *own = [[[NSBundle mainBundle] bundlePath] stringByResolvingSymlinksInPath];
+  NSMutableArray *found = [NSMutableArray array];
+  for (NSString *path in paths) {
+    if (!IsLaunchable(path)) {
+      return @[];
+    }
+    /* Filer's own tile is always there. */
+    if (![self tileKeeping:path].pinned &&
+        ![[path stringByResolvingSymlinksInPath] isEqualToString:own]) {
+      [found addObject:path];
+    }
+  }
+  return found;
+}
+
+- (NSDictionary *)keepApplications:(NSArray *)paths
+{
+  BOOL visible = !_hidden && [[self window] isVisible];
+  NSMutableDictionary *tiles = [NSMutableDictionary dictionary];
+  NSMutableArray *added = [NSMutableArray array];
+  for (NSString *path in [self applicationsToKeepAmong:paths]) {
+    GWDockTile *tile = [self tileKeeping:path];
+    if (tile == nil) {
+      tile = [self insertTileKeeping:path];
+      [added addObject:tile];
+    }
+    tile.pinned = YES;
+    [tiles setObject:tile forKey:path];
+  }
+  [self saveConfiguration];
+  /* Measured with every tile at its full place, before the new ones start
+   * to grow into it. */
+  [self tilesChanged];
+  NSMutableDictionary *places = [NSMutableDictionary dictionary];
+  for (NSString *path in visible ? [tiles allKeys] : @[]) {
+    [places setObject:[NSValue valueWithRect:[self screenFrameOfIconOf:[tiles objectForKey:path]]]
+               forKey:path];
+  }
+  for (GWDockTile *tile in added) {
+    if (visible) {
+      [_arriving addObject:tile];
+    }
+    [self growIn:tile];
+  }
+  [self layOut];
+  return places;
+}
+
+- (void)applicationsDidArrive:(NSArray *)paths
+{
+  for (NSString *path in paths) {
+    GWDockTile *tile = [self tileKeeping:path];
+    if (tile != nil) {
+      [_arriving removeObject:tile];
+    }
+  }
+  [_view setNeedsDisplay:YES];
+  [self touch];
+}
+
+/* Where the whole picture of the tile's icon, its clear margins included,
+ * is on the screen at rest: a picture put there covers the icon drawn. */
+- (NSRect)screenFrameOfIconOf:(GWDockTile *)tile
+{
+  NSUInteger index = [_tiles indexOfObjectIdenticalTo:tile];
+  NSRect icon = [self iconRectInCell:[[_restFrames objectAtIndex:index] rectValue]];
+  if (_composited && [self style] == 2 && _edge == GWScreenEdgeBottom) {
+    icon = NSOffsetRect(icon, 0, ShelfLift);
+  }
+  NSRect part = tile.artFraction;
+  NSRect from = [tile artRectForPixels:GWDockIconPixels(NSWidth(icon), [self scale])];
+  NSRect art = GWDockArtRect(from.size, icon);
+  if (!NSIsEmptyRect(part)) {
+    NSSize whole = NSMakeSize(NSWidth(art) / NSWidth(part), NSHeight(art) / NSHeight(part));
+    art = NSMakeRect(NSMinX(art) - NSMinX(part) * whole.width,
+                     NSMinY(art) - NSMinY(part) * whole.height, whole.width, whole.height);
+  }
+  return [self screenRectForViewRect:art];
 }
 
 #pragma mark - Live miniatures

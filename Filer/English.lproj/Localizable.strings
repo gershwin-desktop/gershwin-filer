@@ -27,6 +27,10 @@ add comments above this one
 /* Comment: button */
 "Make Alias" = "Make Alias";
 
+/* File: GWAppDelegate.m */
+/* Comment: menu item */
+"Add to Dock" = "Add to Dock";
+
 /* File: GWCommandTable.m:162 */
 /* Comment: menu item */
 /* File: GWOperations.m:454 */

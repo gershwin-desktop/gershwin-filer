@@ -6,6 +6,7 @@
 #import "GWDesktopWindowController.h"
 #import "GWAlert.h"
 #import "GWAliasCommands.h"
+#import "GWAppDelegate.h"
 #import "GWClassicOpen.h"
 #import "GWCommandTable.h"
 #import "GWDesktopArea.h"
@@ -742,8 +743,8 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
     GWItem *first = [files firstObject];
     NSMutableArray *list = [NSMutableArray arrayWithArray:@[
       @"File > Open", @"Open With", @"File > Open in Terminal", @"-", @"File > Move to Trash", @"-",
-      @"File > Get Info", @"File > Duplicate", @"File > Make Alias", @"File > Look Inside", @"-",
-      @"Edit > Copy", @"Edit > Cut", @"-", @"File > Label"
+      @"File > Get Info", @"File > Duplicate", @"File > Make Alias", @"Add to Dock",
+      @"File > Look Inside", @"-", @"Edit > Copy", @"Edit > Cut", @"-", @"File > Label"
     ]];
     [list replaceObjectsInRange:NSMakeRange([list indexOfObject:@"File > Duplicate"], 0)
            withObjectsFromArray:[[self selectedDisks] count] == 0
@@ -778,6 +779,14 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
           [GWOpenWith menuItemForPaths:[[self selectedFiles] valueForKey:@"path"]];
       if (openWith != nil) {
         [menu addItem:openWith];
+      }
+      continue;
+    }
+    if ([path isEqualToString:@"Add to Dock"]) {
+      NSMenuItem *add = [(GWAppDelegate *)[NSApp delegate]
+          addToDockItemForPaths:[[self selectedFiles] valueForKey:@"path"]];
+      if (add != nil) {
+        [menu addItem:add];
       }
       continue;
     }

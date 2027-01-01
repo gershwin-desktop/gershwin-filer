@@ -103,6 +103,25 @@ int main(void)
   PASS(!desktop.toldFlying, "with reduced motion nothing is hidden")
   END_SET("no flight")
 
+  START_SET("S-DOCK-086 copies with no flight")
+  {
+    __block NSUInteger landed = 0;
+    NSDictionary *target = @{ @"/d" : [NSValue valueWithRect:NSMakeRect(500, 0, 48, 48)] };
+    void (^land)(void) = ^{
+      landed++;
+    };
+    desktop.toldFlying = NO;
+    [GWTrashFlight flyCopiesToRects:target fromSources:@[ desktop ] landed:land];
+    PASS(landed == 1 && !desktop.toldFlying,
+         "with reduced motion the copies are there at once, and no icon is hidden")
+    reducedMotion = NO;
+    [GWTrashFlight flyCopiesToRects:target fromSources:@[ key ] landed:land];
+    PASS(landed == 2, "so are they when no view shows the item")
+    [GWTrashFlight flyCopiesToRects:@{} fromSources:@[ desktop ] landed:land];
+    PASS(landed == 3, "and when there is no place to fly to")
+  }
+  END_SET("S-DOCK-086 copies with no flight")
+
   START_SET("S-PLAT-206 the icon's place in the overlay")
   {
     NSRect shape, drawn;

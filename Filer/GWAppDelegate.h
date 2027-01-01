@@ -28,5 +28,8 @@
 
 /* Opens a folder as a double click would, or in a new browsing window. */
 - (GWViewerWindowController *)openFolderAtPath:(NSString *)path newBrowser:(BOOL)newBrowser;
+/* The context menu's Add to Dock for paths; nil unless all are applications
+ * and the Dock does not keep them all yet (S-DOCK-086). */
+- (NSMenuItem *)addToDockItemForPaths:(NSArray *)paths;
 - (BOOL)validateMenuItem:(NSMenuItem *)item;
 @end

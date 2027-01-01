@@ -799,7 +799,7 @@ static void GWTakeOffForReplacement(GWViewerWindowController *viewer)
 
 /* The key window first, then the other windows, then the Desktop
  * (S-OPS-409). */
-- (void)operationsDidStartTrashingPaths:(NSArray *)paths
+- (NSArray *)flightSources
 {
   NSMutableArray *windows = [NSMutableArray array];
   for (GWViewerWindowController *viewer in _viewers) {
@@ -817,7 +817,38 @@ static void GWTakeOffForReplacement(GWViewerWindowController *viewer)
   for (id window in windows) {
     [sources addObject:GWTrashFlightSourceForWindow(window)];
   }
-  [GWTrashFlight flyPaths:paths fromSources:sources toRect:[_dock trashScreenFrame]];
+  return sources;
+}
+
+- (void)operationsDidStartTrashingPaths:(NSArray *)paths
+{
+  [GWTrashFlight flyPaths:paths fromSources:[self flightSources] toRect:[_dock trashScreenFrame]];
+}
+
+#pragma mark - Add to Dock (S-DOCK-086)
+
+- (NSMenuItem *)addToDockItemForPaths:(NSArray *)paths
+{
+  if ([[_dock applicationsToKeepAmong:paths] count] == 0) {
+    return nil;
+  }
+  NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:GWLocalized(@"Add to Dock", @"menu item")
+                                                action:@selector(addToDock:)
+                                         keyEquivalent:@""];
+  [item setTarget:self];
+  [item setRepresentedObject:paths];
+  return item;
+}
+
+- (void)addToDock:(NSMenuItem *)sender
+{
+  NSDictionary *places = [_dock keepApplications:[sender representedObject]];
+  GWDockWindowController *dock = _dock;
+  [GWTrashFlight flyCopiesToRects:places
+                      fromSources:[self flightSources]
+                           landed:^{
+                             [dock applicationsDidArrive:[places allKeys]];
+                           }];
 }
 
 #pragma mark - Look Inside and preferences (S-LOOK-001, S-PREF-001)
@@ -1084,8 +1115,8 @@ static void GWTakeOffForReplacement(GWViewerWindowController *viewer)
                        : GWLocalized(@"Hide Hidden Files", @"menu item")];
     return YES;
   }
-  /* Tools and Help need nothing in front. */
-  if (sel_isEqual(action, @selector(runCommand:)) ||
+  /* Tools and Help need nothing in front; Add to Dock names its items. */
+  if (sel_isEqual(action, @selector(addToDock:)) || sel_isEqual(action, @selector(runCommand:)) ||
       sel_isEqual(action, @selector(showFilerHelp:)) ||
       sel_isEqual(action, @selector(openHelpLink:))) {
     return YES;
