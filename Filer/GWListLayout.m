@@ -14,6 +14,11 @@
 #import <GWCore/GWStallGuard.h>
 
 static const CGFloat DragThreshold = 3;
+/* A column's right edge is grabbed this far to either side, so a header
+ * divider is as easy to hit as in the table it mimics. */
+static const CGFloat EdgeGrab = 3;
+/* A column narrower than this cannot show its title and a first character. */
+static const CGFloat MinColumnWidth = 40;
 static const CGFloat CellPad = 4;
 /* Each level of an expanded folder moves the name column's content right
  * by one indent; the triangle sits left of the icon (S-VIEW-124). */
@@ -113,6 +118,8 @@ static BOOL IsDateColumn(NSString *column)
 - (NSFont *)rowFont;
 - (void)drawHeaderInView:(NSView *)header dirty:(NSRect)dirty;
 - (void)headerMouseDown:(NSEvent *)event inView:(NSView *)header;
+- (void)addColumnEdgeCursorRectsToHeader:(NSView *)header;
+- (void)dragEdgeOfColumn:(NSString *)column event:(NSEvent *)event inHeader:(NSView *)header;
 @end
 
 /* The column titles live in the scroll view's header, so the vertical
@@ -143,6 +150,11 @@ static BOOL IsDateColumn(NSString *column)
 - (void)mouseDown:(NSEvent *)event
 {
   [_list headerMouseDown:event inView:self];
+}
+
+- (void)resetCursorRects
+{
+  [_list addColumnEdgeCursorRectsToHeader:self];
 }
 
 @end
@@ -581,7 +593,7 @@ static BOOL ItemsAreSorted(NSArray *items, GWSortKey key, BOOL natural)
 - (CGFloat)storedWidthOf:(NSString *)name
 {
   NSNumber *width = [[self settingsOf:name] objectForKey:@"width"];
-  return width != nil ? MAX(40, [width doubleValue])
+  return width != nil ? MAX(MinColumnWidth, [width doubleValue])
                       : [[ColumnRow(name) objectAtIndex:2] doubleValue];
 }
 
@@ -2089,8 +2101,68 @@ static NSString *CellTextFromFile(NSString *path, NSString * (^read)(void))
   [_collection pressAt:point clickCount:[event clickCount] modifiers:[event modifierFlags]];
 }
 
+- (void)setWidth:(CGFloat)width ofColumn:(NSString *)name
+{
+  NSMutableDictionary *settings =
+      [[self settingsOf:name] mutableCopy] ?: [NSMutableDictionary dictionary];
+  [settings setObject:@(MAX(MinColumnWidth, floor(width))) forKey:@"width"];
+  NSMutableDictionary *columns = [_columns mutableCopy];
+  [columns setObject:settings forKey:name];
+  _columns = [columns copy];
+  /* The text of the cells is cut to the new width, so the rows are made again. */
+  [self forgetRecords];
+  [self sizeToRows];
+  [self setNeedsDisplay:YES];
+  [_header setNeedsDisplay:YES];
+  [[self window] invalidateCursorRectsForView:_header];
+}
+
+- (NSString *)columnWithEdgeAtX:(CGFloat)x
+{
+  for (NSString *column in _shownColumns) {
+    CGFloat edge = [self xOfColumn:column] + [self widthOf:column];
+    if (fabs(x - edge) <= EdgeGrab) {
+      return column;
+    }
+  }
+  return nil;
+}
+
+- (void)addColumnEdgeCursorRectsToHeader:(NSView *)header
+{
+  for (NSString *column in _shownColumns) {
+    CGFloat edge = [self xOfColumn:column] + [self widthOf:column];
+    NSRect grab = NSMakeRect(edge - EdgeGrab, 0, 2 * EdgeGrab, HeaderHeight);
+    [header addCursorRect:NSIntersectionRect(grab, [header bounds])
+                   cursor:[NSCursor resizeLeftRightCursor]];
+  }
+}
+
+/* The width follows the pointer until the button is released, the column's
+ * left edge staying where it is, as the Finder's list does. */
+- (void)dragEdgeOfColumn:(NSString *)column event:(NSEvent *)event inHeader:(NSView *)header
+{
+  CGFloat startX = [header convertPoint:[event locationInWindow] fromView:nil].x;
+  CGFloat startWidth = [self widthOf:column];
+  NSEvent *next;
+  do {
+    next = [[self window] nextEventMatchingMask:NSLeftMouseDraggedMask | NSLeftMouseUpMask];
+    CGFloat x = [header convertPoint:[next locationInWindow] fromView:nil].x;
+    [self setWidth:startWidth + x - startX ofColumn:column];
+  } while ([next type] != NSLeftMouseUp);
+  if ([_delegate respondsToSelector:@selector(listLayoutDidChangeColumnWidths:)]) {
+    [_delegate listLayoutDidChangeColumnWidths:self];
+  }
+}
+
 - (void)headerMouseDown:(NSEvent *)event inView:(NSView *)header
 {
+  CGFloat pressX = [header convertPoint:[event locationInWindow] fromView:nil].x;
+  NSString *edge = [self columnWithEdgeAtX:pressX];
+  if (edge != nil) {
+    [self dragEdgeOfColumn:edge event:event inHeader:header];
+    return;
+  }
   /* The sort happens on click, not on press (S-VIEW-106). */
   NSEvent *up = [[self window] nextEventMatchingMask:NSLeftMouseUpMask];
   NSString *column = [self columnAtX:[header convertPoint:[event locationInWindow] fromView:nil].x];

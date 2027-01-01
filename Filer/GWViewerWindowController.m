@@ -2075,6 +2075,17 @@ static BOOL ItemFlowBuiltIn(void)
   [self touch];
 }
 
+- (void)listLayoutDidChangeColumnWidths:(GWListLayout *)list
+{
+  /* The sort column is kept as it is; only the widths in the columns change. */
+  if ([_state storeListSortColumn:list.sortColumn
+                          columns:[list effectiveColumns]
+                   whileSearching:[_search isActive]]) {
+    [self updateChrome];
+  }
+  [self touch];
+}
+
 - (void)listLayoutDidChangeRows:(GWListLayout *)list
 {
   [self refreshFolderSizes];

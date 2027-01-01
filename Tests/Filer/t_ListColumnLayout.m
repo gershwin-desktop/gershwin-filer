@@ -25,6 +25,7 @@
 @interface GWListLayout (Testing)
 - (CGFloat)rowHeight;
 - (CGFloat)widthOf:(NSString *)name;
+- (CGFloat)xOfColumn:(NSString *)name;
 - (BOOL)ascendingOf:(NSString *)name;
 @end
 
@@ -740,6 +741,24 @@ int main(void)
   [columns reloadItems];
   CheckAccessibleItems(columns, three, "column view");
   END_SET("S-SHELL-420 every item in sight can be addressed alone")
+
+  START_SET("S-VIEW-202 dragging a column's right edge sets its width")
+  list = ListOf(@[]);
+  [list reloadItems];
+  CGFloat sizeEdge = [list xOfColumn:@"size"] + [list widthOf:@"size"];
+  PASS_EQUAL([list columnWithEdgeAtX:sizeEdge - 1], @"size",
+             "a point at the right edge of Size belongs to Size");
+  PASS_EQUAL([list columnWithEdgeAtX:sizeEdge + 1], @"size",
+             "a point just right of the edge still grabs it");
+  PASS([list columnWithEdgeAtX:sizeEdge - 12] == nil,
+       "a point well inside the column grabs no edge");
+  [list setWidth:150 ofColumn:@"size"];
+  PASS([list widthOf:@"size"] == 150, "a dragged width is the width shown");
+  PASS([[[[list effectiveColumns] objectForKey:@"size"] objectForKey:@"width"] doubleValue] == 150,
+       "and is stored with the folder's columns");
+  [list setWidth:5 ofColumn:@"size"];
+  PASS([list widthOf:@"size"] == 40, "a column is never narrower than 40 points");
+  END_SET("S-VIEW-202 dragging a column's right edge sets its width")
 
   [files removeItemAtPath:root error:NULL];
   [pool release];
