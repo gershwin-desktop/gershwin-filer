@@ -352,6 +352,13 @@ typedef unsigned long nfds_t;
 #define _SC_OPEN_MAX 1
 #define sysconf(name) (_getmaxstdio())
 
+#pragma mark - Pattern matching
+
+/* Windows has no fnmatch(3); the glob rules of the POSIX call are in
+ * GWPosix.m.  No flags are implemented, so any flag stops the program. */
+#define FNM_NOMATCH 1
+int fnmatch(const char *pattern, const char *string, int flags);
+
 #pragma mark - Time
 
 /* The thread library's own is not linked. */

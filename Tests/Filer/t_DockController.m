@@ -144,7 +144,12 @@ static id MemoryStandardDefaults(id self, SEL _cmd)
 static void UseMemoryDefaults(void)
 {
   Memory = [[MemoryDefaults alloc] init];
-  Memory.global = [[NSUserDefaults standardUserDefaults] persistentDomainForName:NSGlobalDomain];
+  /* The machine's display scale is not part of the test: the Dock's points
+   * are pixels only at a scale of 1, as on the CI machines, which set none. */
+  NSMutableDictionary *global =
+      [[[NSUserDefaults standardUserDefaults] persistentDomainForName:NSGlobalDomain] mutableCopy];
+  [global removeObjectForKey:@"GSScaleFactor"];
+  Memory.global = global;
   Method method = class_getClassMethod([NSUserDefaults class], @selector(standardUserDefaults));
   method_setImplementation(method, (IMP)MemoryStandardDefaults);
 }
@@ -1091,7 +1096,20 @@ int main(void)
   END_SET("S-DOCK-022 Q-B-0166 the launch process is recorded only when none is known")
 
   START_SET("S-DOCK-022 a launch bounces from the request on, whoever asked")
-  NSTask *started = [NSTask launchedTaskWithLaunchPath:@"/bin/sleep" arguments:@[ @"30" ]];
+  /* The launch notice counts only for a program on this display, and the
+   * task takes its environment from a snapshot that can predate the
+   * display the test is on, so the task is given the current one. */
+  NSMutableDictionary *taskEnvironment =
+      [[[[NSProcessInfo processInfo] environment] mutableCopy] autorelease];
+  if (getenv("DISPLAY") != NULL) {
+    [taskEnvironment setObject:[NSString stringWithUTF8String:getenv("DISPLAY")] forKey:@"DISPLAY"];
+  }
+  NSTask *started = [[NSTask alloc] init];
+  started.launchPath = @"/bin/sleep";
+  started.arguments = @[ @"30" ];
+  started.environment = taskEnvironment;
+  [started launch];
+  [started autorelease];
   dock = MakeDock(@{});
   NSDictionary *launch =
       [@{ @"NSApplicationName" : @"Gamma", @"NSApplicationPath" : gamma } retain];

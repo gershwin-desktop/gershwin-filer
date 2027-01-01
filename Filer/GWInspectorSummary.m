@@ -14,16 +14,6 @@ static const CGFloat WindowWidth = 360;
 static const CGFloat Margin = 12;
 static const CGFloat RowGap = 6;
 
-NSImage *GWSummaryPicture(NSArray *paths)
-{
-  /* Several items wear the theme's stack of documents, as in the old
-   * application; the toolkit has no picture of its own for many files. */
-  if ([paths count] > 1) {
-    return [NSImage imageNamed:NSImageNameMultipleDocuments];
-  }
-  return [[NSWorkspace sharedWorkspace] iconForFile:[paths firstObject]];
-}
-
 @implementation GWInspectorSummary {
   NSArray *_infos; /* nil until the items have been read */
   GWSizeCounter *_counter;

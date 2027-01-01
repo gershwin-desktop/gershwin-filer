@@ -13,6 +13,110 @@
 #undef read
 #undef write
 
+#pragma mark - Pattern matching
+
+/* The glob rules of fnmatch(3) without flags: *, ?, bracket classes with
+ * ranges and negation, and backslash escapes. */
+static const char *MatchBracket(const char *p, unsigned char c, int *matched)
+{
+  int negate = 0;
+  int found = 0;
+  int first = 1;
+  if (*p == '!' || *p == '^') {
+    negate = 1;
+    p++;
+  }
+  while (*p != '\0' && (*p != ']' || first)) {
+    first = 0;
+    unsigned char low = (unsigned char)*p;
+    if (low == '\\' && p[1] != '\0') {
+      p++;
+      low = (unsigned char)*p;
+    }
+    p++;
+    unsigned char high = low;
+    if (*p == '-' && p[1] != '\0' && p[1] != ']') {
+      p++;
+      high = (unsigned char)*p;
+      if (high == '\\' && p[1] != '\0') {
+        p++;
+        high = (unsigned char)*p;
+      }
+      p++;
+    }
+    if (c >= low && c <= high) {
+      found = 1;
+    }
+  }
+  if (*p != ']') {
+    return NULL;
+  }
+  *matched = (found != 0) != (negate != 0);
+  return p + 1;
+}
+
+static int MatchHere(const char *p, const char *s)
+{
+  while (*p != '\0') {
+    if (*p == '*') {
+      while (*p == '*') {
+        p++;
+      }
+      if (*p == '\0') {
+        return 0;
+      }
+      for (const char *t = s;; t++) {
+        if (MatchHere(p, t) == 0) {
+          return 0;
+        }
+        if (*t == '\0') {
+          break;
+        }
+      }
+      return FNM_NOMATCH;
+    }
+    if (*s == '\0') {
+      return FNM_NOMATCH;
+    }
+    if (*p == '?') {
+      p++;
+      s++;
+      continue;
+    }
+    if (*p == '[') {
+      int matched = 0;
+      const char *next = MatchBracket(p + 1, (unsigned char)*s, &matched);
+      if (next != NULL) {
+        if (!matched) {
+          return FNM_NOMATCH;
+        }
+        p = next;
+        s++;
+        continue;
+      }
+      /* An unterminated bracket is a literal, as in the C library. */
+    }
+    if (*p == '\\' && p[1] != '\0') {
+      p++;
+    }
+    if (*p != *s) {
+      return FNM_NOMATCH;
+    }
+    p++;
+    s++;
+  }
+  return *s == '\0' ? 0 : FNM_NOMATCH;
+}
+
+int fnmatch(const char *pattern, const char *string, int flags)
+{
+  if (flags != 0) {
+    /* Failing here is better than matching differently from the caller's intent. */
+    abort();
+  }
+  return MatchHere(pattern, string);
+}
+
 #pragma mark - Errors and paths
 
 static int ErrnoOf(DWORD error)

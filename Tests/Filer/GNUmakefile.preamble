@@ -97,7 +97,7 @@ t_DockStack_OBJC_FILES += GWDockStack.m GWDragEscape.m GWOpenAnimation.m
 # as it is, with ARC like the application, with the progress window's model
 # it reports to.
 t_ImageWriteOperation_OBJC_FILES += GWImageWriteOperation.m \
-  GWOperationsProgress.m GWOperationsQuestion.m
+  GWOperationsProgress.m GWSummaryPicture.m GWOperationsQuestion.m
 ../../Filer/GWImageWriteOperation.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWOperationsProgress.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWOperationsQuestion.m_FILE_FLAGS += -fobjc-arc
@@ -105,11 +105,11 @@ t_ImageWriteOperation_OBJC_FILES += GWImageWriteOperation.m \
 # (S-OPS-009, S-DESK-049, S-ISO-101) Every message is the toolkit's alert:
 # the operations' questions and the disk choice are built in as they are.
 t_Alerts_OBJC_FILES += GWOperationsQuestion.m GWLauncher.m GWStationery.m GWTerminalChoice.m \
-  GWExternalTool.m GWOpenQueue.m GWImageWriteOperation.m GWOperationsProgress.m
+  GWExternalTool.m GWOpenQueue.m GWImageWriteOperation.m GWOperationsProgress.m GWSummaryPicture.m
 
 # (S-VIEW-002 to S-VIEW-065) The icon view and the Arrange Logically glue are
 # built in as they are, with ARC like the application.
-t_IconLayout_OBJC_FILES += GWIconLayout.m GWArrangeLogically.m \
+t_IconLayout_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m GWArrangeLogically.m \
   Support/IconLayoutStubs.m
 ../../Filer/GWIconLayout.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWArrangeLogically.m_FILE_FLAGS += -fobjc-arc
@@ -117,15 +117,15 @@ Support/IconLayoutStubs.m_FILE_FLAGS += -fobjc-arc
 
 # (S-VIEW-370, S-VIEW-371) One relayout per resize step, and a redraw or hit
 # test that looks only at the items near it, in the icon view of a big folder.
-t_IconLayoutScale_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+t_IconLayoutScale_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-VIEW-421 to S-VIEW-425) The icon view holds, measures, asks for and
 # paints only what is near its viewport, whatever the size of the folder.
-t_IconLayoutVirtual_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+t_IconLayoutVirtual_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-VIEW-382) The icon view in a scroll view that hides its scrollers, at
 # the sizes where the vertical scroller comes and goes.
-t_ScrollerThreshold_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+t_ScrollerThreshold_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-EXT-010, S-EXT-012, S-EXT-027) The extension manager is built in as it
 # is, with ARC like the application, with the rules it calls.
@@ -162,7 +162,7 @@ t_RenameFieldEditor_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GW
 # The shim holds it, built with ARC like the application.
 # The panels are replaced by a stand-in that records what was asked.
 t_OperationWords_OBJC_FILES += Support/OperationWordsShim.m Support/OperationWordsStubs.m \
-  GWOperationsProgress.m GWLowDiskWarning.m
+  GWOperationsProgress.m GWSummaryPicture.m GWLowDiskWarning.m
 Support/OperationWordsShim.m_FILE_FLAGS += -fobjc-arc
 Support/OperationWordsStubs.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWOperationsProgress.m_FILE_FLAGS += -fobjc-arc
@@ -175,7 +175,7 @@ t_TrashContents_OBJC_FILES += GWTrashContents.m
 # (S-OPS-112, S-OPS-113) The end of an operation is reported by the same
 # controller, with the same stand-ins as the words above.
 t_OperationAlerts_OBJC_FILES += Support/OperationWordsShim.m Support/OperationWordsStubs.m \
-  GWOperationsProgress.m GWLowDiskWarning.m
+  GWOperationsProgress.m GWSummaryPicture.m GWLowDiskWarning.m
 
 # (S-INSP-005, Q-A-0085) The Info window controller is built in as it is, with
 # ARC like the application, with the sources it names; the question panels
@@ -184,7 +184,7 @@ t_InfoWindowSections_OBJC_FILES += Support/InfoWindowShim.m Support/OperationWor
   Support/OperationWordsStubs.m Support/InfoWindowStubs.m \
   GWInteractionRules.m GWInspectorViews.m GWNativeImage.m GWOpenWith.m \
   GWDiskRename.m GWCustomIcons.m \
-  GWOperationsProgress.m GWLowDiskWarning.m
+  GWOperationsProgress.m GWSummaryPicture.m GWLowDiskWarning.m
 Support/InfoWindowShim.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWInspectorViews.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWOpenWith.m_FILE_FLAGS += -fobjc-arc
@@ -197,7 +197,7 @@ t_InfoSummary_OBJC_FILES += Support/InfoSummaryShim.m Support/OperationWordsShim
   Support/OperationWordsStubs.m Support/InfoWindowStubs.m \
   GWInteractionRules.m GWInspectorViews.m GWNativeImage.m \
   GWOpenWith.m GWDiskRename.m GWCustomIcons.m \
-  GWOperationsProgress.m GWLowDiskWarning.m
+  GWOperationsProgress.m GWSummaryPicture.m GWLowDiskWarning.m
 Support/InfoSummaryShim.m_FILE_FLAGS += -fobjc-arc
 
 # (S-INSP-302, S-INSP-303) The Info window owner is built in as it is, with
@@ -207,7 +207,7 @@ t_InfoWindowFollow_OBJC_FILES += Support/InspectorOwnerShim.m Support/InfoWindow
   Support/OperationWordsShim.m Support/OperationWordsStubs.m Support/InfoWindowStubs.m \
   GWInspectorSummary.m GWInteractionRules.m \
   GWInspectorViews.m GWNativeImage.m GWOpenWith.m GWDiskRename.m \
-  GWCustomIcons.m GWOperationsProgress.m \
+  GWCustomIcons.m GWOperationsProgress.m GWSummaryPicture.m \
   GWLowDiskWarning.m
 Support/InspectorOwnerShim.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWInspectorSummary.m_FILE_FLAGS += -fobjc-arc
@@ -216,7 +216,7 @@ Support/InspectorOwnerShim.m_FILE_FLAGS += -fobjc-arc
 # as they are, with ARC like the application, with the icon view for the
 # pictures they draw and the stand-ins of Support/IconLayoutStubs.m.
 t_ListColumnLayout_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
-  GWIconLayout.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 ../../Filer/GWListLayout.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWColumnLayout.m_FILE_FLAGS += -fobjc-arc
 
@@ -285,7 +285,7 @@ t_ToolReaping_OBJC_FILES += GWExternalTool.m
 # is, with ARC like the application, with the stand-ins of
 # Support/IconLayoutStubs.m.
 t_SearchResults_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
-  GWIconLayout.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-CORE-094) The spring-loader's folder test is built in as it is, with ARC
 # like the application; a stand-in supplies the operations layer's package
@@ -319,7 +319,7 @@ t_ThumbnailAudio_OBJC_FILES += GWThumbnails.m
 # (S-VIEW-005, S-VIEW-025, S-VIEW-050, S-VIEW-212) The icon view, the column
 # view and the command table are built in as they are, with ARC like the
 # application, with the stand-ins of Support/IconLayoutStubs.m.
-t_ViewGaps_OBJC_FILES += GWIconLayout.m GWColumnLayout.m \
+t_ViewGaps_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m GWColumnLayout.m \
   GWCommandTable.m Support/IconLayoutStubs.m
 ../../Filer/GWCommandTable.m_FILE_FLAGS += -fobjc-arc
 
@@ -346,7 +346,7 @@ t_SpringWindows_OBJC_FILES += GWSpringLoader.m \
 # view, with ARC like the application, with the stand-ins of
 # Support/IconLayoutStubs.m.
 t_DesktopHit_OBJC_FILES += GWRenderingCache.m GWDesktopLayout.m GWDesktopBackground.m \
-  GWIconLayout.m GWArrangeLogically.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m GWArrangeLogically.m Support/IconLayoutStubs.m
 ../../Filer/GWDesktopLayout.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWRenderingCache.m_FILE_FLAGS += -fobjc-arc
 ../../Filer/GWDesktopBackground.m_FILE_FLAGS += -fobjc-arc
@@ -357,7 +357,7 @@ t_InfoWindowOpen_OBJC_FILES += Support/InspectorOwnerShim.m Support/InfoWindowSh
   Support/OperationWordsShim.m Support/OperationWordsStubs.m Support/InfoWindowStubs.m \
   GWInspectorSummary.m GWInteractionRules.m \
   GWInspectorViews.m GWNativeImage.m GWOpenWith.m GWDiskRename.m \
-  GWCustomIcons.m GWOperationsProgress.m \
+  GWCustomIcons.m GWOperationsProgress.m GWSummaryPicture.m \
   GWLowDiskWarning.m
 
 # (S-CORE-077, S-CORE-083, S-CORE-084) The start of a rename and the drag
@@ -372,11 +372,13 @@ t_DragSource_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GWLinkArr
 # and list views are built in as they are, with the stand-ins of the search
 # results test.
 t_DragMask_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
-  GWIconLayout.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-OPS-203, S-OPS-204) The Progress window is built in as it is, with ARC
 # like the application, over operations of a queue in a temporary Trash.
-t_ProgressWindow_OBJC_FILES += GWOperationsProgress.m
+t_ProgressWindow_OBJC_FILES += GWOperationsProgress.m GWSummaryPicture.m
+# t_ProgressRules includes GWOperationsProgress.m itself and needs its picture.
+t_ProgressRules_OBJC_FILES += GWSummaryPicture.m
 
 # (S-CORE-105) A pane that is open follows a change made elsewhere; the
 # window is built in as it is, with ARC like the application.
@@ -384,17 +386,17 @@ t_PrefsLive_OBJC_FILES += GWPreferencesWindow.m
 
 # (S-VIEW-025) The icon view's names are laid out and drawn as they are,
 # with the icon view test's stand-ins.
-t_IconLabels_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+t_IconLabels_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-CORE-054) The list view draws its selection as it is, with the
 # stand-ins of the search results test.
 t_InactiveSelection_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
-  GWIconLayout.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-OPS-007a) The same views draw the items of a running operation
 # dimmed, with the same stand-ins.
 t_BusyItemsDimmed_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
-  GWIconLayout.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-SRCH-005) The sidebar's highlight rules are built in as they are, with
 # ARC like the application, with the stand-ins of t_SidebarHighlight.m.
@@ -425,14 +427,14 @@ t_LookInsidePlugIn_OBJC_FILES += GWLookInsidePreview.m \
 # sidebar's hooks are stand-ins of the shim.
 t_NetworkConnect_OBJC_FILES += Support/NetworkCommandsShim.m \
   GWConnectToServerPanel.m GWServerStore.m GWNetworkPictures.m GWVolumePictures.m \
-  GWImageWriteOperation.m GWOperationsProgress.m \
+  GWImageWriteOperation.m GWOperationsProgress.m GWSummaryPicture.m \
   GWOperationsQuestion.m
 Support/NetworkCommandsShim.m_FILE_FLAGS += -fobjc-arc
 
 # (S-ISO-304) The write operation's reader is built in as it is, with the
 # same sources as t_ImageWriteOperation.
 t_ImageWriteStop_OBJC_FILES += GWImageWriteOperation.m \
-  GWOperationsProgress.m GWOperationsQuestion.m
+  GWOperationsProgress.m GWSummaryPicture.m GWOperationsQuestion.m
 
 # (S-EXT-026) The badges are drawn by the extension manager, built in as it
 # is, with ARC like the application, with the rules it calls.
@@ -442,7 +444,7 @@ t_ExtensionBadges_OBJC_FILES += GWExtensionsManager.m \
 # (S-VIEW-040, S-VIEW-206, S-VIEW-320, S-VIEW-343) The icon view, the column
 # view and the top separator are built in as they are, with ARC like the
 # application, with the stand-ins of Support/IconLayoutStubs.m.
-t_ViewAbsent_OBJC_FILES += GWIconLayout.m GWColumnLayout.m \
+t_ViewAbsent_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m GWColumnLayout.m \
   GWTopSeparator.m Support/IconLayoutStubs.m
 ../../Filer/GWTopSeparator.m_FILE_FLAGS += -fobjc-arc
 
@@ -453,7 +455,7 @@ t_PrefsBackground_OBJC_FILES += GWPreferencesWindow.m
 # (S-DESK-036, S-DESK-040) The drag inside the desktop is driven through the
 # desktop layout as in t_DesktopHit.
 t_DesktopDrag_OBJC_FILES += GWRenderingCache.m GWDesktopLayout.m GWDesktopBackground.m \
-  GWIconLayout.m GWArrangeLogically.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m GWArrangeLogically.m Support/IconLayoutStubs.m
 
 # (S-VIEW-021, S-VIEW-353, S-VIEW-357) Pure rules of Clean Up and of the
 # Rewind panel, built in as they are, with ARC like the application.
@@ -463,7 +465,7 @@ t_RewindRules_OBJC_FILES += GWRewindRules.m
 
 # (S-DESK-029) The one colour source: the layout is built in as in t_DesktopHit.
 t_BackgroundColor_OBJC_FILES += GWRenderingCache.m GWDesktopLayout.m GWDesktopBackground.m \
-  GWIconLayout.m GWArrangeLogically.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m GWArrangeLogically.m Support/IconLayoutStubs.m
 # (S-SHELL-361) Renderings kept between starts; t_AppIcon and t_DesktopGrid
 # include the source that keeps them.
 t_RenderingCache_OBJC_FILES += GWRenderingCache.m
@@ -471,7 +473,7 @@ t_AppIcon_OBJC_FILES += GWRenderingCache.m
 t_DesktopGrid_OBJC_FILES += GWRenderingCache.m
 # (S-DESK-054) The picture is read when drawn and let go afterwards.
 t_DesktopPictureLoad_OBJC_FILES += GWRenderingCache.m GWDesktopLayout.m GWDesktopBackground.m \
-  GWIconLayout.m GWArrangeLogically.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m GWArrangeLogically.m Support/IconLayoutStubs.m
 # The Preferences window uses the shared colour conversion.
 t_PreferencesWindow_OBJC_FILES += GWDesktopBackground.m
 t_PrefsLive_OBJC_FILES += GWDesktopBackground.m
@@ -489,7 +491,7 @@ t_LabelColors_OBJC_FILES += GWLabelDot.m
 t_SidebarPlaces_OBJC_FILES += GWSidebar.m
 
 # (Q-A-0169) The grid spacing of the icon view, built in as it is.
-t_GridSpacing_OBJC_FILES += GWIconLayout.m GWArrangeLogically.m \
+t_GridSpacing_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m GWArrangeLogically.m \
   Support/IconLayoutStubs.m
 
 # (Q-C-0084) The status line text, built in as it is, with ARC like the
@@ -528,14 +530,14 @@ t_DockLabel_OBJC_FILES += Support/DockControllerShim.m Support/DockControllerStu
 # (Q-A-0182, Q-A-0211, Q-A-0244, Q-A-0245) The icon, list and column views
 # are built in as they are, with the stand-ins of Support/IconLayoutStubs.m.
 t_QuirkPinsA3_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
-  GWIconLayout.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (Q-A-0285, Q-A-0287) The icon caches empty on a theme change and are bounded; the icon
 # view is built in as for t_ViewGaps, with ARC like the application.
-t_IconCacheTheme_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+t_IconCacheTheme_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-SHELL-116) The program picture of an ELF program, with or without its bit.
-t_ProgramIcon_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+t_ProgramIcon_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-DOCK-023, S-DOCK-057, Q-B-0129, Q-B-0161, Q-B-0163, Q-B-0182) Liveness of a
 # launched application, built in as it is, with ARC like the application.
@@ -556,7 +558,7 @@ include ../../Jpeg.make
 ADDITIONAL_TOOL_LIBS += $(GW_PNG_LIBS) $(GW_JPEG_LIBS)
 
 # (S-VIEW-023, Q-A-0308) The icon view is built in as for t_IconLayout; its ARC flag is set there.
-t_TitleMargin_OBJC_FILES += GWIconLayout.m Support/IconLayoutStubs.m
+t_TitleMargin_OBJC_FILES += GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-VIEW-363) Option goes to the counterpart place of the other domain.
 # The sidebar tests build GWSidebar.m, which asks for it.
@@ -749,11 +751,11 @@ $(foreach t,Alerts OpenQueue Launcher DockController DockLabel ExtensionBadges E
 
 # (S-CORE-035) Thousands of rows in the list and column views.
 t_BulkRows_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
-  GWIconLayout.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-VIEW-128) The virtual list.
 t_ListVirtual_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
-  GWIconLayout.m Support/IconLayoutStubs.m
+  GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-CORE-150, S-CORE-151, S-VIEW-434) What the selection of a big folder
 # costs, through the controller and its stand-ins.
@@ -761,7 +763,7 @@ t_SelectionCost_OBJC_FILES += GWItemCollectionController.m GWDragEmblem.m GWLink
   GWInteractionRules.m Support/ItemCollectionStubs.m
 
 # (S-VIEW-430, S-VIEW-434) What a column of the column view costs.
-t_ColumnCost_OBJC_FILES += GWColumnLayout.m GWIconLayout.m Support/IconLayoutStubs.m
+t_ColumnCost_OBJC_FILES += GWColumnLayout.m GWIconLayout.m GWDragEmblem.m GWLinkArrow.m Support/IconLayoutStubs.m
 
 # (S-PREF-004) Every control of the preferences window takes effect at once.
 t_PrefsImmediate_OBJC_FILES += GWPreferencesWindow.m GWDesktopBackground.m

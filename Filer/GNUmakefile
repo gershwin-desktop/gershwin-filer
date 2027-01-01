@@ -21,7 +21,8 @@ Filer_OBJC_FILES += GWLabelDot.m
 Filer_OBJC_FILES += GWAccessibleItem.m GWLayoutAccessibility.m GWDockAccessibility.m
 # The Info and Summary Info windows.
 Filer_OBJC_FILES += GWInspector.m GWInspectorWindowController.m GWInspectorViews.m \
-	GWInspectorSummary.m
+	GWInspectorSummary.m \
+	GWSummaryPicture.m
 # Search, Look Inside, thumbnails and preferences.
 Filer_OBJC_FILES += GWSearchController.m GWSearchBarLayout.m GWThumbnails.m GWLookInsidePanel.m \
 	GWLookInsidePreview.m GWPreferencesWindow.m GWSystemPreferences.m GWPreviewPlugIns.m GWImageAtlas.m
