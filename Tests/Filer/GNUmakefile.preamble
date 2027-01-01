@@ -377,8 +377,9 @@ t_DragMask_OBJC_FILES += GWListLayout.m GWColumnLayout.m \
 # (S-OPS-203, S-OPS-204) The Progress window is built in as it is, with ARC
 # like the application, over operations of a queue in a temporary Trash.
 t_ProgressWindow_OBJC_FILES += GWOperationsProgress.m GWSummaryPicture.m
-# t_ProgressRules includes GWOperationsProgress.m itself and needs its picture.
+# These include GWOperationsProgress.m itself and need its picture.
 t_ProgressRules_OBJC_FILES += GWSummaryPicture.m
+t_RemainingTime_OBJC_FILES += GWSummaryPicture.m
 
 # (S-CORE-105) A pane that is open follows a change made elsewhere; the
 # window is built in as it is, with ARC like the application.

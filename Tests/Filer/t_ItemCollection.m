@@ -7,6 +7,7 @@
  * (S-CORE-056 to S-CORE-062, S-CORE-066 to S-CORE-070, S-CORE-079,
  * S-CORE-088), driven without a window through a stand-in layout. */
 
+#import "../Platform/ApplicationTestSupport.h"
 #import "GWInteractionRules.h"
 #import "GWItemCollectionController.h"
 #import "ItemCollectionStubs.h"
@@ -137,9 +138,18 @@ static GWItemCollectionController *Collection(NSArray *items, BOOL list, GWFakeL
 int main(void)
 {
   NSAutoreleasePool *pool = [NSAutoreleasePool new];
-  /* A drag over an application shows an emblem, which is a window, and a
-   * window needs the application as the application itself does. */
-  [NSApplication sharedApplication];
+  /* A drag shows an emblem, which is a window, and a window needs the
+   * application and a display. */
+  BOOL served = StartApplicationServer();
+  START_SET("the display the drag emblem is shown on")
+  if (!served) {
+    SKIP("no Xvfb could start")
+  }
+  END_SET("the display the drag emblem is shown on")
+  if (!served) {
+    [pool drain];
+    return 0;
+  }
   NSString *root = [NSTemporaryDirectory()
       stringByAppendingPathComponent:[@"gwcollection-"
                                          stringByAppendingString:[[NSProcessInfo processInfo]
