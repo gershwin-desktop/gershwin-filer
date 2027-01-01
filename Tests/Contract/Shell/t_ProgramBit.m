@@ -141,7 +141,7 @@ int main(void)
     NSDictionary *w;
     NSNumber *n, *modal, *told;
     NSString *said;
-    NSString *mark = @"Mark as Executable and Open";
+    NSString *mark = @"Execute";
 
     client = [WTPClient connectWithTimeout: 3.0];
     if (client == nil)
@@ -193,8 +193,8 @@ int main(void)
     modal = WaitModal(client, 10.0);
     PASS(modal != nil, "S-SHELL-117 opening a program without its bit asks")
     said = ShLastAlertText();
-    WTP_RULE_HOLDS(Says(said, @"not marked as executable"), "S-SHELL-117",
-                   "and says it cannot be opened because it is not marked as executable (%s)",
+    WTP_RULE_HOLDS(Says(said, @"Do you trust"), "S-SHELL-117",
+                   "and asks whether the user trusts it, nothing else (%s)",
                    WTPStr(said));
     PASS(modal != nil && [WTPClient succeeded: [client.app pressButton: @"Cancel" inWindow: modal]],
          "S-SHELL-117 the question can be declined")
@@ -279,7 +279,7 @@ int main(void)
           modal = WaitModal(client, 10.0);
           PASS(modal != nil, "S-SHELL-117 a double click on it on the Desktop asks")
           said = ShLastAlertText();
-          WTP_RULE_HOLDS(Says(said, @"not marked as executable"), "S-SHELL-117",
+          WTP_RULE_HOLDS(Says(said, @"Do you trust"), "S-SHELL-117",
                          "with the same question (%s)", WTPStr(said));
           if (modal != nil)
             {

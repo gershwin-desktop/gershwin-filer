@@ -362,7 +362,7 @@ int main(void)
   [GWLauncher openFile:bare];
   WaitForAlert(5);
   NSDictionary *mark = [RecordedAlerts firstObject];
-  PASS_EQUAL([mark objectForKey:@"buttons"], (@[ @"Cancel", @"Mark as Executable and Open" ]),
+  PASS_EQUAL([mark objectForKey:@"buttons"], (@[ @"Cancel", @"Execute" ]),
              "the question of a program without its bit is an NSAlert");
   PASS_EQUAL([mark objectForKey:@"keys"], (@[ @"\r", @"" ]), "where Return cancels");
   PASS([RecordedWindows count] == 0, "no window of its own is shown for them (%s)",

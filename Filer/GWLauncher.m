@@ -201,7 +201,7 @@ static NSDictionary *URLEnvironment = nil;
 {
   NSString *path = [timer userInfo];
   NSString *name = [path lastPathComponent];
-  NSString *title = GWLaunchFailureTitle(name);
+  NSString *title = GWCoreLocalizedString(GWMarkExecutableTitle);
   NSString *message =
       GWExecutableOpeningMessage(GWExecutableOpeningAskToMark, name, GWExecutableRoleProgram);
   BOOL agreed;
@@ -228,7 +228,8 @@ static NSDictionary *URLEnvironment = nil;
   }
   NSString *error = nil;
   if (!GWMarkOwnerExecutable(path, &error)) {
-    [self scheduleAlertWithTitle:title message:GWMarkExecutableFailedMessage(name, error)];
+    [self scheduleAlertWithTitle:GWLaunchFailureTitle(name)
+                         message:GWMarkExecutableFailedMessage(name, error)];
     return;
   }
   [self runProgramFile:path];

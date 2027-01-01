@@ -169,11 +169,9 @@ static void DecisionTests(void)
   START_SET("texts (S-SHELL-117, S-SHELL-118)")
   PASS_EQUAL(
       GWExecutableOpeningMessage(GWExecutableOpeningAskToMark, @"tool", GWExecutableRoleProgram),
-      @"\"tool\" is a program, but it cannot be opened because it is not marked as "
-      @"executable.\n\nDo you want to mark it as executable for its owner and open it? "
-      @"Only open programs that come from a source you trust.",
-      "the question");
-  PASS_EQUAL(GWMarkExecutableButton, @"Mark as Executable and Open", "its button");
+      @"Do you trust \"tool\" and want to execute it?", "the question");
+  PASS_EQUAL(GWMarkExecutableTitle, @"Trust This Application?", "its title");
+  PASS_EQUAL(GWMarkExecutableButton, @"Execute", "its button");
   PASS_EQUAL(
       GWExecutableOpeningMessage(GWExecutableOpeningNotOwner, @"tool", GWExecutableRoleProgram),
       @"\"tool\" is a program, but it cannot be opened because it is not marked as "

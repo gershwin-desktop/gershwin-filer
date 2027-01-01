@@ -4,6 +4,7 @@
  */
 
 #import "GWExecutableRole.h"
+#import "GWCollectionRules.h"
 #import "GWLocalization.h"
 
 #include <errno.h>
@@ -286,7 +287,10 @@ BOOL GWMarkOwnerExecutable(NSString *path, NSString **error)
   return YES;
 }
 
-NSString *const GWMarkExecutableButton = GWLocalizedNoop(@"Mark as Executable and Open", @"button");
+NSString *const GWMarkExecutableTitle = GWLocalizedNoop(@"Trust This Application?", @"alert title");
+NSString *const GWMarkExecutableButton = GWLocalizedNoop(@"Execute", @"button");
+static NSString *const TrustQuestion =
+    GWLocalizedNoop(@"Do you trust \"%@\" and want to execute it?", @"alert text");
 
 static NSString *RolePhrase(GWExecutableRole role)
 {
@@ -312,9 +316,7 @@ NSString *GWExecutableOpeningMessage(GWExecutableOpening opening, NSString *name
                                                   name];
   switch (opening) {
     case GWExecutableOpeningAskToMark:
-      return [unmarked stringByAppendingString:@".\n\nDo you want to mark it as executable for its "
-                                               @"owner and open it? Only open programs that come "
-                                               @"from a source you trust."];
+      return [NSString stringWithFormat:GWCoreLocalizedString(TrustQuestion), name];
     case GWExecutableOpeningNotOwner:
       return [unmarked stringByAppendingString:@", and only its owner can change that."];
     case GWExecutableOpeningReadOnly:

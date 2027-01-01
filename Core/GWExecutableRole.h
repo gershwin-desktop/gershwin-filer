@@ -102,10 +102,13 @@ GWExecutableFacts GWExecutableFactsOfFile(NSString *path, GWExecutableRole role)
 BOOL GWMarkOwnerExecutable(NSString *path, NSString **error);
 
 /* The texts of the alerts (S-SHELL-117, S-SHELL-118).  The title of each
- * is GWLaunchFailureTitle's ("<name> could not be opened"). */
+ * is GWLaunchFailureTitle's ("<name> could not be opened"), but for the
+ * question whether to trust a program: nothing has failed then. */
 NSString *GWExecutableOpeningMessage(GWExecutableOpening opening, NSString *name,
                                      GWExecutableRole role);
-/* The button that marks and opens; the other button is "Cancel". */
+/* The title of the question whether to trust a program without its bit, and
+ * the button that marks and runs it; the other button is "Cancel". */
+extern NSString *const GWMarkExecutableTitle;
 extern NSString *const GWMarkExecutableButton;
 /* The alert when marking failed. */
 NSString *GWMarkExecutableFailedMessage(NSString *name, NSString *error);

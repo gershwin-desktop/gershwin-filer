@@ -364,12 +364,11 @@ int main(void)
     PASS(![GWLauncher openFile:unmarked], "opening it does not open it at once");
     Spin(1.5);
     PASS([questions count] == 1, "the user is asked");
-    PASS_EQUAL([[questions firstObject] objectAtIndex:0], @"unmarked could not be opened",
-               "titled as a launch that failed");
-    PASS(Contains([[questions firstObject] objectAtIndex:1], @"not marked as executable"),
-         "saying why");
-    PASS_EQUAL([[questions firstObject] objectAtIndex:2], @"Mark as Executable and Open",
-               "offering to mark it and open it");
+    PASS_EQUAL([[questions firstObject] objectAtIndex:0], @"Trust This Application?",
+               "whether to trust it, not told that something failed");
+    PASS_EQUAL([[questions firstObject] objectAtIndex:1],
+               @"Do you trust \"unmarked\" and want to execute it?", "in one sentence");
+    PASS_EQUAL([[questions firstObject] objectAtIndex:2], @"Execute", "offering to execute it");
     stat([unmarked fileSystemRepresentation], &info);
     PASS((info.st_mode & 07777) == 0644 && [Alerts count] == 0,
          "declined, the file is left as it was and nothing runs");

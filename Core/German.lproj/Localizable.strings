@@ -167,7 +167,13 @@ add comments above this one
 "Core Dump" = "Speicherabzug";
 /* File: GWExecutableRole.m:246 */
 /* Comment: button */
-"Mark as Executable and Open" = "Als ausführbar markieren und öffnen";
+"Execute" = "Ausführen";
+/* File: GWExecutableRole.m */
+/* Comment: alert title */
+"Trust This Application?" = "Diesem Programm vertrauen?";
+/* File: GWExecutableRole.m */
+/* Comment: alert text */
+"Do you trust \"%@\" and want to execute it?" = "Vertrauen Sie „%@“ und möchten Sie es ausführen?";
 /* File: GWExecutableRole.m:166 */
 /* Comment: kind of a file */
 "Object File" = "Objektdatei";

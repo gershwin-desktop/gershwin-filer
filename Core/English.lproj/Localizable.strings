@@ -167,7 +167,13 @@ add comments above this one
 "Core Dump" = "Core Dump";
 /* File: GWExecutableRole.m:246 */
 /* Comment: button */
-"Mark as Executable and Open" = "Mark as Executable and Open";
+"Execute" = "Execute";
+/* File: GWExecutableRole.m */
+/* Comment: alert title */
+"Trust This Application?" = "Trust This Application?";
+/* File: GWExecutableRole.m */
+/* Comment: alert text */
+"Do you trust \"%@\" and want to execute it?" = "Do you trust \"%@\" and want to execute it?";
 /* File: GWExecutableRole.m:166 */
 /* Comment: kind of a file */
 "Object File" = "Object File";

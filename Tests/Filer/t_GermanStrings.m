@@ -67,9 +67,8 @@ int main(void)
   PASS_EQUAL(GWAccessTitle(GWAccessReadOnly), @"Nur Lesen", "GWCore: read only access");
   PASS_EQUAL(GWCoreLocalizedString(@"Kind:"), @"Art:", "GWCore: a caption of the Info window");
   PASS_EQUAL(GWCoreLocalizedString(@"starts with"), @"beginnt mit", "GWCore: a search operator");
-  PASS_EQUAL(GWCoreLocalizedString(GWMarkExecutableButton),
-             @"Als ausf\u00fchrbar markieren und \u00f6ffnen",
-             "GWCore: the button that marks a program executable");
+  PASS_EQUAL(GWCoreLocalizedString(GWMarkExecutableButton), @"Ausf\u00fchren",
+             "GWCore: the button that runs a trusted program");
   PASS_EQUAL(GWCoreLocalizedString(@"Advanced"), @"Erweitert", "GWCore: a pane of the Preferences");
 
   PASS_EQUAL([GWNetworkMounter questionForServer:@"box"

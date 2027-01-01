@@ -205,25 +205,24 @@ stderr and not all of it; the out-of-memory reset (Q-B-0041, 0042) is ported.
      or without bits; no mark is offered, as it could not run anyway.
   2. The system lets the user run it: it runs (S-SHELL-108).
   3. Owned, without the owner's bit, on a writable volume: a modal alert
-     titled "<name> could not be opened" says "\"<name>\" is a program, but
-     it cannot be opened because it is not marked as executable." and asks
-     "Do you want to mark it as executable for its owner and open it? Only
-     open programs that come from a source you trust."  Buttons: "Cancel"
-     (the default, Return) and "Mark as Executable and Open".
+     titled "Trust This Application?" asks "Do you trust "<name>" and want
+     to execute it?"  Nothing failed, so it speaks of no failure and not of
+     the bit.  Buttons: "Cancel" (the default, Return) and "Execute".
      Cancel changes nothing.
-  4. Owned, without the bit, on a read-only volume: the same first
-     sentence ending ", and the volume it is on is read-only."
-  5. Not owned and without any bit: ending ", and only its owner can change
+  4. Owned, without the bit, on a read-only volume: "\"<name>\" is a
+     program, but it cannot be opened because it is not marked as
+     executable, and the volume it is on is read-only."
+  5. Not owned and without any bit: the same ending ", and only its owner can change
      that."
   6. Carrying a bit the system does not let the user use (another user's
      bit, a volume mounted without programs): "\"<name>\" is a program,
      but you are not allowed to run it, or the volume it is on does not
      allow programs to run."
-  Cases 4 to 6 use the alert of S-SHELL-123 with the message of case 3
-  and one OK button.  Decision (differs from the earlier Workspace, which asked "Trust
-  This Application?" for every ELF file, libraries, core dumps and
-  foreign programs included, and gave every user the bit): the user asked
-  for the classic handling.  Test: Core/t_ExecutableRole.m ("what opening
+  Cases 4 to 6 use the alert of S-SHELL-123 and one OK button.
+  Decision: the question is the earlier Workspace's, in its plain words, as
+  the user asked; but it is asked for programs of this system only (the
+  earlier one asked for every ELF file, libraries, core dumps and foreign
+  programs included) and gives the bit to the owner only.  Test: Core/t_ExecutableRole.m ("what opening
   does", "texts"), Filer/t_Launcher.m ("programs without the
   executable bit"), Contract Shell/t_ProgramBit.m.
 - **S-SHELL-118** Not programs.  A shared library, an object file or a core
