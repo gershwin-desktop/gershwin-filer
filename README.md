@@ -27,7 +27,8 @@ installed.
 
 sshfs, which Filer mounts SFTP servers with, is a git submodule that the build
 clones and installs along with Filer.  It needs the development files of
-libfuse 3 and GLib, and git.  It is left out on OpenBSD, NetBSD and Windows,
+libfuse 3, git and patch.  It is patched (`SSHFS/patches`) to do without
+GLib.  It is left out on OpenBSD, NetBSD and Windows,
 which have no libfuse 3.  sshfs is under its own license (`SSHFS/sshfs/COPYING`).
 
 ## Making it the desktop's file manager

@@ -8,7 +8,8 @@ configure step.  Source `/System/Library/Makefiles/GNUstep.sh`, then `gmake
 
 - Everything is BSD-2-Clause.  Never copy or adapt code under the GPL or the
   LGPL, and do not read the sources of GWorkspace or of the earlier Workspace
-  application to write code here.
+  application to write code here.  The one exception is `SSHFS/patches`,
+  changes to sshfs under its GPL.
 - New files start with `SPDX-License-Identifier: BSD-2-Clause` and a copyright
   line.  `sh Tools/license-guard.sh` checks this, and CI runs it.
 

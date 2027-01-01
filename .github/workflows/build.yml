@@ -61,12 +61,12 @@ jobs:
             name: Arch x86_64
             image: archlinux:latest
             prep: pacman -Syu --noconfirm && pacman -S --noconfirm base-devel git zstd
-            sshfs: pacman -S --noconfirm fuse3 glib2
+            sshfs: pacman -S --noconfirm fuse3
           - distro: debian
             name: Debian x86_64
             image: debian:bookworm
             prep: echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/ci-unsafe-io && apt-get update && apt-get -y install git zstd
-            sshfs: apt-get -y install libfuse3-dev libglib2.0-dev
+            sshfs: apt-get -y install libfuse3-dev
     steps:
       - name: Install git
         run: ${{ matrix.prep }}
@@ -384,7 +384,7 @@ jobs:
           mem: 4096
           prepare: |
             pkg update
-            pkg install -y git xorg-vfbserver fusefs-libs3 glib pkgconf
+            pkg install -y git xorg-vfbserver fusefs-libs3 pkgconf
           run: |
             set -e
             BASE="$(pwd)"

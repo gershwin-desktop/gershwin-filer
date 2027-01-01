@@ -1,0 +1,1275 @@
+diff --git a/cache.c b/cache.c
+index e88fc2c..e12acf8 100644
+--- a/cache.c
++++ b/cache.c
+@@ -11,7 +11,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <errno.h>
+-#include <glib.h>
++#include "util.h"
+ #include <pthread.h>
+ #include <sys/stat.h>
+ 
+@@ -30,7 +30,7 @@ struct cache {
+ 	unsigned int clean_interval_secs;
+ 	unsigned int min_clean_interval_secs;
+ 	struct fuse_operations *next_oper;
+-	GHashTable *table;
++	struct table *table;
+ 	pthread_mutex_t lock;
+ 	time_t last_cleaned;
+ 	/* counts changes made through this mount */
+@@ -46,7 +46,7 @@ static struct cache cache;
+ struct node {
+ 	struct stat stat;
+ 	time_t stat_valid;
+-	GPtrArray *dir;
++	struct array *dir;
+ 	time_t dir_valid;
+ 	char *link;
+ 	time_t link_valid;
+@@ -57,7 +57,7 @@ struct readdir_handle {
+ 	const char *path;
+ 	void *buf;
+ 	fuse_fill_dir_t filler;
+-	GPtrArray *dir;
++	struct array *dir;
+ 	uint64_t wrctr;
+ };
+ 
+@@ -74,21 +74,21 @@ struct cache_dirent {
+ 	struct stat stat;
+ };
+ 
+-static void free_node(gpointer node_)
++static void free_node(void *node_)
+ {
+ 	struct node *node = (struct node *) node_;
+ 	if (node->dir != NULL) {
+-		g_ptr_array_free(node->dir, TRUE);
++		array_free(node->dir);
+   }
+-	g_free(node->link);
+-	g_free(node);
++	free(node->link);
++	free(node);
+ }
+ 
+-static void free_cache_dirent(gpointer data) {
++static void free_cache_dirent(void *data) {
+ 	struct cache_dirent *cache_dirent = (struct cache_dirent *) data;
+ 	if (cache_dirent != NULL) {
+-		g_free(cache_dirent->name);
+-		g_free(cache_dirent);
++		free(cache_dirent->name);
++		free(cache_dirent);
+ 	}
+ }
+ 
+@@ -96,31 +96,31 @@ static int cache_clean_entry(void *key_, struct node *node, time_t *now)
+ {
+ 	(void) key_;
+ 	if (*now > node->valid)
+-		return TRUE;
++		return 1;
+ 	else
+-		return FALSE;
++		return 0;
+ }
+ 
+ static void cache_clean(void)
+ {
+ 	time_t now = time(NULL);
+ 	if (now > cache.last_cleaned + cache.min_clean_interval_secs &&
+-	    (g_hash_table_size(cache.table) > cache.max_size ||
++	    (table_size(cache.table) > cache.max_size ||
+ 	     now > cache.last_cleaned + cache.clean_interval_secs)) {
+-		g_hash_table_foreach_remove(cache.table,
+-					    (GHRFunc) cache_clean_entry, &now);
++		table_remove_if(cache.table,
++					    (entry_func) cache_clean_entry, &now);
+ 		cache.last_cleaned = now;
+ 	}
+ }
+ 
+ static struct node *cache_lookup(const char *path)
+ {
+-	return (struct node *) g_hash_table_lookup(cache.table, path);
++	return (struct node *) table_lookup(cache.table, path);
+ }
+ 
+ static uint64_t *cache_changed_slot(const char *path)
+ {
+-	return &cache.changed[g_str_hash(path) % CHANGE_SLOTS];
++	return &cache.changed[string_hash(path) % CHANGE_SLOTS];
+ }
+ 
+ /*
+@@ -130,7 +130,7 @@ static uint64_t *cache_changed_slot(const char *path)
+  */
+ static void cache_purge(const char *path)
+ {
+-	g_hash_table_remove(cache.table, path);
++	table_remove(cache.table, path);
+ 	*cache_changed_slot(path) = ++cache.write_ctr;
+ }
+ 
+@@ -150,9 +150,9 @@ static void cache_purge_parent(const char *path)
+ 		if (s == path)
+ 			cache_purge("/");
+ 		else {
+-			char *parent = g_strndup(path, s - path);
++			char *parent = xstrndup(path, s - path);
+ 			cache_purge(parent);
+-			g_free(parent);
++			free(parent);
+ 		}
+ 	}
+ }
+@@ -184,9 +184,9 @@ static int cache_del_children(const char *key, void *val_, const char *path)
+ {
+ 	(void) val_;
+ 	if (strncmp(key, path, strlen(path)) == 0)
+-		return TRUE;
++		return 1;
+ 	else
+-		return FALSE;
++		return 0;
+ }
+ 
+ /*
+@@ -197,7 +197,7 @@ static int cache_del_children(const char *key, void *val_, const char *path)
+ static void cache_do_rename(const char *from, const char *to)
+ {
+ 	pthread_mutex_lock(&cache.lock);
+-	g_hash_table_foreach_remove(cache.table, (GHRFunc) cache_del_children,
++	table_remove_if(cache.table, (entry_func) cache_del_children,
+ 				    (char *) from);
+ 	cache_purge(from);
+ 	cache_purge(to);
+@@ -210,9 +210,9 @@ static struct node *cache_get(const char *path)
+ {
+ 	struct node *node = cache_lookup(path);
+ 	if (node == NULL) {
+-		char *pathcopy = g_strdup(path);
+-		node = g_new0(struct node, 1);
+-		g_hash_table_insert(cache.table, pathcopy, node);
++		char *pathcopy = xstrdup(path);
++		node = xcalloc(1, sizeof(struct node));
++		table_insert(cache.table, pathcopy, node);
+ 	}
+ 	return node;
+ }
+@@ -251,25 +251,25 @@ void cache_replace_attr(const char *path, const struct stat *stbuf,
+ 			uint64_t wrctr)
+ {
+ 	pthread_mutex_lock(&cache.lock);
+-	g_hash_table_remove(cache.table, path);
++	table_remove(cache.table, path);
+ 	cache_store_attr(path, stbuf, wrctr);
+ 	*cache_changed_slot(path) = ++cache.write_ctr;
+ 	pthread_mutex_unlock(&cache.lock);
+ }
+ 
+-static void cache_add_dir(const char *path, GPtrArray *dir, uint64_t wrctr)
++static void cache_add_dir(const char *path, struct array *dir, uint64_t wrctr)
+ {
+ 	struct node *node;
+ 
+ 	pthread_mutex_lock(&cache.lock);
+ 	if (!cache_is_current(path, wrctr)) {
+ 		pthread_mutex_unlock(&cache.lock);
+-		g_ptr_array_free(dir, TRUE);
++		array_free(dir);
+ 		return;
+ 	}
+ 	node = cache_get(path);
+ 	if (node->dir != NULL) {
+-		g_ptr_array_free(node->dir, TRUE);
++		array_free(node->dir);
+   }
+ 	node->dir = dir;
+ 	node->dir_valid = time(NULL) + cache.dir_timeout_secs;
+@@ -294,8 +294,8 @@ static void cache_add_link(const char *path, const char *link, size_t size,
+ 	pthread_mutex_lock(&cache.lock);
+ 	if (cache_is_current(path, wrctr)) {
+ 		node = cache_get(path);
+-		g_free(node->link);
+-		node->link = g_strndup(link, my_strnlen(link, size-1));
++		free(node->link);
++		node->link = xstrndup(link, my_strnlen(link, size-1));
+ 		node->link_valid = time(NULL) + cache.link_timeout_secs;
+ 		if (node->link_valid > node->valid)
+ 			node->valid = node->link_valid;
+@@ -424,17 +424,17 @@ static int cache_dirfill (void *buf, const char *name,
+ 	ch = (struct readdir_handle*) buf;
+ 	err = ch->filler(ch->buf, name, stbuf, off, flags);
+ 	if (!err) {
+-		struct cache_dirent *cdent = g_malloc(sizeof(struct cache_dirent));
+-		cdent->name = g_strdup(name);
++		struct cache_dirent *cdent = xmalloc(sizeof(struct cache_dirent));
++		cdent->name = xstrdup(name);
+ 		cdent->stat = *stbuf;
+-		g_ptr_array_add(ch->dir, cdent);
++		array_add(ch->dir, cdent);
+ 		if (stbuf->st_mode & S_IFMT) {
+ 			char *fullpath;
+ 			const char *basepath = !ch->path[1] ? "" : ch->path;
+ 
+-			fullpath = g_strdup_printf("%s/%s", basepath, name);
++			fullpath = xasprintf("%s/%s", basepath, name);
+ 			cache_add_attr(fullpath, stbuf, ch->wrctr);
+-			g_free(fullpath);
++			free(fullpath);
+ 		}
+ 	}
+ 	return err;
+@@ -447,7 +447,7 @@ static int cache_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
+ 	struct readdir_handle ch;
+ 	struct file_handle *cfi;
+ 	int err;
+-	GPtrArray *dir;
++	struct array *dir;
+ 	struct node *node;
+ 	struct cache_dirent **cdent;
+ 
+@@ -473,7 +473,7 @@ static int cache_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
+ 	if (node != NULL && node->dir != NULL) {
+ 		time_t now = time(NULL);
+ 		if (node->dir_valid - now >= 0) {
+-			for(cdent = (struct cache_dirent**)node->dir->pdata; *cdent != NULL; cdent++) {
++			for(cdent = (struct cache_dirent**)node->dir->items; *cdent != NULL; cdent++) {
+ 				filler(buf, (*cdent)->name, &(*cdent)->stat, 0, 0);
+       }
+ 			pthread_mutex_unlock(&cache.lock);
+@@ -499,16 +499,15 @@ static int cache_readdir(const char *path, void *buf, fuse_fill_dir_t filler,
+ 	ch.path = path;
+ 	ch.buf = buf;
+ 	ch.filler = filler;
+-	ch.dir = g_ptr_array_new();
+-	g_ptr_array_set_free_func(ch.dir, free_cache_dirent);
++	ch.dir = array_new(free_cache_dirent);
+ 	/* Always request a fresh, complete enumeration to (re)fill the cache */
+ 	err = cache.next_oper->readdir(path, &ch, cache_dirfill, 0, fi, flags);
+-	g_ptr_array_add(ch.dir, NULL);
++	array_add(ch.dir, NULL);
+ 	dir = ch.dir;
+ 	if (!err) {
+ 		cache_add_dir(path, dir, ch.wrctr);
+ 	} else {
+-		g_ptr_array_free(dir, TRUE);
++		array_free(dir);
+ 	}
+ 
+ 	return err;
+@@ -668,8 +667,8 @@ struct fuse_operations *cache_wrap(struct fuse_operations *oper)
+ 
+ 	cache_fill(oper, &cache_oper);
+ 	pthread_mutex_init(&cache.lock, NULL);
+-	cache.table = g_hash_table_new_full(g_str_hash, g_str_equal,
+-					    g_free, free_node);
++	cache.table = table_new(TABLE_STRINGS,
++					    free, free_node);
+ 	if (cache.table == NULL) {
+ 		fprintf(stderr, "failed to create cache\n");
+ 		return NULL;
+diff --git a/sshfs.c b/sshfs.c
+index dfe9372..3621f29 100644
+--- a/sshfs.c
++++ b/sshfs.c
+@@ -39,7 +39,7 @@
+ #include <poll.h>
+ #include <netinet/in.h>
+ #include <netinet/tcp.h>
+-#include <glib.h>
++#include "util.h"
+ #include <pwd.h>
+ #include <grp.h>
+ #include <limits.h>
+@@ -262,7 +262,7 @@ struct dir_handle {
+ 	 * already been exhausted. See:
+ 	 * https://github.com/libfuse/sshfs/issues/338
+ 	 */
+-	GPtrArray *entries;	/* array of struct dir_entry * */
++	struct array *entries;	/* array of struct dir_entry * */
+ 	char *path;		/* path the current SFTP handle was opened with */
+ 	int read_err;		/* error from the last read, if any */
+ 	int has_handle;		/* buf holds an open SFTP dir handle to close */
+@@ -366,10 +366,10 @@ struct sshfs {
+ 	char *mountpoint;
+ 	char *uid_file;
+ 	char *gid_file;
+-	GHashTable *uid_map;
+-	GHashTable *gid_map;
+-	GHashTable *r_uid_map;
+-	GHashTable *r_gid_map;
++	struct table *uid_map;
++	struct table *gid_map;
++	struct table *r_uid_map;
++	struct table *r_gid_map;
+ 	unsigned max_read;
+ 	unsigned max_write;
+ 	unsigned ssh_ver;
+@@ -384,8 +384,8 @@ struct sshfs {
+ 	int passive;
+ 	char *host;
+ 	char *base_path;
+-	GHashTable *reqtab;
+-	GHashTable *conntab;
++	struct table *reqtab;
++	struct table *conntab;
+ 	pthread_mutex_t lock;
+ 	unsigned int randseed;
+ 	int max_conns;
+@@ -677,11 +677,11 @@ static int list_empty(const struct list_head *head)
+ 
+ /* given a pointer to the uid/gid, and the mapping table, remap the
+  * uid/gid, if necessary */
+-static inline int translate_id(uint32_t *id, GHashTable *map)
++static inline int translate_id(uint32_t *id, struct table *map)
+ {
+-	gpointer id_p;
+-	if (g_hash_table_lookup_extended(map, GUINT_TO_POINTER(*id), NULL, &id_p)) {
+-		*id = GPOINTER_TO_UINT(id_p);
++	void *id_p;
++	if (table_find(map, (void *)(uintptr_t)(*id), &id_p)) {
++		*id = (unsigned int)(uintptr_t)(id_p);
+ 		return 0;
+ 	}
+ 	switch (sshfs.nomap) {
+@@ -794,25 +794,25 @@ static inline void buf_add_path(struct buffer *buf, const char *path)
+ 	if (sshfs.base_path[0]) {
+ 		if (path[1]) {
+ 			if (sshfs.base_path[strlen(sshfs.base_path)-1] != '/') {
+-				realpath = g_strdup_printf("%s/%s",
++				realpath = xasprintf("%s/%s",
+ 							   sshfs.base_path,
+ 							   path + 1);
+ 			} else {
+-				realpath = g_strdup_printf("%s%s",
++				realpath = xasprintf("%s%s",
+ 							   sshfs.base_path,
+ 							   path + 1);
+ 			}
+ 		} else {
+-			realpath = g_strdup(sshfs.base_path);
++			realpath = xstrdup(sshfs.base_path);
+ 		}
+ 	} else {
+ 		if (path[1])
+-			realpath = g_strdup(path + 1);
++			realpath = xstrdup(path + 1);
+ 		else
+-			realpath = g_strdup(".");
++			realpath = xstrdup(".");
+ 	}
+ 	buf_add_string(buf, realpath);
+-	g_free(realpath);
++	free(realpath);
+ }
+ 
+ static int buf_check_get(struct buffer *buf, size_t len)
+@@ -999,7 +999,7 @@ static int buf_get_statvfs(struct buffer *buf, struct statvfs *stbuf)
+ 	return 0;
+ }
+ 
+-static int buf_get_entries(struct buffer *buf, GPtrArray *entries)
++static int buf_get_entries(struct buffer *buf, struct array *entries)
+ {
+ 	uint32_t count;
+ 	unsigned i;
+@@ -1023,10 +1023,10 @@ static int buf_get_entries(struct buffer *buf, GPtrArray *entries)
+ 				    S_ISLNK(stbuf.st_mode)) {
+ 					stbuf.st_mode = 0;
+ 				}
+-				entry = g_new(struct dir_entry, 1);
++				entry = xmalloc(sizeof(struct dir_entry));
+ 				entry->name = name;
+ 				entry->stbuf = stbuf;
+-				g_ptr_array_add(entries, entry);
++				array_add(entries, entry);
+ 				name = NULL; /* ownership passed to entry */
+ 			}
+ 		}
+@@ -1122,11 +1122,11 @@ static struct conn* get_conn(const struct sshfs_file *sf,
+ 		return sf->conn;
+ 
+ 	if (sshfs.max_conns == 1)
+-		return g_atomic_pointer_get(&sshfs.conns[0]);
++		return __atomic_load_n(&sshfs.conns[0], __ATOMIC_SEQ_CST);
+ 
+ 	if (path != NULL) {
+ 		pthread_mutex_lock(&sshfs.lock);
+-		ce = g_hash_table_lookup(sshfs.conntab, path);
++		ce = table_lookup(sshfs.conntab, path);
+ 
+ 		if (ce != NULL && !ce->conn->lost) {
+ 			struct conn *conn = ce->conn;
+@@ -1139,7 +1139,7 @@ static struct conn* get_conn(const struct sshfs_file *sf,
+ 	struct conn *best = NULL;
+ 	uint64_t best_score = ~0ULL; /* smaller is better */
+ 	for (i = 0; i < sshfs.max_conns; i++) {
+-		struct conn *conn = g_atomic_pointer_get(&sshfs.conns[i]);
++		struct conn *conn = __atomic_load_n(&sshfs.conns[i], __ATOMIC_SEQ_CST);
+ 		/* Logging in again may be slow or fail, so don't try that for
+ 		   a lost connection while another one is idle. */
+ 		uint64_t unconnected = conn->prev ? 1ULL << 43 : 1;
+@@ -1147,7 +1147,7 @@ static struct conn* get_conn(const struct sshfs_file *sf,
+ 				 ((uint64_t) conn->dir_count << 22) +
+ 				 ((uint64_t) conn->file_count << 1) +
+ 				 (conn->rfd >= 0 ? 0 : unconnected);
+-		if (g_atomic_int_get(&conn->broken))
++		if (__atomic_load_n(&conn->broken, __ATOMIC_SEQ_CST))
+ 			score |= 1ULL << 63;
+ 		if (score < best_score) {
+ 			best = conn;
+@@ -1418,7 +1418,7 @@ static int do_write(struct conn *conn, struct iovec *iov, size_t count)
+ 			else
+ 				fprintf(stderr, "zero write\n");
+ 			if (broken && !sshfs.passive) {
+-				g_atomic_int_set(&conn->broken, 1);
++				__atomic_store_n(&conn->broken, 1, __ATOMIC_SEQ_CST);
+ 				/* The server closes in turn, and the thread that
+ 				   reads the replies cleans up. */
+ 				shutdown(conn->wfd, SHUT_WR);
+@@ -1483,7 +1483,7 @@ static int sftp_send_iov(struct conn *conn, uint8_t type, uint32_t id,
+ 	for (i = 0; i < count; i++)
+ 		iovout[nout++] = iov[i];
+ 	pthread_mutex_lock(&conn->lock_write);
+-	res = conn->wfd == -1 || g_atomic_int_get(&conn->broken) ? -1 :
++	res = conn->wfd == -1 || __atomic_load_n(&conn->broken, __ATOMIC_SEQ_CST) ? -1 :
+ 	      do_write(conn, iovout, nout);
+ 	pthread_mutex_unlock(&conn->lock_write);
+ 	buf_free(&buf);
+@@ -1543,7 +1543,7 @@ static void request_free(struct request *req)
+ 
+ 	buf_free(&req->reply);
+ 	sem_destroy(&req->ready);
+-	g_free(req);
++	free(req);
+ }
+ 
+ static void chunk_free(struct read_chunk *chunk)
+@@ -1554,9 +1554,9 @@ static void chunk_free(struct read_chunk *chunk)
+ 		rreq = list_entry(chunk->reqs.prev, struct read_req, list);
+ 		list_del(&rreq->list);
+ 		buf_free(&rreq->data);
+-		g_free(rreq);
++		free(rreq);
+ 	}
+-	g_free(chunk);
++	free(chunk);
+ }
+ 
+ static void chunk_put(struct read_chunk *chunk)
+@@ -1575,13 +1575,13 @@ static void chunk_put_locked(struct read_chunk *chunk)
+ 	pthread_mutex_unlock(&sshfs.lock);
+ }
+ 
+-static int clean_req(void *key, struct request *req, gpointer user_data)
++static int clean_req(void *key, struct request *req, void *user_data)
+ {
+ 	(void) key;
+ 	struct conn* conn = (struct conn*) user_data;
+ 
+ 	if (req->conn != conn)
+-		return FALSE;
++		return 0;
+ 
+ 	req->error = -EIO;
+ 	if (req->want_reply)
+@@ -1589,7 +1589,7 @@ static int clean_req(void *key, struct request *req, gpointer user_data)
+ 	else
+ 		request_free(req);
+ 
+-	return TRUE;
++	return 1;
+ }
+ 
+ static int process_one_request(struct conn *conn)
+@@ -1613,7 +1613,7 @@ static int process_one_request(struct conn *conn)
+ 
+ 	pthread_mutex_lock(&sshfs.lock);
+ 	req = (struct request *)
+-		g_hash_table_lookup(sshfs.reqtab, GUINT_TO_POINTER(id));
++		table_lookup(sshfs.reqtab, (void *)(uintptr_t)(id));
+ 	if (req == NULL)
+ 		fprintf(stderr, "request %i not found\n", id);
+ 	else {
+@@ -1625,7 +1625,7 @@ static int process_one_request(struct conn *conn)
+ 		    sshfs.outstanding_len <= sshfs.max_outstanding_len) {
+ 			pthread_cond_broadcast(&sshfs.outstanding_cond);
+ 		}
+-		g_hash_table_remove(sshfs.reqtab, GUINT_TO_POINTER(id));
++		table_remove(sshfs.reqtab, (void *)(uintptr_t)(id));
+ 	}
+ 	pthread_mutex_unlock(&sshfs.lock);
+ 	if (req != NULL) {
+@@ -1666,7 +1666,7 @@ static int process_one_request(struct conn *conn)
+ 
+ static struct conn *new_conn(void)
+ {
+-	struct conn *conn = g_new0(struct conn, 1);
++	struct conn *conn = xcalloc(1, sizeof(struct conn));
+ 
+ 	pthread_mutex_init(&conn->lock_write, NULL);
+ 	conn->rfd = -1;
+@@ -1714,7 +1714,7 @@ static void *process_requests(void *data_)
+ 
+ 	pthread_mutex_lock(&sshfs.lock);
+ 	close_conn(conn);
+-	g_hash_table_foreach_remove(sshfs.reqtab, (GHRFunc) clean_req, conn);
++	table_remove_if(sshfs.reqtab, (entry_func) clean_req, conn);
+ 	conn->lost = 1;
+ 	if (!sshfs.passive && (!sshfs.password_stdin || sshfs.password)) {
+ 		/* It isn't freed, because somebody may still be about to use
+@@ -1723,7 +1723,7 @@ static void *process_requests(void *data_)
+ 		next->prev = conn;
+ 		for (i = 0; i < sshfs.max_conns; i++) {
+ 			if (sshfs.conns[i] == conn)
+-				g_atomic_pointer_set(&sshfs.conns[i], next);
++				__atomic_store_n(&sshfs.conns[i], next, __ATOMIC_SEQ_CST);
+ 		}
+ 	}
+ 	sshfs.outstanding_len = 0;
+@@ -1799,7 +1799,7 @@ static int sftp_init_reply_ok(struct conn *conn, struct buffer *buf,
+ 				sshfs.ext_fsync = 1;
+ 			if (strcmp(ext, SFTP_EXT_LSETSTAT) == 0 &&
+ 			    strcmp(extdata, "1") == 0)
+-				g_atomic_int_set(&sshfs.ext_lsetstat, 1);
++				__atomic_store_n(&sshfs.ext_lsetstat, 1, __ATOMIC_SEQ_CST);
+ 
+ 			free(ext);
+ 			free(extdata);
+@@ -2025,7 +2025,7 @@ static int connect_remote(struct conn *conn)
+ 	if (err) {
+ 		close_conn(conn);
+ 		/* it isn't lost, the next login uses it again */
+-		g_atomic_int_set(&conn->broken, 0);
++		__atomic_store_n(&conn->broken, 0, __ATOMIC_SEQ_CST);
+ 	} else {
+ 		sshfs.num_connect++;
+ 	}
+@@ -2165,7 +2165,7 @@ static int sftp_request_send(struct conn *conn, uint8_t type, struct iovec *iov,
+ {
+ 	int err;
+ 	uint32_t id;
+-	struct request *req = g_new0(struct request, 1);
++	struct request *req = xcalloc(1, sizeof(struct request));
+ 
+ 	req->want_reply = want_reply;
+ 	req->end_func = end_func;
+@@ -2189,7 +2189,7 @@ static int sftp_request_send(struct conn *conn, uint8_t type, struct iovec *iov,
+ 	while (sshfs.outstanding_len > sshfs.max_outstanding_len)
+ 		pthread_cond_wait(&sshfs.outstanding_cond, &sshfs.lock);
+ 
+-	g_hash_table_insert(sshfs.reqtab, GUINT_TO_POINTER(id), req);
++	table_insert(sshfs.reqtab, (void *)(uintptr_t)(id), req);
+ 	if (sshfs.debug) {
+ 		gettimeofday(&req->start, NULL);
+ 		sshfs.num_sent++;
+@@ -2200,10 +2200,10 @@ static int sftp_request_send(struct conn *conn, uint8_t type, struct iovec *iov,
+ 
+ 	err = -EIO;
+ 	if (sftp_send_iov(conn, type, id, iov, count) == -1) {
+-		gboolean rmed;
++		int rmed;
+ 
+ 		pthread_mutex_lock(&sshfs.lock);
+-		rmed = g_hash_table_remove(sshfs.reqtab, GUINT_TO_POINTER(id));
++		rmed = table_remove(sshfs.reqtab, (void *)(uintptr_t)(id));
+ 		pthread_mutex_unlock(&sshfs.lock);
+ 
+ 		if (!rmed && !want_reply) {
+@@ -2336,18 +2336,18 @@ static int symlink_target_is_contained(const char *path, const char *target)
+ /* Tell the user once why a symlink can't be read, EPERM alone doesn't. */
+ static void report_blocked_symlink(const char *path)
+ {
+-	static gint reported;
++	static int reported;
+ 	char *full;
+ 	char *name;
+ 	char *msg;
+ 
+-	if (!g_atomic_int_compare_and_exchange(&reported, 0, 1))
++	if (__atomic_exchange_n(&reported, 1, __ATOMIC_SEQ_CST))
+ 		return;
+ 
+ 	/* The name comes from the server, so escape control characters */
+-	full = g_strconcat(sshfs.mountpoint, path, NULL);
+-	name = g_strescape(full, NULL);
+-	msg = g_strdup_printf("blocked symlink %s, its target is absolute or "
++	full = xasprintf("%s%s", sshfs.mountpoint, path);
++	name = xescape(full);
++	msg = xasprintf("blocked symlink %s, its target is absolute or "
+ 			      "could leave the mount; if you trust the server "
+ 			      "and everyone who can change its files, drop "
+ 			      "-o contain_symlinks or use "
+@@ -2356,9 +2356,9 @@ static void report_blocked_symlink(const char *path)
+ 		fprintf(stderr, "sshfs: %s\n", msg);
+ 	else
+ 		syslog(LOG_WARNING, "%s", msg);
+-	g_free(msg);
+-	g_free(name);
+-	g_free(full);
++	free(msg);
++	free(name);
++	free(full);
+ }
+ 
+ static void transform_symlink(const char *path, char **linkp)
+@@ -2459,19 +2459,19 @@ static int sftp_readdir_send(struct conn *conn, struct request **req,
+ 
+ static int sshfs_req_pending(struct request *req)
+ {
+-	if (g_hash_table_lookup(sshfs.reqtab, GUINT_TO_POINTER(req->id)))
++	if (table_lookup(sshfs.reqtab, (void *)(uintptr_t)(req->id)))
+ 		return 1;
+ 	else
+ 		return 0;
+ }
+ 
+ static int sftp_readdir_async(struct conn *conn, struct buffer *handle,
+-			      GPtrArray *entries)
++			      struct array *entries)
+ {
+ 	int err = 0;
+ 	int outstanding = 0;
+ 	int max = READDIR_START;
+-	GList *list = NULL;
++	struct array *list = array_new(NULL);
+ 
+ 	int done = 0;
+ 
+@@ -2490,16 +2490,13 @@ static int sftp_readdir_async(struct conn *conn, struct buffer *handle,
+ 				break;
+ 			}
+ 
+-			list = g_list_append(list, req);
++			array_add(list, req);
+ 			outstanding++;
+ 		}
+ 
+ 		if (outstanding) {
+-			GList *first;
+ 			/* wait for response to next request */
+-			first = g_list_first(list);
+-			req = first->data;
+-			list = g_list_delete_link(list, first);
++			req = array_shift(list);
+ 			outstanding--;
+ 
+ 			if (done) {
+@@ -2539,13 +2536,15 @@ static int sftp_readdir_async(struct conn *conn, struct buffer *handle,
+ 				buf_free(&name);
+ 		}
+ 	}
+-	assert(list == NULL);
++	assert(list->len == 0);
++
++	array_free(list);
+ 
+ 	return err;
+ }
+ 
+ static int sftp_readdir_sync(struct conn *conn, struct buffer *handle,
+-			     GPtrArray *entries)
++			     struct array *entries)
+ {
+ 	int err;
+ 	do {
+@@ -2569,20 +2568,22 @@ static int sftp_readdir_sync(struct conn *conn, struct buffer *handle,
+  * cached, however late they arrive.  Some servers read the sizes when they open
+  * the directory, so this has to come before OPENDIR.
+  */
++static int invalidate_if_writing(void *path, void *ce, void *data)
++{
++	(void) data;
++	if (((struct conntab_entry *) ce)->pending_writes > 0)
++		cache_invalidate(path);
++	return 0;
++}
++
+ static void invalidate_pending_writes(void)
+ {
+-	GHashTableIter iter;
+-	gpointer path, ce;
+ 
+ 	if (sshfs.max_conns == 1 || !sshfs.dir_cache)
+ 		return;
+ 
+ 	pthread_mutex_lock(&sshfs.lock);
+-	g_hash_table_iter_init(&iter, sshfs.conntab);
+-	while (g_hash_table_iter_next(&iter, &path, &ce)) {
+-		if (((struct conntab_entry *) ce)->pending_writes > 0)
+-			cache_invalidate(path);
+-	}
++	table_foreach(sshfs.conntab, invalidate_if_writing, NULL);
+ 	pthread_mutex_unlock(&sshfs.lock);
+ }
+ 
+@@ -2593,7 +2594,7 @@ static int sshfs_opendir(const char *path, struct fuse_file_info *fi)
+ 	struct buffer buf;
+ 	struct dir_handle *handle;
+ 
+-	handle = g_new0(struct dir_handle, 1);
++	handle = xcalloc(1, sizeof(struct dir_handle));
+ 	if(handle == NULL)
+ 		return -ENOMEM;
+ 
+@@ -2611,19 +2612,19 @@ static int sshfs_opendir(const char *path, struct fuse_file_info *fi)
+ 		handle->conn->dir_count++;
+ 		pthread_mutex_unlock(&sshfs.lock);
+ 		handle->has_handle = 1;
+-		handle->path = g_strdup(path);
++		handle->path = xstrdup(path);
+ 		fi->fh = (unsigned long) handle;
+ 	} else
+-		g_free(handle);
++		free(handle);
+ 	buf_free(&buf);
+ 	return err;
+ }
+ 
+-static void free_dir_entry(gpointer data)
++static void free_dir_entry(void *data)
+ {
+ 	struct dir_entry *entry = data;
+ 	free(entry->name);
+-	g_free(entry);
++	free(entry);
+ }
+ 
+ /*
+@@ -2659,8 +2660,8 @@ static int sshfs_reopen_dir(struct dir_handle *handle, const char *path)
+ 		buf_finish(&handle->buf);
+ 		handle->has_handle = 1;
+ 		handle->buf_exhausted = 0;
+-		g_free(handle->path);
+-		handle->path = g_strdup(path);
++		free(handle->path);
++		handle->path = xstrdup(path);
+ 	}
+ 	return err;
+ }
+@@ -2696,9 +2697,9 @@ static int sshfs_readdir(const char *path, void *dbuf, fuse_fill_dir_t filler,
+ 			handle->read_err = sshfs_reopen_dir(handle, path);
+ 		if (!handle->read_err) {
+ 			if (handle->entries)
+-				g_ptr_array_free(handle->entries, TRUE);
++				array_free(handle->entries);
+ 			handle->entries =
+-				g_ptr_array_new_with_free_func(free_dir_entry);
++				array_new(free_dir_entry);
+ 			if (sshfs.sync_readdir)
+ 				handle->read_err = sftp_readdir_sync(
+ 					handle->conn, &handle->buf,
+@@ -2719,7 +2720,7 @@ static int sshfs_readdir(const char *path, void *dbuf, fuse_fill_dir_t filler,
+ 	 * let it do the offset-based slicing itself.
+ 	 */
+ 	for (i = 0; i < handle->entries->len; i++) {
+-		struct dir_entry *entry = g_ptr_array_index(handle->entries, i);
++		struct dir_entry *entry = handle->entries->items[i];
+ 		filler(dbuf, entry->name, &entry->stbuf, 0, 0);
+ 	}
+ 
+@@ -2743,9 +2744,9 @@ static int sshfs_releasedir(const char *path, struct fuse_file_info *fi)
+ 	handle->conn->dir_count--;
+ 	pthread_mutex_unlock(&sshfs.lock);
+ 	if (handle->entries)
+-		g_ptr_array_free(handle->entries, TRUE);
+-	g_free(handle->path);
+-	g_free(handle);
++		array_free(handle->entries);
++	free(handle->path);
++	free(handle);
+ 	return err;
+ }
+ 
+@@ -2936,10 +2937,10 @@ static int sshfs_rename(const char *from, const char *to, unsigned int flags)
+ 
+ 	if (!err && sshfs.max_conns > 1) {
+ 		pthread_mutex_lock(&sshfs.lock);
+-		ce = g_hash_table_lookup(sshfs.conntab, from);
++		ce = table_lookup(sshfs.conntab, from);
+ 		if (ce != NULL) {
+-			g_hash_table_replace(sshfs.conntab, g_strdup(to), ce);
+-			g_hash_table_remove(sshfs.conntab, from);
++			table_replace(sshfs.conntab, xstrdup(to), ce);
++			table_remove(sshfs.conntab, from);
+ 		}
+ 		pthread_mutex_unlock(&sshfs.lock);
+ 	}
+@@ -3017,7 +3018,7 @@ static int sshfs_setattr(struct conn *conn, const char *path,
+ 			 const struct buffer *attrs)
+ {
+ 	int use_lsetstat = !sshfs.follow_symlinks &&
+-			   g_atomic_int_get(&sshfs.ext_lsetstat);
++			   __atomic_load_n(&sshfs.ext_lsetstat, __ATOMIC_SEQ_CST);
+ 	struct stat st;
+ 	int err, lerr;
+ 
+@@ -3189,7 +3190,7 @@ static int sshfs_utimens(const char *path, const struct timespec tv[2],
+ 	return err;
+ }
+ 
+-static gboolean conntab_entry_is(gpointer key, gpointer value, gpointer data)
++static int conntab_entry_is(void *key, void *value, void *data)
+ {
+ 	(void) key;
+ 	return value == data;
+@@ -3238,7 +3239,7 @@ static int sshfs_open_common(const char *path, mode_t mode,
+ 	if (fi->flags & O_APPEND)
+ 		pflags |= SSH_FXF_APPEND;
+ 
+-	sf = g_new0(struct sshfs_file, 1);
++	sf = xcalloc(1, sizeof(struct sshfs_file));
+ 	list_init(&sf->write_reqs);
+ 	pthread_cond_init(&sf->write_finished, NULL);
+ 	/* Assume random read after open */
+@@ -3247,10 +3248,10 @@ static int sshfs_open_common(const char *path, mode_t mode,
+ 	pthread_mutex_lock(&sshfs.lock);
+ 	sf->modifver= sshfs.modifver;
+ 	if (sshfs.max_conns > 1) {
+-		ce = g_hash_table_lookup(sshfs.conntab, path);
++		ce = table_lookup(sshfs.conntab, path);
+ 		if (!ce) {
+-			ce = g_new0(struct conntab_entry, 1);
+-			g_hash_table_insert(sshfs.conntab, g_strdup(path), ce);
++			ce = xcalloc(1, sizeof(struct conntab_entry));
++			table_insert(sshfs.conntab, xstrdup(path), ce);
+ 		}
+ 		if (ce->conn == NULL || ce->conn->lost)
+ 			ce->conn = get_conn(NULL, NULL);
+@@ -3308,14 +3309,14 @@ static int sshfs_open_common(const char *path, mode_t mode,
+ 			sf->conn->file_count--;
+ 			sf->ce->refcount--;
+ 			if (sf->ce->refcount == 0) {
+-				g_hash_table_foreach_remove(sshfs.conntab,
++				table_remove_if(sshfs.conntab,
+ 							    conntab_entry_is,
+ 							    sf->ce);
+-				g_free(sf->ce);
++				free(sf->ce);
+ 			}
+ 			pthread_mutex_unlock(&sshfs.lock);
+ 		}
+-		g_free(sf);
++		free(sf);
+ 	}
+ 	buf_free(&buf);
+ 	return err;
+@@ -3394,13 +3395,13 @@ static int sshfs_release(const char *path, struct fuse_file_info *fi)
+ 		sf->conn->file_count--;
+ 		ce->refcount--;
+ 		if (ce->refcount == 0) {
+-			g_hash_table_foreach_remove(sshfs.conntab,
++			table_remove_if(sshfs.conntab,
+ 						    conntab_entry_is, ce);
+-			g_free(ce);
++			free(ce);
+ 		}
+ 		pthread_mutex_unlock(&sshfs.lock);
+ 	}
+-	g_free(sf);
++	free(sf);
+ 	return 0;
+ }
+ 
+@@ -3455,7 +3456,7 @@ static void sshfs_read_begin(struct request *req)
+ static struct read_chunk *sshfs_send_read(struct sshfs_file *sf, size_t size,
+ 					  off_t offset)
+ {
+-	struct read_chunk *chunk = g_new0(struct read_chunk, 1);
++	struct read_chunk *chunk = xcalloc(1, sizeof(struct read_chunk));
+ 	struct buffer *handle = &sf->handle;
+ 
+ 	pthread_cond_init(&chunk->sio.finished, NULL);
+@@ -3471,7 +3472,7 @@ static struct read_chunk *sshfs_send_read(struct sshfs_file *sf, size_t size,
+ 		struct read_req *rreq;
+ 		size_t bsize = size < sshfs.max_read ? size : sshfs.max_read;
+ 
+-		rreq = g_new0(struct read_req, 1);
++		rreq = xcalloc(1, sizeof(struct read_req));
+ 		rreq->sio = &chunk->sio;
+ 		rreq->size = bsize;
+ 		buf_init(&rreq->data, 0);
+@@ -3543,7 +3544,7 @@ static int wait_chunk(struct read_chunk *chunk, char *buf, size_t size)
+ 			size -= rreq->res;
+ 			list_del(&rreq->list);
+ 			buf_free(&rreq->data);
+-			g_free(rreq);
++			free(rreq);
+ 		}
+ 	}
+ 
+@@ -4080,14 +4081,14 @@ static int processing_init(void)
+ 
+ 	pthread_mutex_init(&sshfs.lock, NULL);
+ 	pthread_cond_init(&sshfs.outstanding_cond, NULL);
+-	sshfs.reqtab = g_hash_table_new(NULL, NULL);
++	sshfs.reqtab = table_new(TABLE_POINTERS, NULL, NULL);
+ 	if (!sshfs.reqtab) {
+ 		fprintf(stderr, "failed to create hash table\n");
+ 		return -1;
+ 	}
+ 	if (sshfs.max_conns > 1) {
+-		sshfs.conntab = g_hash_table_new_full(g_str_hash, g_str_equal,
+-						      g_free, NULL);
++		sshfs.conntab = table_new(TABLE_STRINGS,
++						      free, NULL);
+ 		if (!sshfs.conntab) {
+ 			fprintf(stderr, "failed to create hash table\n");
+ 			return -1;
+@@ -4222,9 +4223,9 @@ static int sshfs_opt_proc(void *data, const char *arg, int key,
+ 	switch (key) {
+ 	case FUSE_OPT_KEY_OPT:
+ 		if (is_ssh_opt(arg)) {
+-			tmp = g_strdup_printf("-o%s", arg);
++			tmp = xasprintf("-o%s", arg);
+ 			ssh_add_arg(tmp);
+-			g_free(tmp);
++			free(tmp);
+ 			return 0;
+ 		}
+ 		/* Pass through */
+@@ -4303,9 +4304,9 @@ static int sshfs_opt_proc(void *data, const char *arg, int key,
+ 
+ 
+ 	case KEY_PORT:
+-		tmp = g_strdup_printf("-oPort=%s", arg + 2);
++		tmp = xasprintf("-oPort=%s", arg + 2);
+ 		ssh_add_arg(tmp);
+-		g_free(tmp);
++		free(tmp);
+ 		return 0;
+ 
+ 	case KEY_COMPRESS:
+@@ -4313,9 +4314,9 @@ static int sshfs_opt_proc(void *data, const char *arg, int key,
+ 		return 0;
+ 
+ 	case KEY_CONFIGFILE:
+-		tmp = g_strdup_printf("-F%s", arg + 2);
++		tmp = xasprintf("-F%s", arg + 2);
+ 		ssh_add_arg(tmp);
+-		g_free(tmp);
++		free(tmp);
+ 		return 0;
+ 
+ 	case KEY_MODULES:
+@@ -4511,7 +4512,7 @@ static char *find_base_path(void)
+ 
+ static char *fsname_escape_commas(char *fsnameold)
+ {
+-	char *fsname = g_malloc(strlen(fsnameold) * 2 + 1);
++	char *fsname = xmalloc(strlen(fsnameold) * 2 + 1);
+ 	char *d = fsname;
+ 	char *s;
+ 
+@@ -4521,7 +4522,7 @@ static char *fsname_escape_commas(char *fsnameold)
+ 		*d++ = *s;
+ 	}
+ 	*d = '\0';
+-	g_free(fsnameold);
++	free(fsnameold);
+ 
+ 	return fsname;
+ }
+@@ -4598,10 +4599,10 @@ static void parse_idmap_line(char *line, const char* filename,
+ 
+ /* read a uidmap or gidmap */
+ static void read_id_map(char *file, uint32_t *(*map_fn)(char *),
+-		const char *name_id, GHashTable **idmap, GHashTable **r_idmap)
++		const char *name_id, struct table **idmap, struct table **r_idmap)
+ {
+-	*idmap = g_hash_table_new(NULL, NULL);
+-	*r_idmap = g_hash_table_new(NULL, NULL);
++	*idmap = table_new(TABLE_POINTERS, NULL, NULL);
++	*r_idmap = table_new(TABLE_POINTERS, NULL, NULL);
+ 	FILE *fp;
+ 	char line[LINE_MAX];
+ 	unsigned int lineno = 0;
+@@ -4650,8 +4651,8 @@ static void read_id_map(char *file, uint32_t *(*map_fn)(char *),
+ 
+ 		DEBUG("%s: remote %s %u => local %s %u\n",
+ 				name, name_id, remote_id, name_id, *local_id);
+-		g_hash_table_insert(*idmap, GUINT_TO_POINTER(remote_id), GUINT_TO_POINTER(*local_id));
+-		g_hash_table_insert(*r_idmap, GUINT_TO_POINTER(*local_id), GUINT_TO_POINTER(remote_id));
++		table_insert(*idmap, (void *)(uintptr_t)(remote_id), (void *)(uintptr_t)(*local_id));
++		table_insert(*r_idmap, (void *)(uintptr_t)(*local_id), (void *)(uintptr_t)(remote_id));
+ 		free(name);
+ 		free(local_id);
+ 	}
+@@ -4883,19 +4884,19 @@ int main(int argc, char *argv[])
+ 		exit(1);
+ 	}
+ 
+-	sshfs.conns = g_new(struct conn *, sshfs.max_conns);
++	sshfs.conns = xmalloc((sshfs.max_conns) * sizeof(struct conn *));
+ 	for (i = 0; i < sshfs.max_conns; i++)
+ 		sshfs.conns[i] = new_conn();
+ 
+-	fsname = g_strdup(sshfs.host);
+-	sshfs.base_path = g_strdup(find_base_path());
++	fsname = xstrdup(sshfs.host);
++	sshfs.base_path = xstrdup(find_base_path());
+ 
+ 	if (sshfs.ssh_command)
+ 		set_ssh_command();
+ 
+-	tmp = g_strdup_printf("-%i", sshfs.ssh_ver);
++	tmp = xasprintf("-%i", sshfs.ssh_ver);
+ 	ssh_add_arg(tmp);
+-	g_free(tmp);
++	free(tmp);
+ 	if (sshfs.sftp_server)
+ 		sftp_server = sshfs.sftp_server;
+ 	else if (sshfs.ssh_ver == 1)
+@@ -4923,10 +4924,10 @@ int main(int argc, char *argv[])
+ 		sshfs.max_write = 65536;
+ 
+ 	fsname = fsname_escape_commas(fsname);
+-	tmp = g_strdup_printf("-osubtype=sshfs,fsname=%s", fsname);
++	tmp = xasprintf("-osubtype=sshfs,fsname=%s", fsname);
+ 	fuse_opt_insert_arg(&args, 1, tmp);
+-	g_free(tmp);
+-	g_free(fsname);
++	free(tmp);
++	free(fsname);
+ 
+ 	if(sshfs.dir_cache)
+ 		sshfs.op = cache_wrap(&sshfs_oper);
+diff --git a/test/test_cache.c b/test/test_cache.c
+index 13c7e59..69f7188 100644
+--- a/test/test_cache.c
++++ b/test/test_cache.c
+@@ -17,7 +17,7 @@
+ */
+ 
+ #include <errno.h>
+-#include <glib.h>
++#include "util.h"
+ #include <pthread.h>
+ #include <stdint.h>
+ #include <stdio.h>
+@@ -42,18 +42,23 @@ static time_t test_time(time_t *tp)
+ }
+ 
+ /*
+- * Count the strings cache.c gets from g_strndup() that are still allocated,
+- * so a missing g_free() shows up in every build and not only under LSan.  The
++ * Count the strings cache.c gets from xstrndup() that are still allocated,
++ * so a missing free() shows up in every build and not only under LSan.  The
+  * addresses are stored complemented so that LSan does not treat this table as
+  * a reference to them.
+  */
++static void copy_string(char *to, const char *from, size_t size)
++{
++	snprintf(to, size, "%s", from);
++}
++
+ #define MAX_TRACKED 256
+ static uintptr_t tracked[MAX_TRACKED];
+ static int ntracked;
+ 
+-static char *test_strndup(const char *s, gsize n)
++static char *test_strndup(const char *s, size_t n)
+ {
+-	char *p = g_strndup(s, n);
++	char *p = xstrndup(s, n);
+ 
+ 	if (ntracked == MAX_TRACKED)
+ 		abort();
+@@ -61,7 +66,7 @@ static char *test_strndup(const char *s, gsize n)
+ 	return p;
+ }
+ 
+-static void test_free(gpointer p)
++static void test_free(void *p)
+ {
+ 	int i;
+ 
+@@ -71,18 +76,18 @@ static void test_free(gpointer p)
+ 			break;
+ 		}
+ 	}
+-	g_free(p);
++	free(p);
+ }
+ 
+-#undef g_strndup
+-#undef g_free
+-#define g_strndup(s, n) test_strndup(s, n)
+-#define g_free(p) test_free(p)
++#undef xstrndup
++#undef free
++#define xstrndup(s, n) test_strndup(s, n)
++#define free(p) test_free(p)
+ #define time(tp) test_time(tp)
+ #include "../cache.c"
+ #undef time
+-#undef g_free
+-#undef g_strndup
++#undef free
++#undef xstrndup
+ 
+ /* ---- harness ---- */
+ 
+@@ -185,7 +190,7 @@ static struct fent *ent_add(const char *path, mode_t mode, off_t size)
+ 	}
+ 	memset(e, 0, sizeof(*e));
+ 	e->used = 1;
+-	g_strlcpy(e->path, path, sizeof(e->path));
++	copy_string(e->path, path, sizeof(e->path));
+ 	e->ino = ++next_ino;
+ 	e->mode = mode;
+ 	e->size = size;
+@@ -206,7 +211,7 @@ static void mk_link(const char *path, const char *target)
+ {
+ 	struct fent *e = ent_add(path, S_IFLNK | 0777, 0);
+ 
+-	g_strlcpy(e->link, target, sizeof(e->link));
++	copy_string(e->link, target, sizeof(e->link));
+ }
+ 
+ static int ent_create(const char *path, mode_t mode)
+@@ -444,9 +449,9 @@ static int fake_rename(const char *from, const char *to, unsigned int flags)
+ 		if (!e->used || strncmp(e->path, from, n) != 0 ||
+ 		    (e->path[n] != '\0' && e->path[n] != '/'))
+ 			continue;
+-		np = g_strdup_printf("%s%s", to, e->path + n);
+-		g_strlcpy(e->path, np, sizeof(e->path));
+-		g_free(np);
++		np = xasprintf("%s%s", to, e->path + n);
++		copy_string(e->path, np, sizeof(e->path));
++		free(np);
+ 	}
+ 	return 0;
+ }
+@@ -463,7 +468,7 @@ static int fake_link(const char *from, const char *to)
+ 		return -EEXIST;
+ 	l = ent_add(to, e->mode, e->size);
+ 	l->ino = e->ino;
+-	g_strlcpy(l->link, e->link, sizeof(l->link));
++	copy_string(l->link, e->link, sizeof(l->link));
+ 	sync_inode(e);
+ 	return 0;
+ }
+@@ -589,7 +594,7 @@ static void advance(time_t secs)
+ 
+ static void reset_state(void)
+ {
+-	g_hash_table_remove_all(cache.table);
++	table_remove_all(cache.table);
+ 	memset(ents, 0, sizeof(ents));
+ 	memset(&calls, 0, sizeof(calls));
+ 	hook_getattr = NULL;
+@@ -631,7 +636,7 @@ static int collect(void *buf, const char *name, const struct stat *st,
+ 
+ 	(void) flags;
+ 	if (l->n < MAX_ENT) {
+-		g_strlcpy(l->name[l->n], name, sizeof(l->name[0]));
++		copy_string(l->name[l->n], name, sizeof(l->name[0]));
+ 		l->mode[l->n] = st->st_mode;
+ 		l->size[l->n] = st->st_size;
+ 		l->ino[l->n] = st->st_ino;
+@@ -1217,7 +1222,7 @@ static void test_readlink_cached(void)
+ 
+ 	REQUIRE(ops->readlink("/l", buf, sizeof(buf)) == 0);
+ 	CHECK(strcmp(buf, "target-1") == 0);
+-	g_strlcpy(ent_get("/l")->link, "target-2", PATH_LEN);
++	copy_string(ent_get("/l")->link, "target-2", PATH_LEN);
+ 	advance(10);
+ 	REQUIRE(ops->readlink("/l", buf, sizeof(buf)) == 0);
+ 	CHECK(strcmp(buf, "target-1") == 0 && calls.readlink == 1);
+@@ -1293,7 +1298,7 @@ static void test_readlink_freed(void)
+ 
+ 	REQUIRE(ops->readlink("/l", buf, sizeof(buf)) == 0);
+ 	CHECK(ntracked == 1);
+-	g_hash_table_remove_all(cache.table);
++	table_remove_all(cache.table);
+ 	CHECK(ntracked == 0);
+ }
+ 
+@@ -1591,11 +1596,11 @@ static void test_clean_interval(void)
+ 	advance(55);
+ 	get_files("c");			/* valid until T0+65 */
+ 	/* a and b are expired but linger: the interval has not passed */
+-	CHECK(g_hash_table_size(cache.table) == 3);
++	CHECK(table_size(cache.table) == 3);
+ 
+ 	advance(6);			/* T0+61 */
+ 	get_files("d");
+-	CHECK(g_hash_table_size(cache.table) == 2);
++	CHECK(table_size(cache.table) == 2);
+ 	CHECK(!cache_lookup("/a") && !cache_lookup("/b"));
+ 	CHECK(cache_lookup("/c") && cache_lookup("/d"));
+ 	CHECK(cache.last_cleaned == T0 + 61);
+@@ -1611,10 +1616,10 @@ static void test_clean_by_size(void)
+ 
+ 	get_files("abcd");
+ 	/* over the limit, but the minimum interval has not passed */
+-	CHECK(g_hash_table_size(cache.table) == 4);
++	CHECK(table_size(cache.table) == 4);
+ 	advance(6);
+ 	get_files("e");
+-	CHECK(g_hash_table_size(cache.table) == 1);
++	CHECK(table_size(cache.table) == 1);
+ 	CHECK(!cache_lookup("/a") && cache_lookup("/e"));
+ 
+ 	/* the limit is soft: entries that are still valid stay */
+@@ -1623,7 +1628,7 @@ static void test_clean_by_size(void)
+ 	advance(6);
+ 	get_files("i");
+ 	CHECK(cache.last_cleaned == T0 + 12);
+-	CHECK(g_hash_table_size(cache.table) == 4);
++	CHECK(table_size(cache.table) == 4);
+ 	CHECK(!cache_lookup("/e") && !probe("/f"));
+ }
+ 
+@@ -1644,7 +1649,7 @@ static void test_clean_keeps_node_with_valid_part(void)
+ 	CHECK(cache.last_cleaned == T0 + 20);
+ 	CHECK(cache_lookup("/d/a") == NULL);	/* attributes expired */
+ 	CHECK(cache_lookup("/d") != NULL);	/* listing still valid */
+-	CHECK(g_hash_table_size(cache.table) == 2);
++	CHECK(table_size(cache.table) == 2);
+ 	CHECK(!probe_dir("/d"));
+ }
+ 
+@@ -1655,7 +1660,7 @@ static int parse(const char *opts)
+ {
+ 	char a0[] = "sshfs";
+ 	char a1[] = "-o";
+-	char *a2 = opts ? g_strdup(opts) : NULL;
++	char *a2 = opts ? xstrdup(opts) : NULL;
+ 	char *argv[] = { a0, a1, a2, NULL };
+ 	struct fuse_args args = FUSE_ARGS_INIT(opts ? 3 : 1, argv);
+ 	int left = -1;
+@@ -1663,7 +1668,7 @@ static int parse(const char *opts)
+ 	if (cache_parse_options(&args) == 0)
+ 		left = args.argc;
+ 	fuse_opt_free_args(&args);
+-	g_free(a2);
++	free(a2);
+ 	return left;
+ }
+ 
+@@ -1837,7 +1842,7 @@ int main(void)
+ 		tc->fn();
+ 
+ 		/* dropping every node must free everything it holds */
+-		g_hash_table_remove_all(cache.table);
++		table_remove_all(cache.table);
+ 		if (ntracked) {
+ 			printf("#   %d cached string(s) not freed\n", ntracked);
+ 			cur_fails++;
+@@ -1863,7 +1868,7 @@ int main(void)
+ 		}
+ 	}
+ 
+-	g_hash_table_destroy(cache.table);
++	table_destroy(cache.table);
+ 	cache.table = NULL;
+ 	return failed ? 1 : 0;
+ }
