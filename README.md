@@ -31,6 +31,9 @@ libfuse 3, git and patch.  It is patched (`SSHFS/patches`) to do without
 GLib.  It is left out on OpenBSD, NetBSD and Windows,
 which have no libfuse 3.  sshfs is under its own license (`SSHFS/sshfs/COPYING`).
 
+archivemount (archivemount-ng), which Filer mounts archives with, comes the
+same way and also needs the development files of libarchive.
+
 ## Making it the desktop's file manager
 
 The Gershwin session starts Filer at the next login.  Where another

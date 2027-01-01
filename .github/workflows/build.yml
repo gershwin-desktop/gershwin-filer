@@ -61,12 +61,12 @@ jobs:
             name: Arch x86_64
             image: archlinux:latest
             prep: pacman -Syu --noconfirm && pacman -S --noconfirm base-devel git zstd
-            sshfs: pacman -S --noconfirm fuse3
+            sshfs: pacman -S --noconfirm fuse3 libarchive
           - distro: debian
             name: Debian x86_64
             image: debian:bookworm
             prep: echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/ci-unsafe-io && apt-get update && apt-get -y install git zstd
-            sshfs: apt-get -y install libfuse3-dev
+            sshfs: apt-get -y install libfuse3-dev libarchive-dev
     steps:
       - name: Install git
         run: ${{ matrix.prep }}
@@ -114,7 +114,7 @@ jobs:
           sh gershwin-filer/Tests/ci-install-gershwin-fonts.sh gershwin-developer
           sh gershwin-filer/Tests/ci-system-layer.sh save "$GITHUB_WORKSPACE/ci-system/base.tar.zst"
 
-      - name: Install what sshfs is built with
+      - name: Install what sshfs and archivemount are built with
         run: ${{ matrix.sshfs }}
 
       - name: Build Filer

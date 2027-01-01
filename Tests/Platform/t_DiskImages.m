@@ -124,6 +124,17 @@ int main(void)
   PASS(handed != nil && onMain, "the result is handed to the main thread")
   END_SET("S-PLAT-609 attaching")
 
+  START_SET("S-OPS-707 the archivemount installed with the application comes first")
+  NSString *tools = [NSSearchPathForDirectoriesInDomains(GSToolsDirectory, NSSystemDomainMask, YES)
+      firstObject];
+  NSString *ours = [tools stringByAppendingPathComponent:@"archivemount"];
+  if (![[NSFileManager defaultManager] isExecutableFileAtPath:ours]) {
+    SKIP("no archivemount is installed in the System domain")
+  }
+  GWDiskImageAttacher *real = [[[GWDiskImageAttacher alloc] init] autorelease];
+  PASS_EQUAL(real.toolLocator(@"archivemount"), ours, "archivemount is ours");
+  END_SET("S-OPS-707 the archivemount installed with the application comes first")
+
   START_SET("S-OPS-707 mounting an archive")
   [ran removeAllObjects];
   NSString *message = nil;

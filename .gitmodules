@@ -2,3 +2,7 @@
 	path = SSHFS/sshfs
 	url = https://github.com/libfuse/sshfs
 	shallow = true
+[submodule "ArchiveMount/archivemount-ng"]
+	path = ArchiveMount/archivemount-ng
+	url = https://git.sr.ht/~nabijaczleweli/archivemount-ng
+	shallow = true

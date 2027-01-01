@@ -940,7 +940,8 @@ history.
 
 - **S-OPS-707** Mount.  "Mount" in the File menu and in the context menu of
   one archive (not of a compressed file, which holds no folder) mounts it
-  read-only with `archivemount` (FUSE) on a folder named after it under
+  read-only with `archivemount` (FUSE; the one installed with the
+  application, else the operating system's) on a folder named after it under
   `gershwin-images`, as a disk image is (S-PLAT-609), on a background
   thread; a window opens on it once it is mounted.  The mount is a volume:
   it is on the desktop and in the sidebar, and ejects like a disk image.

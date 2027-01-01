@@ -13,6 +13,7 @@
 #import <GWCoreServices/GWMissingProgram.h>
 #import <GWCoreServices/GWTaskLaunch.h>
 
+#import "GWBundledTool.h"
 #import "GWLocalization.h"
 #import "GWNetwork.h"
 
@@ -89,13 +90,10 @@ static NSString *SystemTool(NSString *name)
   NSArray *directories =
       @[ @"/usr/bin", @"/bin", @"/usr/local/bin", @"/usr/sbin", @"/sbin", @"/usr/local/sbin" ];
 
-  /* The sshfs built with us comes before the distribution's.  Only sshfs:
-   * our tools named like system commands must not stand in for those. */
-  if ([name isEqual:@"sshfs"]) {
-    directories = [NSSearchPathForDirectoriesInDomains(GSToolsDirectory, NSSystemDomainMask, YES)
-        arrayByAddingObjectsFromArray:directories];
+  NSString *bundled = GWBundledTool(name);
+  if (bundled != nil) {
+    return bundled;
   }
-
   for (NSString *directory in directories) {
     NSString *path = [directory stringByAppendingPathComponent:name];
     if ([[NSFileManager defaultManager] isExecutableFileAtPath:path]) {

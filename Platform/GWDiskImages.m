@@ -7,6 +7,7 @@
 #import <GWCoreServices/GWMissingProgram.h>
 #import <GWCoreServices/GWTaskLaunch.h>
 
+#import "GWBundledTool.h"
 #import "GWDiskImages.h"
 #import "GWLocalization.h"
 #import <AppKit/NSApplication.h> /* the modal run loop modes */
@@ -51,6 +52,10 @@ static NSString *FindTool(NSString *name)
   NSString *search = [[[NSProcessInfo processInfo] environment] objectForKey:@"PATH"];
   NSArray *folders = [[search ?: @"" componentsSeparatedByString:@":"]
       arrayByAddingObjectsFromArray:@[ @"/usr/local/bin", @"/usr/bin", @"/bin" ]];
+  NSString *bundled = GWBundledTool(name);
+  if (bundled != nil) {
+    return bundled;
+  }
   for (NSString *folder in folders) {
     NSString *path = [folder stringByAppendingPathComponent:name];
     if ([folder length] > 0 && [[NSFileManager defaultManager] isExecutableFileAtPath:path]) {

@@ -73,6 +73,7 @@ GWPlatform_OBJC_FILES += DADisk.m
 # NBNSProbe.m and WSDiscoveryProbe.m count references by hand; their
 # headers and GWImageCopy.c stay private to the framework and the helper.
 GWPlatform_HEADER_FILES += GWNetwork.h GWImageWrite.h GWImageCopy.h ISOWriteState.h
+GWPlatform_OBJC_FILES += GWBundledTool.m
 GWPlatform_OBJC_FILES += GWNetwork.m GWNetworkMounter.m GWNetworkBrowser.m NBNSProbe.m \
 	WSDiscoveryProbe.m GWImageWrite.m
 GWPlatform_C_FILES += GWImageCopy.c
