@@ -968,7 +968,7 @@ the same keys is worked out once; unit `Tests/Filer/t_DropOperation.m`):
 - A link dragged to become a location file is always a copy whatever the keys.
 - Documents dropped on an application's icon open in that application, as on its
   Dock tile (S-DOCK-042): only documents of kinds it declares (a file without an
-  extension is plain text), any document with Command and Option held; a folder or
+  extension is plain text), any document with Command or Option held; a folder or
   an application is no document, so the drop is refused.  The answer is Copy.
 - Control held changes nothing.
 - The toolkit's drag events carry no keys; it narrows the offer instead (Copy for

@@ -493,9 +493,9 @@ static BOOL ApplicationTakes(NSString *app, NSString *path)
 
 BOOL GWApplicationTakesDroppedPaths(NSString *application, NSArray *paths, NSUInteger modifiers)
 {
-  /* Command and Option together try it anyway. */
-  NSUInteger both = NSCommandKeyMask | NSAlternateKeyMask;
-  BOOL forced = (modifiers & both) == both;
+  /* Command or Option lets the user open a document the application does not
+   * declare, so one held key is enough to try it. */
+  BOOL forced = (modifiers & (NSCommandKeyMask | NSAlternateKeyMask)) != 0;
   for (NSString *path in paths) {
     BOOL folder = NO;
     [[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&folder];

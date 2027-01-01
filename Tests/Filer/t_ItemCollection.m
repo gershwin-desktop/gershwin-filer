@@ -7,6 +7,7 @@
  * (S-CORE-056 to S-CORE-062, S-CORE-066 to S-CORE-070, S-CORE-079,
  * S-CORE-088), driven without a window through a stand-in layout. */
 
+#import "GWInteractionRules.h"
 #import "GWItemCollectionController.h"
 #import "ItemCollectionStubs.h"
 #import "Testing.h"
@@ -136,6 +137,9 @@ static GWItemCollectionController *Collection(NSArray *items, BOOL list, GWFakeL
 int main(void)
 {
   NSAutoreleasePool *pool = [NSAutoreleasePool new];
+  /* A drag over an application shows an emblem, which is a window, and a
+   * window needs the application as the application itself does. */
+  [NSApplication sharedApplication];
   NSString *root = [NSTemporaryDirectory()
       stringByAppendingPathComponent:[@"gwcollection-"
                                          stringByAppendingString:[[NSProcessInfo processInfo]
@@ -641,6 +645,16 @@ int main(void)
     [drag.board setPropertyList:@[ doc ] forType:NSFilenamesPboardType];
     PASS([apps operationForDrag:(id<NSDraggingInfo>)drag atPoint:onApp] == NSDragOperationCopy,
          "S-CORE-088 and takes one it opens");
+    /* S-CORE-088: Command or Option opens a document of any kind; Control does not. */
+    NSArray *oneDoc = @[ picture ];
+    PASS(GWApplicationTakesDroppedPaths(viewer, oneDoc, NSCommandKeyMask),
+         "S-CORE-088 Command opens a document of a kind the application does not declare");
+    PASS(GWApplicationTakesDroppedPaths(viewer, oneDoc, NSAlternateKeyMask),
+         "S-CORE-088 Option opens a document of a kind the application does not declare");
+    PASS(!GWApplicationTakesDroppedPaths(viewer, oneDoc, NSControlKeyMask),
+         "S-CORE-088 Control alone does not open a document of an undeclared kind");
+    PASS(!GWApplicationTakesDroppedPaths(viewer, @[ viewer ], NSCommandKeyMask),
+         "S-CORE-088 a folder or application is refused even with Command");
     [GWStubOpenedWith() removeAllObjects];
     [animations removeAllObjects];
     PASS([apps performDrag:(id<NSDraggingInfo>)drag atPoint:onApp], "the drop is taken");
