@@ -1510,6 +1510,19 @@ int main(void)
          "a listing may take 10 seconds (S-NET-307)");
     END_SET("S-NET-307, S-NET-501 deadlines and the reason shown")
 
+    START_SET("S-NET-302 the sshfs installed with the application comes first")
+    NSString *tools = [NSSearchPathForDirectoriesInDomains(GSToolsDirectory, NSSystemDomainMask, YES)
+        firstObject];
+    NSString *ours = [tools stringByAppendingPathComponent:@"sshfs"];
+    if (![files isExecutableFileAtPath:ours]) {
+      SKIP("no sshfs is installed in the System domain")
+    }
+    GWNetworkMounter *real = [[[GWNetworkMounter alloc] initWithSystem:GWSystemLinux] autorelease];
+    PASS_EQUAL(real.toolLocator(@"sshfs"), ours, "sshfs is ours");
+    PASS(![real.toolLocator(@"umount") hasPrefix:tools],
+         "the wrappers named like system commands are not picked up");
+    END_SET("S-NET-302 the sshfs installed with the application comes first")
+
     [files removeItemAtPath:root error:NULL];
   }
   return 0;

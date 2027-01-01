@@ -1,0 +1,4 @@
+[submodule "SSHFS/sshfs"]
+	path = SSHFS/sshfs
+	url = https://github.com/libfuse/sshfs
+	shallow = true

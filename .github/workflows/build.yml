@@ -61,10 +61,12 @@ jobs:
             name: Arch x86_64
             image: archlinux:latest
             prep: pacman -Syu --noconfirm && pacman -S --noconfirm base-devel git zstd
+            sshfs: pacman -S --noconfirm fuse3 glib2
           - distro: debian
             name: Debian x86_64
             image: debian:bookworm
             prep: echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/ci-unsafe-io && apt-get update && apt-get -y install git zstd
+            sshfs: apt-get -y install libfuse3-dev libglib2.0-dev
     steps:
       - name: Install git
         run: ${{ matrix.prep }}
@@ -72,6 +74,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: gershwin-filer
+          submodules: true
 
       - name: Clone gershwin-developer
         run: git clone --depth 1 --branch "$BRANCH" https://github.com/gershwin-desktop/gershwin-developer.git
@@ -110,6 +113,9 @@ jobs:
         run: |
           sh gershwin-filer/Tests/ci-install-gershwin-fonts.sh gershwin-developer
           sh gershwin-filer/Tests/ci-system-layer.sh save "$GITHUB_WORKSPACE/ci-system/base.tar.zst"
+
+      - name: Install what sshfs is built with
+        run: ${{ matrix.sshfs }}
 
       - name: Build Filer
         run: |
@@ -365,6 +371,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: gershwin-filer
+          submodules: true
 
       - name: Build Filer inside a FreeBSD VM
         uses: vmactions/freebsd-vm@v1
@@ -377,7 +384,7 @@ jobs:
           mem: 4096
           prepare: |
             pkg update
-            pkg install -y git xorg-vfbserver
+            pkg install -y git xorg-vfbserver fusefs-libs3 glib pkgconf
           run: |
             set -e
             BASE="$(pwd)"

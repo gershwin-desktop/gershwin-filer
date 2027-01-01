@@ -325,7 +325,8 @@ for discovery: the window opens at once and fills as servers are found.
   `MOUNTPOINT/SERVER/SHARE`.  On any failure the tool is ended and the
   private folder and the mount folder are removed; on unmount the private
   folder is removed as well.  Cards: Q-C-0228.  Test: unit `Tests/Platform/t_Network.m`.
-- **S-NET-302** sshfs mounts go to a folder named after the server and the
+- **S-NET-302** The sshfs run is the one installed with the application (the
+  System domain's tools), else the operating system's.  sshfs mounts go to a folder named after the server and the
   path, under `Volumes` in the application's per-user temporary folder,
   created on demand.  A folder name in use gets a number.  Cards: none.
   Test: unit `Tests/Platform/t_Network.m`.

@@ -19,11 +19,13 @@ cd "$(dirname "$0")/.." || exit 2
 found=$(mktemp) || exit 2
 trap 'rm -f "$found"' EXIT
 
-# Build output is skipped, and so is the makefile gnustep-tests writes into
+# Build output is skipped, as is sshfs (a program of its own, cloned and
+# built, not part of Filer), and so is the makefile gnustep-tests writes into
 # every suite (the one next to a TestInfo marker).
 files() {
   find . \( -name .git -o -name obj -o -name derived_src -o -name '*.framework' \
-    -o -name '*.app' -o -name '*.gwext' -o -path ./Tests/Fixtures/interop \) -prune \
+    -o -name '*.app' -o -name '*.gwext' -o -path ./Tests/Fixtures/interop \
+    -o -path ./SSHFS/sshfs \) -prune \
     -o -type f "$@" -print | sort |
     while IFS= read -r f; do
       case $f in */GNUmakefile) [ -e "$(dirname "$f")/TestInfo" ] && continue ;; esac

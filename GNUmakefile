@@ -19,6 +19,10 @@ SUBPROJECTS = CoreServices Core Platform Filer Extensions
 ifneq ($(GNUSTEP_TARGET_OS),mingw32)
 SUBPROJECTS += Tools
 endif
+# sshfs needs libfuse 3, which these systems do not have.
+ifeq ($(filter mingw32 openbsd% netbsd%,$(GNUSTEP_TARGET_OS)),)
+SUBPROJECTS += SSHFS
+endif
 
 include $(GNUSTEP_MAKEFILES)/aggregate.make
 

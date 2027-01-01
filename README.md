@@ -25,6 +25,11 @@ On Linux `make` is GNU make.  Everything installs into the SYSTEM domain
 Flow view is built in when the ItemFlow framework of gershwin-components is
 installed.
 
+sshfs, which Filer mounts SFTP servers with, is a git submodule that the build
+clones and installs along with Filer.  It needs the development files of
+libfuse 3 and GLib, and git.  It is left out on OpenBSD, NetBSD and Windows,
+which have no libfuse 3.  sshfs is under its own license (`SSHFS/sshfs/COPYING`).
+
 ## Making it the desktop's file manager
 
 The Gershwin session starts Filer at the next login.  Where another
