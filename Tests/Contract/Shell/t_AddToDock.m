@@ -5,7 +5,8 @@
 
 /* t_AddToDock.m - S-DOCK-086: the context menu of an application offers Add
  * to Dock; its icon flies there in a window of its own while the item stays
- * in the folder, and the Dock keeps the application from then on. */
+ * in the folder, and the Dock keeps the application from then on,
+ * until it is removed in a puff of smoke (S-DOCK-088). */
 
 #import "ShellHelpers.h"
 #import "Testing.h"
@@ -100,8 +101,29 @@ int main(void)
        "the application stays in its folder")
   PASS(![MenuTitles(client, window, @"Wtpflyer.app") containsObject:Item],
        "and is not offered Add to Dock again")
+
+  /* S-DOCK-088: and it goes in a puff of smoke. */
+  NSNumber *dock =
+      [[ShWindowsOfKind(client, WTPKindDock) firstObject] objectForKey:WTPWindowNumber];
+  NSRect place = NSRectFromString([tile objectForKey:WTPTileFrame]);
+  NSString *onTile = NSStringFromPoint(NSMakePoint(NSMidX(place), NSMidY(place)));
+  before = ShownWindows();
+  PASS([WTPClient succeeded:[client.app performContextMenuItem:@"Remove from Dock"
+                                                       atPoint:onTile
+                                                      inWindow:dock]],
+       "S-DOCK-088 Remove from Dock is chosen")
+  BOOL puffed = NO;
+  until = [NSDate dateWithTimeIntervalSinceNow:3.0];
+  while (!puffed && [until timeIntervalSinceNow] > 0) {
+    NSMutableSet *now = [[ShownWindows() mutableCopy] autorelease];
+    [now minusSet:before];
+    puffed = [now count] > 0;
+  }
+  PASS(puffed, "S-DOCK-088 a puff plays in a window of its own")
+  [NSThread sleepForTimeInterval:1.0];
+  PASS([ShownWindows() isSubsetOfSet:before], "S-DOCK-088 which goes by itself")
+  PASS(TileNamed(client, @"Wtpflyer") == nil, "S-DOCK-088 and the item is gone")
   [client.app closeWindow:window];
-  /* Its tile goes with it. */
   [fm removeItemAtPath:folder error:NULL];
   END_SET("Add to Dock")
 

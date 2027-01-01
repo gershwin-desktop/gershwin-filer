@@ -1593,6 +1593,15 @@ not a separate process.
   later (an AppImage seen for the first time) or changed in the Info window
   replaces the one shown.  Test: unit `Tests/Filer/t_DockController.m`;
   contract Shell/t_AppImage.m ("in the Dock").
+- **S-DOCK-088** An item taken out with Remove from Dock goes in a puff of
+  smoke: five frames drawn by Filer itself, 0.07 seconds each, over the
+  place its icon had, in a window of their own that takes no click.  The
+  tile itself is gone at once, and the items beside it slide together over
+  0.3 seconds.  A running application's tile, which
+  stays until it quits, does not puff, nor does one that goes by itself.
+  Nothing plays with reduced motion, with the Dock out of sight or without a
+  compositing manager.  Test: unit `Tests/Filer/t_DockPoof.m`; contract
+  Shell/t_AddToDock.m.
 - **S-DOCK-085** Without a compositing manager the Dock shows nothing but
   its bar: no magnification, no launch hop, the flat opaque Classic bar
   whatever the style, and the window shaped to the bar.  This is read when

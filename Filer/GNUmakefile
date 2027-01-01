@@ -63,7 +63,7 @@ Filer_OBJC_FILES += GWDiskImageOpen.m GWAppImageIcons.m GWExternalTool.m GWTermi
 	GWDockRunningMark.m GWDockHiddenWindows.m
 # The Trash flight, its reused curve, and saved searches in the sidebar
 #.
-Filer_OBJC_FILES += GWTrashFlight.m GWTrashFlightPath.m GWSidebarSearches.m
+Filer_OBJC_FILES += GWTrashFlight.m GWTrashFlightPath.m GWOverlayWindow.m GWDockPoof.m GWSidebarSearches.m
 # Arrange Logically and Rewind.
 Filer_OBJC_FILES += GWArrangeLogically.m GWRewindWindow.m GWRewindRules.m
 # The desktop picture, the application icon and the Tools and Help menus

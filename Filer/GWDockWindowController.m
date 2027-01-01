@@ -15,6 +15,7 @@
 #import "GWDockHiddenWindows.h"
 #import "GWDockLabel.h"
 #import "GWDockLiveness.h"
+#import "GWDockPoof.h"
 #import "GWDockPrograms.h"
 #import "GWDockRunningMark.h"
 #import "GWDockStack.h"
@@ -26,6 +27,7 @@
 #import "GWLayoutHost.h"
 #import "GWLinkArrow.h"
 #import "GWLocalization.h"
+#import "GWOpenAnimation.h"
 #import "GWOpenWith.h"
 #import "GWOperations.h"
 #import "GWPanelMetrics.h"
@@ -470,6 +472,9 @@ static BOOL IsPlainFolder(NSString *path)
   NSMutableArray *_restFrames;
   NSMutableArray *_frames;
   CGFloat _dividerAlong;
+  /* How far the divider is from halfway between its neighbors, as one of
+   * them has a gap beside it. */
+  CGFloat _dividerShift;
   BOOL _shown;
 
   /* Magnification. */
@@ -508,6 +513,9 @@ static BOOL IsPlainFolder(NSString *path)
   BOOL _fileDragOver;
   NSUInteger _gapIndex;
   BOOL _gapBeforeDivider;
+  /* When the room of a removed tile began to close, 0 for the room of a
+   * drag (S-DOCK-088). */
+  NSTimeInterval _gapClosing;
   /* A file drag resting on a tile (S-DOCK-043). */
   GWDockTile *_springTile;
   GWDockTile *_flashTile;
@@ -2393,10 +2401,11 @@ static BOOL IsPlainFolder(NSString *path)
   /* A tile growing in takes part of its place, so the others slide apart
    * (S-DOCK-044). */
   CGFloat grown[count];
-  /* The room a dragged file would take; the rest layout, which decides
-   * places, never has it. */
+  /* The room a dragged file would take or a removed tile had; the rest
+   * layout, which decides places, never has it. */
   NSUInteger gap = frames == _frames ? _gapIndex : NSNotFound;
-  CGFloat total = DividerLength + (gap != NSNotFound ? rest : 0);
+  CGFloat gapLength = gap != NSNotFound ? rest * [self gapShare] : 0;
+  CGFloat total = DividerLength + gapLength;
   for (NSUInteger i = 0; i < count; i++) {
     grown[i] = [self growthOf:[_tiles objectAtIndex:i]];
     total += rest * grown[i];
@@ -2405,7 +2414,7 @@ static BOOL IsPlainFolder(NSString *path)
   CGFloat starts[count], centres[count], lengths[count];
   CGFloat next = barStart;
   for (NSUInteger i = 0; i < count; i++) {
-    starts[i] = next + (i == divider ? DividerLength : 0) + (i == gap ? rest : 0);
+    starts[i] = next + (i == divider ? DividerLength : 0) + (i == gap ? gapLength : 0);
     next = starts[i] + rest * grown[i];
     centres[i] = starts[i] + rest * grown[i] / 2;
   }
@@ -2428,7 +2437,7 @@ static BOOL IsPlainFolder(NSString *path)
     }
   }
   CGFloat start = barStart - GWDockGrowthBefore(starts, lengths, count, rest, pointer);
-  CGFloat span = DividerLength + (gap != NSNotFound ? rest : 0);
+  CGFloat span = DividerLength + gapLength;
   for (NSUInteger i = 0; i < count; i++) {
     span += lengths[i];
   }
@@ -2437,7 +2446,7 @@ static BOOL IsPlainFolder(NSString *path)
   CGFloat along = start;
   for (NSUInteger i = 0; i < count; i++) {
     if (i == gap && _gapBeforeDivider) {
-      along += rest;
+      along += gapLength;
     }
     if (i == divider) {
       if (frames == _restFrames) {
@@ -2446,12 +2455,13 @@ static BOOL IsPlainFolder(NSString *path)
       along += DividerLength;
     }
     if (i == gap && !_gapBeforeDivider) {
-      along += rest;
+      along += gapLength;
     }
     [frames addObject:[NSValue valueWithRect:[self rectAlong:along length:lengths[i]]]];
     along += lengths[i];
   }
   if (frames == _frames) {
+    _dividerShift = gap == divider ? (_gapBeforeDivider ? gapLength : -gapLength) / 2 : 0;
     [self placeMiniatures];
   }
 }
@@ -2676,7 +2686,7 @@ static BOOL IsPlainFolder(NSString *path)
  * label is due, or the pointer was on the Dock a moment ago. */
 - (BOOL)needsFramesAt:(NSTimeInterval)now
 {
-  if ([_growing count] > 0 || _armed || _progress > 0 || _labelTile != nil ||
+  if ([_growing count] > 0 || _gapClosing > 0 || _armed || _progress > 0 || _labelTile != nil ||
       now - _pointerShown < PointerLinger) {
     return YES;
   }
@@ -2745,7 +2755,7 @@ static BOOL IsPlainFolder(NSString *path)
   if ([self stepBounces:now]) {
     [_view setNeedsDisplay:YES];
   }
-  if ([_growing count] > 0) {
+  if ([_growing count] > 0 || _gapClosing > 0) {
     [self stepGrowth:now];
   }
   [self updateLabel:now];
@@ -2821,6 +2831,10 @@ static BOOL IsPlainFolder(NSString *path)
         ![_tiles containsObject:tile]) {
       [_growing removeObjectForKey:tile];
     }
+  }
+  if (_gapClosing > 0 && now - _gapClosing >= GrowTime) {
+    _gapIndex = NSNotFound;
+    _gapClosing = 0;
   }
   [self computeFramesInto:_restFrames progress:0];
   [self computeFramesInto:_frames progress:_progress];
@@ -2987,12 +3001,12 @@ static BOOL IsPlainFolder(NSString *path)
     NSRect after = [[_frames objectAtIndex:divider] rectValue];
     [[NSColor colorWithCalibratedWhite:0.6 alpha:0.8] set];
     if (_edge == GWScreenEdgeBottom) {
-      CGFloat x = floor((NSMaxX(before) + NSMinX(after)) / 2) + 0.5;
+      CGFloat x = floor((NSMaxX(before) + NSMinX(after)) / 2 + _dividerShift) + 0.5;
       [NSBezierPath strokeLineFromPoint:NSMakePoint(x, NSMinY(bar) + 6)
                                 toPoint:NSMakePoint(x, MIN(NSMaxY(before), NSMaxY(after)) - 6)];
     }
     else {
-      CGFloat y = floor((NSMinY(before) + NSMaxY(after)) / 2) + 0.5;
+      CGFloat y = floor((NSMinY(before) + NSMaxY(after)) / 2 - _dividerShift) + 0.5;
       [NSBezierPath strokeLineFromPoint:NSMakePoint(NSMinX(bar) + 6, y)
                                 toPoint:NSMakePoint(NSMaxX(bar) - 6, y)];
     }
@@ -4016,6 +4030,7 @@ static BOOL IsPlainFolder(NSString *path)
     [self forgetStackOfPath:tile.path];
   }
   if (tile.kind == GWDockTileFolder || !tile.running) {
+    [self puffAway:tile];
     [self removeTileFromList:tile];
   }
   [self updatePileOf:tile];
@@ -4341,13 +4356,43 @@ static NSArray *StackChoices(void)
   }
 }
 
+/* How much of a tile's room the gap has: all of it during a drag.  That of
+ * a removed tile closes gently at both ends, so the smoke is seen over it
+ * first. */
+- (CGFloat)gapShare
+{
+  if (_gapClosing == 0) {
+    return 1;
+  }
+  CGFloat t = MIN(MAX(([NSDate timeIntervalSinceReferenceDate] - _gapClosing) / GrowTime, 0), 1);
+  return 1 - t * t * (3 - 2 * t);
+}
+
+/* The tile goes in a puff of smoke, and its neighbors slide together where
+ * it was (S-DOCK-088).  Called before it leaves the list. */
+- (void)puffAway:(GWDockTile *)tile
+{
+  /* The smoke is translucent, and without a compositing manager the Dock
+   * shows nothing but its bar (S-DOCK-085). */
+  if (!_composited || _hidden || ![[self window] isVisible] || GWReducedMotion()) {
+    return;
+  }
+  GWPlayDockPoof([self screenFrameOfIconOf:tile]);
+  _gapIndex = [_tiles indexOfObjectIdenticalTo:tile];
+  _gapBeforeDivider = tile.kind != GWDockTileFolder;
+  _gapClosing = [NSDate timeIntervalSinceReferenceDate];
+  [self ensureTimer];
+}
+
 - (void)openGapAt:(NSUInteger)index beforeDivider:(BOOL)before
 {
-  if (index == _gapIndex && (index == NSNotFound || before == _gapBeforeDivider)) {
+  if (_gapClosing == 0 && index == _gapIndex &&
+      (index == NSNotFound || before == _gapBeforeDivider)) {
     return;
   }
   _gapIndex = index;
   _gapBeforeDivider = before;
+  _gapClosing = 0;
   [self computeFramesInto:_frames progress:_progress];
   [_view setNeedsDisplay:YES];
   [self touch];

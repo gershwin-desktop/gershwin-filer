@@ -1001,6 +1001,33 @@ int main(void)
   PASS([dock liftOfTile:hopping at:0.2] > 0, "and icons hop");
   END_SET("S-DOCK-085 a Dock without a compositing manager")
 
+  START_SET("S-DOCK-088 a removed item's place closes under the smoke")
+  {
+    dock = MakeDock(@{
+      @"dockposition" : @2,
+      @"applications" : @{ @"0" : Entry(@"Alpha", alpha), @"1" : Entry(@"Beta", beta) }
+    });
+    [dock showDock];
+    NSSet *shown = [NSSet setWithArray:[NSApp windows]];
+    CGFloat betaAt = NSMinX([dock window].frame) + CentreOf(dock, TileNamed(dock, @"Beta")).x;
+    NSMenuItem *remove = [[[NSMenuItem alloc] init] autorelease];
+    [remove setRepresentedObject:TileNamed(dock, @"Alpha")];
+    [dock removeTile:remove];
+    NSMutableSet *added = [NSMutableSet setWithArray:[NSApp windows]];
+    [added minusSet:shown];
+    /* The toolkit keeps windows of its own for pictures, never shown. */
+    [added filterUsingPredicate:[NSPredicate predicateWithFormat:@"isVisible == YES"]];
+    PASS(TileNamed(dock, @"Alpha") == nil && [added count] == 1,
+         "the tile is gone at once and the smoke has a window of its own");
+    CGFloat now = NSMinX([dock window].frame) + CentreOf(dock, TileNamed(dock, @"Beta")).x;
+    PASS(fabs(now - betaAt) < 6, "its neighbor has hardly moved yet (%g, %g)", now, betaAt);
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.8]];
+    now = NSMinX([dock window].frame) + CentreOf(dock, TileNamed(dock, @"Beta")).x;
+    PASS(fabs(now - betaAt) > 15, "then it slides to its new place (%g, %g)", now, betaAt);
+    PASS([[dock valueForKey:@"_gapClosing"] doubleValue] == 0, "and the room is gone");
+  }
+  END_SET("S-DOCK-088 a removed item's place closes under the smoke")
+
   START_SET("S-DOCK-005 a drag beside the bar is the desktop's")
   dock = MakeDock(@{@"dockposition" : @2});
   [dock showDock];

@@ -822,3 +822,12 @@ t_InfoSummary_OBJC_FILES += GWLabelDot.m
 t_InfoWindowFollow_OBJC_FILES += GWLabelDot.m
 t_InfoWindowOpen_OBJC_FILES += GWLabelDot.m
 t_InfoWindowSections_OBJC_FILES += GWLabelDot.m
+
+# (S-DOCK-088, S-PLAT-312) The overlay window the Dock's animations share,
+# and the puff of a removed item.
+t_DockPoof_OBJC_FILES += GWDockPoof.m GWOverlayWindow.m
+t_DockController_OBJC_FILES += GWDockPoof.m GWOverlayWindow.m
+t_DockLabel_OBJC_FILES += GWDockPoof.m GWOverlayWindow.m
+t_TrashFlight_OBJC_FILES += GWOverlayWindow.m
+../../Filer/GWDockPoof.m_FILE_FLAGS += -fobjc-arc
+../../Filer/GWOverlayWindow.m_FILE_FLAGS += -fobjc-arc

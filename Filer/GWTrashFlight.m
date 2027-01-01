@@ -7,6 +7,7 @@
 #import "GWImageDrawing.h"
 #import "GWItemCollectionController.h"
 #import "GWOpenAnimation.h"
+#import "GWOverlayWindow.h"
 #import "GWTrashFlightPath.h"
 #import <GWPlatform/GWPlatform.h>
 
@@ -207,23 +208,8 @@ CGFloat GWTrashFlightProgress(GWTrashFlightClock *clock, NSTimeInterval now, BOO
   _starts = starts;
   _targets = ends;
   bounds = NSIntegralRect(NSInsetRect(bounds, -2, -2));
-  _overlay = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 10, 10)
-                                         styleMask:NSBorderlessWindowMask
-                                           backing:NSBackingStoreBuffered
-                                             defer:NO];
-  /* The icons' rectangles are device pixels, as a window's frame is; a
-   * content rectangle would take the size for points (S-PLAT-206). */
-  [_overlay setFrame:bounds display:NO];
-  [_overlay setReleasedWhenClosed:NO];
-  [_overlay setLevel:NSScreenSaverWindowLevel];
-  [_overlay setIgnoresMouseEvents:YES];
-  [_overlay setBackgroundColor:[NSColor clearColor]];
-  [_overlay setOpaque:NO];
-  [_overlay setHasShadow:NO];
-  /* Before it is first shown: a managed window would get a drop shadow
-   * around its whole rectangle, the bounds of the flight path. */
-  GWWindowServer *server = [GWWindowServer sharedServer];
-  [server setType:GWWindowTypeOverlay forWindow:[server windowIDForWindow:_overlay]];
+  /* The icons' rectangles are device pixels, as a window's frame is. */
+  _overlay = GWMakeOverlayWindow(bounds);
   _view = [[GWTrashFlightView alloc] initWithFrame:[[_overlay contentView] frame]];
   _view.images = images;
   [_overlay setContentView:_view];
@@ -234,7 +220,7 @@ CGFloat GWTrashFlightProgress(GWTrashFlightClock *clock, NSTimeInterval now, BOO
   [self step:nil];
   [_overlay orderFront:nil];
   /* The window is on the server before the first frame starts the clock. */
-  [server synchronize];
+  [[GWWindowServer sharedServer] synchronize];
   _timer = [NSTimer timerWithTimeInterval:FrameInterval
                                    target:self
                                  selector:@selector(step:)
