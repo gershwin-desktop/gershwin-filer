@@ -22,7 +22,7 @@
 #import <sys/utsname.h>
 #import <unistd.h>
 
-static NSString *const StartImageBootFile = @"/boot/isoboot.last";
+static NSString *const StartImageBootFile = @"/boot/isoboot.default";
 static const NSUInteger StartImageFileSize = 512;
 
 /* ISO 9660 sectors are 2048 bytes. The volume descriptors start at sector 16,
