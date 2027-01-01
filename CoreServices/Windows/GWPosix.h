@@ -359,6 +359,13 @@ typedef unsigned long nfds_t;
 #define FNM_NOMATCH 1
 int fnmatch(const char *pattern, const char *string, int flags);
 
+#pragma mark - The computer
+
+struct utsname {
+  char machine[16];
+};
+int uname(struct utsname *system);
+
 #pragma mark - Time
 
 /* The thread library's own is not linked. */

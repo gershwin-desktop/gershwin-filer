@@ -381,6 +381,29 @@ int GWPosixMonotonicTime(struct timespec *time)
   return 0;
 }
 
+#pragma mark - The computer
+
+int uname(struct utsname *system)
+{
+  /* The native one: a program for x86-64 may run on an ARM computer. */
+  SYSTEM_INFO info;
+  GetNativeSystemInfo(&info);
+  const char *machine = NULL;
+  switch (info.wProcessorArchitecture) {
+    case PROCESSOR_ARCHITECTURE_AMD64:
+      machine = "x86_64";
+      break;
+    case PROCESSOR_ARCHITECTURE_ARM64:
+      machine = "aarch64";
+      break;
+    default:
+      errno = ENOSYS;
+      return -1;
+  }
+  snprintf(system->machine, sizeof(system->machine), "%s", machine);
+  return 0;
+}
+
 #pragma mark - What a file is
 
 static BOOL IsLinkTag(DWORD tag)
