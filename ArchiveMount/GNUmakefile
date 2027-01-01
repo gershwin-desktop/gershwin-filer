@@ -13,10 +13,10 @@ INSTALL ?= install
 SRC := archivemount-ng
 OUT := obj
 
-# What its makefile would ask git for, which from obj/ would answer for Filer.
-# Recursive, because the submodule may not be cloned yet.
-VERSION = $(shell git -C $(SRC) rev-parse --short HEAD)
-DATE = $(shell git -C $(SRC) log -1 --no-show-signature --format=%at)
+# What its makefile would ask git for.  Written down here because git refuses
+# to answer in a checkout another user owns; bump both with the submodule.
+VERSION := 8e8d7da
+SOURCE_DATE := 1790588894
 
 .PHONY: all clean distclean check install uninstall
 
@@ -24,7 +24,7 @@ all: $(SRC)/Makefile
 	@mkdir -p $(OUT)
 	$(MAKE) -C $(OUT) --no-print-directory -f $(CURDIR)/$(SRC)/Makefile \
 		VPATH=$(CURDIR)/$(SRC) FUSES=fuse3 VERSION=$(VERSION) \
-		SOURCE_DATE_EPOCH=$(DATE) archivemount archivemount.1
+		SOURCE_DATE_EPOCH=$(SOURCE_DATE) archivemount archivemount.1
 
 $(SRC)/Makefile:
 	git submodule update --init --depth 1 $(SRC)

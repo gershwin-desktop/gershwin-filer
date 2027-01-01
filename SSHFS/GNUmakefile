@@ -22,7 +22,9 @@ UNAME_S := $(shell uname -s)
 
 CPPFLAGS += -D_REENTRANT -DHAVE_CONFIG_H -DFUSE_USE_VERSION=31
 CFLAGS ?= -O2 -g
-CFLAGS += -Wall -Wextra -Wno-sign-compare -Wmissing-declarations -Wwrite-strings -MMD -MP
+# The warnings sshfs itself builds with; -Wextra flags what it leaves unused
+# on systems without vsock.
+CFLAGS += -Wall -Wno-sign-compare -Wmissing-declarations -Wwrite-strings -MMD -MP
 LDFLAGS ?=
 
 SRC := sshfs
