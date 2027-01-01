@@ -19,8 +19,9 @@ SUBPROJECTS = CoreServices Core Platform Filer Extensions
 ifneq ($(GNUSTEP_TARGET_OS),mingw32)
 SUBPROJECTS += Tools
 endif
-# These need libfuse 3, which the systems left out do not have.
-ifeq ($(filter mingw32 openbsd% netbsd%,$(GNUSTEP_TARGET_OS)),)
+# These need libfuse 3, which the systems left out do not have.  NextBSD is
+# freebsd to gnustep-make, so only its kernel name tells it apart.
+ifeq ($(filter mingw32 openbsd% netbsd%,$(GNUSTEP_TARGET_OS))$(filter NextBSD,$(shell uname -s)),)
 SUBPROJECTS += SSHFS ArchiveMount
 endif
 
