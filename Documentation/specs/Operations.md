@@ -2101,14 +2101,6 @@ shape.
   never with the output of the tools.  Dismissing the password question says
   nothing: the user already knows.  Test: unit
   `Tests/Platform/t_Volumes.m`.
-- **S-PLAT-618** A volume in a volume folder whose mount names no device,
-  on a system with `gw-diskarb`, belongs to the disk that `gw-diskarb disk
-  <mount point>` names: it is ejectable and is unmounted and ejected with
-  that disk.  Only the watcher asks, so it shows so a moment after it
-  appears, and no other reading of the volumes waits.  "None" (status 3) is
-  asked again a few times, as the daemon learns of a mount's disk after the
-  mount; then it stays a volume of its own until it is mounted again.
-
 - **S-PLAT-615** `gw-diskarb` (`Tools/DiskArbitration`, installed in the
   system Tools folder) is NextBSD's way to unmount, eject and watch disks
   without root, for Filer and Disk Utility.  It is built only where the
@@ -2152,6 +2144,22 @@ shape.
   counts as busy when programs are found there, whatever language the tool
   answers in.  Test: unit `Tests/Platform/t_VolumeUsers.m`,
   `Tests/Platform/t_Volumes.m`; contract Shell/t_DiskImages.m.
+- **S-PLAT-619** A ZFS pool on a stick is shown as that stick.  Its mount
+  names the pool and no device, so on a system with `gw-diskarb` the disk is
+  the one that `gw-diskarb disk <mount point>` names; the volume is then
+  listed in the sidebar, is ejectable, is unmounted and ejected with
+  everything else on the disk, and is named and unmounted before the disk is
+  erased (S-ISO-102).  Only a mount of type `zfs` in a volume folder whose
+  source is a pool itself, not a dataset in one, is asked about: no other
+  volume runs the tool, and a system without it runs nothing.  Only the
+  watcher asks, after it has handed the volumes over, so the pool shows at
+  once and becomes part of its disk a moment later, and no other disk waits.
+  "None" (status 3) is asked again a few times, as the daemon learns of a
+  mount's disk after the mount; then it stays a volume of its own until it is
+  mounted again.  What was learned
+  holds for every reader of the mount table.  An eject asks once more, on its
+  own thread, since a stick plugged in again may have another name.  Test:
+  unit `Tests/Platform/t_Volumes.m`, `Tests/Platform/t_ImageWrite.m`.
 - **S-PLAT-614** The question "is this path on a volume that can stall"
   (asked by the stall guard for every guarded call, so for every item of a
   listing) is answered from one read of the mount table.

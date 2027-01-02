@@ -710,7 +710,8 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
   }
   return [_mountPoint isEqual:[volume mountPoint]] && [_device isEqual:[volume device]] &&
          [_fileSystemType isEqual:[volume fileSystemType]] &&
-         (_label == [volume label] || [_label isEqual:[volume label]]) && _kind == [volume kind];
+         (_label == [volume label] || [_label isEqual:[volume label]]) && _kind == [volume kind] &&
+         (_wholeDisk == [volume wholeDisk] || [_wholeDisk isEqual:[volume wholeDisk]]);
 }
 
 - (NSUInteger)hash
@@ -752,7 +753,8 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
   /* A disc image is listed however it was mounted, also through FUSE,
    * which holds it on no device; a share through FUSE is not a disk. */
   return [self userMounted] && !_ofAnotherUser &&
-         ([_device hasPrefix:@"/dev/"] || _kind == GWVolumeKindImage);
+         ([_device hasPrefix:@"/dev/"] || _kind == GWVolumeKindImage ||
+          _kind == GWVolumeKindDisk /* a pool on a stick (S-PLAT-619) */);
 }
 
 - (NSString *)description

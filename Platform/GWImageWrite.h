@@ -63,6 +63,11 @@ NSString *GWDiskSizeText(unsigned long long size);
 - (NSArray *)disks;
 @end
 
+/* S-PLAT-619: adds to each of disks the pools among volumes that lie on it,
+ * which the mount table alone does not tell: they are named in the question
+ * and unmounted like the disk's other volumes. */
+void GWAddPoolsToDisks(NSArray *volumes, NSArray *disks);
+
 /* S-ISO-005: the disk of disks that has a volume mounted at mountPoint,
  * nil when none has. */
 GWDisk *GWDiskWithVolumeAt(NSArray *disks, NSString *mountPoint);

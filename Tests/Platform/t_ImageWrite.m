@@ -169,6 +169,25 @@ int main(void)
          "a drop on a volume finds the disk it is mounted from");
     PASS(GWDiskWithVolumeAt(disks, @"/media/ada") == nil && GWDiskWithVolumeAt(disks, @"/") == nil,
          "a folder that is no volume, or the root, finds no disk");
+    /* S-PLAT-619 */
+    {
+      GWVolumeClassifier *names = [[[GWVolumeClassifier alloc] initWithSystem:GWSystemLinux
+                                                                         user:@"ada"
+                                                             labelDirectories:@[]] autorelease];
+      GWDisk *again = Named([scanner disks], @"sdb");
+      NSArray *before = again.volumes;
+      NSMutableArray *read = [NSMutableArray array];
+      for (GWMountEntry *entry in
+           @[ Entry(@"tank", @"/media/ada/tank"), Entry(@"/dev/sdb1", @"/media/ada/STICK") ]) {
+        [read addObject:[names volumeFromEntry:entry]];
+      }
+      GWAddPoolsToDisks(read, @[ again ]);
+      PASS([again.volumes isEqual:before], "no other volume is added to a disk");
+      [[read firstObject] placeOnWholeDisk:again.wholeDisk];
+      GWAddPoolsToDisks(read, @[ again ]);
+      PASS([again.volumes count] == 2 && [again.volumes lastObject] == [read firstObject],
+           "a pool that lies on a disk is among its volumes, to be named and unmounted");
+    }
     END_SET("S-ISO-002, S-ISO-003 Linux disks")
 
     START_SET("S-ISO-002, S-ISO-003 BSD disks")

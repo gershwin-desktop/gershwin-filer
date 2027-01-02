@@ -364,6 +364,21 @@ static BOOL HasEntries(NSString *directory)
 
 @end
 
+void GWAddPoolsToDisks(NSArray *volumes, NSArray *disks)
+{
+  for (GWVolume *volume in volumes) {
+    /* Every other volume names its device, by which the disk has it. */
+    if (volume.kind != GWVolumeKindDisk || [volume.device hasPrefix:@"/dev/"]) {
+      continue;
+    }
+    for (GWDisk *disk in disks) {
+      if ([volume.wholeDisk isEqual:disk.wholeDisk]) {
+        disk.volumes = [disk.volumes ?: @[] arrayByAddingObject:volume];
+      }
+    }
+  }
+}
+
 #pragma mark Unmounting before the write (S-ISO-102)
 
 GWDisk *GWDiskWithVolumeAt(NSArray *disks, NSString *mountPoint)

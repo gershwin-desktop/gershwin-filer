@@ -454,6 +454,7 @@ static const double VerifyShare = 0.05;
   unsigned long long size = [[[NSFileManager defaultManager] attributesOfItemAtPath:path
                                                                               error:NULL] fileSize];
   NSArray *disks = [[[GWDiskScanner alloc] initWithSystem:GWCurrentSystem()] disks];
+  GWAddPoolsToDisks([[GWVolumes systemVolumes] currentVolumes], disks);
   NSMutableArray *usable = [NSMutableArray array];
   NSMutableString *refused = [NSMutableString string];
   NSString *helper = [[NSBundle mainBundle] pathForResource:@"gwimagewrite" ofType:nil];
@@ -546,6 +547,7 @@ static const double VerifyShare = 0.05;
   }
   NSString *path = [paths firstObject];
   NSArray *disks = [[[GWDiskScanner alloc] initWithSystem:GWCurrentSystem()] disks];
+  GWAddPoolsToDisks([[GWVolumes systemVolumes] currentVolumes], disks);
   GWDisk *disk = GWDiskWithVolumeAt(disks, mountPoint);
   NSString *name = [path lastPathComponent];
   if (disk == nil) {
@@ -638,7 +640,9 @@ static const double VerifyShare = 0.05;
     return;
   }
   scanner.includesLoopDevices = YES;
-  disk = GWDiskWithVolumeAt([scanner disks], volume.mountPoint);
+  NSArray *disks = [scanner disks];
+  GWAddPoolsToDisks([volumes currentVolumes], disks);
+  disk = GWDiskWithVolumeAt(disks, volume.mountPoint);
   refusal = disk != nil ? [disk refusalForFormatting]
                         : GWLocalized(@"It is not on a disk that can be erased.", @"alert");
   /* Panels are queued: this runs from a menu, maybe inside a Distributed

@@ -6,6 +6,7 @@
 /* The volume pipeline from fixture mount tables and label folders, with
  * an injected command runner: nothing is mounted or unmounted. */
 
+#import "GWImageWrite.h"
 #import "GWVolumeUsers.h"
 #import "GWVolumes.h"
 #import "Testing.h"
@@ -31,6 +32,7 @@ static NSString *const LinuxTable = @"sysfs /sys sysfs rw,nosuid 0 0\n"
 /* The watcher's reading, which a change of the table starts. */
 @interface GWVolumes (Watcher)
 - (void)deliverFromWatcher;
+- (void)handOver:(NSArray *)volumes;
 @end
 
 /* What the injected runner was asked, and what it answers. */
@@ -48,6 +50,19 @@ static GWCommandRunner Runner(void)
     return answer != nil ? [[answer objectAtIndex:0] intValue] : 0;
   } copy] autorelease];
 }
+
+/* Notes among the commands when volumes are shown, and as what. */
+@interface ShownVolumes : GWVolumes
+@end
+
+@implementation ShownVolumes
+- (void)handOver:(NSArray *)volumes
+{
+  for (GWVolume *volume in volumes) {
+    [commands addObject:@[ @"shown", [volume mountPoint], [volume wholeDisk] ]];
+  }
+}
+@end
 
 static NSString *Command(NSUInteger index)
 {
@@ -990,10 +1005,12 @@ int main(void)
     }
     END_SET("through the disk arbitration daemon (S-PLAT-615)")
 
-    START_SET("a mount without a device that lies on a disk (S-PLAT-618)")
+    START_SET("a pool on a stick (S-PLAT-619)")
     {
       NSString *table = @"tank /media/tank zfs ro\ntmpfs /tmp tmpfs rw\n"
-                         "/dev/da0s1 /media/S msdosfs rw\n";
+                         "/dev/da0s1 /media/S msdosfs rw\n"
+                         "tank/home /media/home zfs rw\nzroot /pool zfs rw\n"
+                         "scratch /media/scratch nullfs rw\n/dev/fuse /media/F fuse.exfat rw\n";
       GWVolumes *next = MakeVolumes(GWSystemFreeBSD, table, @[]);
       GWVolume *pool;
       __block int calls = 0, refusals = 0;
@@ -1021,18 +1038,61 @@ int main(void)
            "the watcher learns which disk holds it");
       PASS([[next volumeAtPath:@"/media/tank"].wholeDisk isEqual:@"/dev/da0"],
            "which a path in it answers as well");
+      PASS(pool.listedInSidebar && pool.warnsWhenRemoved,
+           "it is in the sidebar, and is missed when it is pulled out");
+      PASS(!GWVolumeCanBeFormatted(pool) && ![next canRenameVolume:pool],
+           "but is not formatted or renamed as a file system on a device");
       [next deliverFromWatcher];
       [next deliverFromWatcher];
       PASS(calls == 1 &&
                [Named([next currentVolumes], @"/media/tank").wholeDisk isEqual:@"/dev/da0"] &&
-               Ran(@"gw-diskarb disk /media/tank") && !Ran(@"disk /tmp"),
-           "asked once, and only about a mount in a volume folder");
+               Ran(@"gw-diskarb disk /media/tank") && [commands count] == 1,
+           "asked once, and only about a pool itself in a volume folder");
       [commands removeAllObjects];
       PASS([next ejectVolume:Named([next currentVolumes], @"/media/S")
                        error:&message] == GWUnmountDone &&
                Ran(@"gw-diskarb unmount /media/tank") &&
                [Command([commands count] - 1) isEqual:@"/usr/sbin/gw-diskarb eject /dev/da0"],
            "ejecting the disk unmounts it first");
+      [commands removeAllObjects];
+      PASS([next ejectVolume:Named([next currentVolumes], @"/media/tank")
+                       error:&message] == GWUnmountDone &&
+               Ran(@"gw-diskarb unmount /media/S") && Ran(@"gw-diskarb unmount /media/tank") &&
+               [Command([commands count] - 1) isEqual:@"/usr/sbin/gw-diskarb eject /dev/da0"],
+           "ejecting the pool ejects the stick, with what else is on it");
+      [next setRunner:Runner()];
+      [answers removeAllObjects];
+      [answers setObject:@[ @0, @"da1s3\n" ] forKey:@"gw-diskarb"];
+      [commands removeAllObjects];
+      [next ejectVolume:Named([next currentVolumes], @"/media/tank") error:&message];
+      PASS([Command([commands count] - 1) isEqual:@"/usr/sbin/gw-diskarb eject /dev/da1"] &&
+               !Ran(@"/media/S"),
+           "a stick that has got another name meanwhile is the one that is ejected");
+      [answers removeAllObjects];
+
+      ShownVolumes *shown = [[[ShownVolumes alloc]
+          initWithSystem:GWSystemFreeBSD
+              classifier:[[[GWVolumeClassifier alloc] initWithSystem:GWSystemFreeBSD
+                                                                user:@"ada"
+                                                    labelDirectories:@[]] autorelease]]
+          autorelease];
+      [shown setDiskLookupDelay:0];
+      [shown setTableReader:^NSArray * {
+        return [GWMountEntry entriesFromTable:@"tank /media/tank zfs ro\n"];
+      }];
+      [shown setToolLocator:[next toolLocator]];
+      [shown setRunner:[next runner]];
+      [answers setObject:@[ @0, @"da0s3\n" ] forKey:@"gw-diskarb"];
+      [commands removeAllObjects];
+      [shown deliverFromWatcher];
+      PASS([commands count] == 3 && [Command(0) isEqual:@"shown /media/tank tank"] &&
+               [Command(1) hasSuffix:@"disk /media/tank"] &&
+               [Command(2) isEqual:@"shown /media/tank /dev/da0"],
+           "volumes are shown before the daemon is asked, and again with what it said");
+      [commands removeAllObjects];
+      [shown deliverFromWatcher];
+      PASS([commands count] == 1, "and once when there is nothing to learn");
+      [answers removeAllObjects];
 
       next = MakeVolumes(GWSystemFreeBSD, table, @[]);
       [next setDiskLookupDelay:0];
@@ -1059,15 +1119,66 @@ int main(void)
       [next deliverFromWatcher];
       [next deliverFromWatcher];
       PASS(calls == 5 && Named([next currentVolumes], @"/media/tank").kind == GWVolumeKindOther,
-           "a mount on no disk is asked about a few times, then left alone");
+           "a pool on no disk is asked about a few times, then left alone");
+
+      __block BOOL fails = YES;
+      next = MakeVolumes(GWSystemFreeBSD, table, @[]);
+      [next setDiskLookupDelay:0];
+      [next setRunner:[[^int(NSString *tool, NSArray *arguments, NSString **output) {
+              calls++;
+              return fails ? 14 : 0;
+            } copy] autorelease]];
+      calls = 0;
+      [next deliverFromWatcher];
+      PASS(calls == 1, "a daemon that does not answer in time is not asked again and again");
+
+      table = @"/dev/da0s1 /media/S msdosfs rw\n/dev/da1p1 /media/U ufs rw\n"
+               "/dev/cd0 /media/CD cd9660 ro\n/dev/da2s1 /media/X fuse.exfat rw\n"
+               "scratch /media/scratch nullfs rw\n";
+      shown = [[[ShownVolumes alloc]
+          initWithSystem:GWSystemFreeBSD
+              classifier:[[[GWVolumeClassifier alloc] initWithSystem:GWSystemFreeBSD
+                                                                user:@"ada"
+                                                    labelDirectories:@[]] autorelease]]
+          autorelease];
+      [shown setTableReader:^NSArray * {
+        return [GWMountEntry entriesFromTable:table];
+      }];
+      [shown setToolLocator:[next toolLocator]];
+      [shown setRunner:Runner()];
+      [commands removeAllObjects];
+      [shown deliverFromWatcher];
+      PASS(!Ran(@"gw-diskarb") && [commands count] == 5,
+           "without a pool, nothing is asked and each volume is shown once");
+
+      table = @"tank /media/tank zfs ro\n";
+      GWVolumes *one = [GWVolumes systemVolumes], *other = [GWVolumes systemVolumes];
+      for (GWVolumes *each in @[ one, other ]) {
+        [each setTableReader:^NSArray * {
+          return [GWMountEntry entriesFromTable:table];
+        }];
+        [each setToolLocator:[next toolLocator]];
+        [each setRunner:Runner()];
+      }
+      [answers setObject:@[ @0, @"da0s3\n" ] forKey:@"gw-diskarb"];
+      [one deliverFromWatcher];
+      PASS([Named([other currentVolumes], @"/media/tank") listedInSidebar],
+           "what the watcher learned, the sidebar's own reading knows");
+      [answers removeAllObjects];
 
       hasDiskArbitration = NO;
       next = MakeVolumes(GWSystemLinux, table, @[]);
       [commands removeAllObjects];
       [next deliverFromWatcher];
-      PASS([commands count] == 0, "a system without the helper asks nothing");
+      pool = Named([next currentVolumes], @"/media/tank");
+      PASS([commands count] == 0 && pool.kind == GWVolumeKindOther && !pool.ejectable &&
+               !pool.listedInSidebar,
+           "a system without the helper asks nothing, and a pool there is what it was");
+      [next ejectVolume:pool error:&message];
+      PASS([commands count] == 1 && [Command(0) isEqual:@"/usr/sbin/umount /media/tank"],
+           "and is unmounted as before");
     }
-    END_SET("a mount without a device that lies on a disk (S-PLAT-618)")
+    END_SET("a pool on a stick (S-PLAT-619)")
 
     START_SET("S-PLAT-613 what a failed eject says")
     PASS(GWEjectFailureText(GWUnmountFailed,
