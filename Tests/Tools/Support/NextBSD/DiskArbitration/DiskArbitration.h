@@ -38,6 +38,7 @@ void DASessionScheduleWithRunLoop(DASessionRef session, CFRunLoopRef loop, CFStr
 void DASessionUnscheduleFromRunLoop(DASessionRef session, CFRunLoopRef loop, CFStringRef mode);
 DADiskRef DADiskCreateFromBSDName(CFAllocatorRef allocator, DASessionRef session, const char *name);
 DADiskRef DADiskCreateFromVolumePath(CFAllocatorRef allocator, DASessionRef session, CFURLRef path);
+const char *DADiskGetBSDName(DADiskRef disk);
 DADiskRef DADiskCopyWholeDisk(DADiskRef disk);
 CFDictionaryRef DADiskCopyDescription(DADiskRef disk);
 void DADiskUnmount(DADiskRef disk, uint32_t options, DADiskUnmountCallback callback, void *context);

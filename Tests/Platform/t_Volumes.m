@@ -855,8 +855,8 @@ int main(void)
     [answers removeAllObjects];
     [answers setObject:@[ @32, @"umount: target is busy" ] forKey:@"umount"];
     [answers setObject:@[
-      @1, @"find: '/proc/1/fd': Permission denied\n/proc/2000001/cwd\n"
-          @"/proc/2000001/fd/7\n/proc/2000002/exe\n"
+      @1, (@"find: '/proc/1/fd': Permission denied\n/proc/2000001/cwd\n"
+           @"/proc/2000001/fd/7\n/proc/2000002/exe\n")
     ]
                 forKey:@"find"];
     [volumes setProgramNamer:^NSArray *(NSArray *pids) {
@@ -989,6 +989,85 @@ int main(void)
       hasDiskArbitration = NO;
     }
     END_SET("through the disk arbitration daemon (S-PLAT-615)")
+
+    START_SET("a mount without a device that lies on a disk (S-PLAT-618)")
+    {
+      NSString *table = @"tank /media/tank zfs ro\ntmpfs /tmp tmpfs rw\n"
+                         "/dev/da0s1 /media/S msdosfs rw\n";
+      GWVolumes *next = MakeVolumes(GWSystemFreeBSD, table, @[]);
+      GWVolume *pool;
+      __block int calls = 0, refusals = 0;
+
+      [next setDiskLookupDelay:0];
+      hasDiskArbitration = YES;
+      [next setRunner:[[^int(NSString *tool, NSArray *arguments, NSString **output) {
+              [commands addObject:[@[ tool ] arrayByAddingObjectsFromArray:arguments]];
+              if ([[arguments firstObject] isEqual:@"disk"]) {
+                if (calls++ < refusals) {
+                  return 3;
+                }
+                *output = @"da0s3\n";
+              }
+              return 0;
+            } copy] autorelease]];
+
+      [commands removeAllObjects];
+      pool = Named([next currentVolumes], @"/media/tank");
+      PASS(pool.kind == GWVolumeKindOther && [commands count] == 0,
+           "reading the volumes never waits for the daemon");
+      [next deliverFromWatcher];
+      pool = Named([next currentVolumes], @"/media/tank");
+      PASS([pool.wholeDisk isEqual:@"/dev/da0"] && pool.kind == GWVolumeKindDisk && pool.ejectable,
+           "the watcher learns which disk holds it");
+      PASS([[next volumeAtPath:@"/media/tank"].wholeDisk isEqual:@"/dev/da0"],
+           "which a path in it answers as well");
+      [next deliverFromWatcher];
+      [next deliverFromWatcher];
+      PASS(calls == 1 &&
+               [Named([next currentVolumes], @"/media/tank").wholeDisk isEqual:@"/dev/da0"] &&
+               Ran(@"gw-diskarb disk /media/tank") && !Ran(@"disk /tmp"),
+           "asked once, and only about a mount in a volume folder");
+      [commands removeAllObjects];
+      PASS([next ejectVolume:Named([next currentVolumes], @"/media/S")
+                       error:&message] == GWUnmountDone &&
+               Ran(@"gw-diskarb unmount /media/tank") &&
+               [Command([commands count] - 1) isEqual:@"/usr/sbin/gw-diskarb eject /dev/da0"],
+           "ejecting the disk unmounts it first");
+
+      next = MakeVolumes(GWSystemFreeBSD, table, @[]);
+      [next setDiskLookupDelay:0];
+      [next setRunner:[[^int(NSString *tool, NSArray *arguments, NSString **output) {
+              if (calls++ < refusals) {
+                return 3;
+              }
+              *output = @"da0s3\n";
+              return 0;
+            } copy] autorelease]];
+      calls = 0;
+      refusals = 2;
+      [next deliverFromWatcher];
+      PASS([Named([next currentVolumes], @"/media/tank").wholeDisk isEqual:@"/dev/da0"],
+           "the daemon may note the disk only after the mount shows");
+
+      next = MakeVolumes(GWSystemFreeBSD, table, @[]);
+      [next setDiskLookupDelay:0];
+      [next setRunner:[[^int(NSString *tool, NSArray *arguments, NSString **output) {
+              calls++;
+              return 3;
+            } copy] autorelease]];
+      calls = 0;
+      [next deliverFromWatcher];
+      [next deliverFromWatcher];
+      PASS(calls == 5 && Named([next currentVolumes], @"/media/tank").kind == GWVolumeKindOther,
+           "a mount on no disk is asked about a few times, then left alone");
+
+      hasDiskArbitration = NO;
+      next = MakeVolumes(GWSystemLinux, table, @[]);
+      [commands removeAllObjects];
+      [next deliverFromWatcher];
+      PASS([commands count] == 0, "a system without the helper asks nothing");
+    }
+    END_SET("a mount without a device that lies on a disk (S-PLAT-618)")
 
     START_SET("S-PLAT-613 what a failed eject says")
     PASS(GWEjectFailureText(GWUnmountFailed,

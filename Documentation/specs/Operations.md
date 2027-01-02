@@ -2101,6 +2101,14 @@ shape.
   never with the output of the tools.  Dismissing the password question says
   nothing: the user already knows.  Test: unit
   `Tests/Platform/t_Volumes.m`.
+- **S-PLAT-618** A volume in a volume folder whose mount names no device,
+  on a system with `gw-diskarb`, belongs to the disk that `gw-diskarb disk
+  <mount point>` names: it is ejectable and is unmounted and ejected with
+  that disk.  Only the watcher asks, so it shows so a moment after it
+  appears, and no other reading of the volumes waits.  "None" (status 3) is
+  asked again a few times, as the daemon learns of a mount's disk after the
+  mount; then it stays a volume of its own until it is mounted again.
+
 - **S-PLAT-615** `gw-diskarb` (`Tools/DiskArbitration`, installed in the
   system Tools folder) is NextBSD's way to unmount, eject and watch disks
   without root, for Filer and Disk Utility.  It is built only where the

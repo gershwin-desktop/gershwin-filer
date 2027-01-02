@@ -694,6 +694,13 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
 
 @implementation GWVolume
 
+- (void)placeOnWholeDisk:(NSString *)wholeDisk
+{
+  _wholeDisk = [wholeDisk copy];
+  _kind = GWVolumeKindDisk;
+  _ejectable = _removable;
+}
+
 - (BOOL)isEqual:(id)other
 {
   GWVolume *volume = other;

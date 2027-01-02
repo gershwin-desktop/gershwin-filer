@@ -110,6 +110,11 @@ DADiskRef DADiskCreateFromVolumePath(CFAllocatorRef allocator, DASessionRef sess
   return Handed(diskOfAnyPath);
 }
 
+const char *DADiskGetBSDName(DADiskRef disk)
+{
+  return [(NSString *)disk UTF8String];
+}
+
 DADiskRef DADiskCopyWholeDisk(DADiskRef disk)
 {
   return Handed([[disks objectForKey:(id)disk] objectForKey:@"whole"]);
@@ -150,21 +155,22 @@ CFStringRef DADissenterGetStatusString(DADissenterRef dissenter)
   return [(NSDictionary *)dissenter objectForKey:@"string"];
 }
 
-/* Runs one request; printed gets its error output. */
-static int Run(const char *command, NSString *target, int force, NSString **printed)
+/* Runs one request; printed gets what it wrote to descriptor. */
+static int Capture(int descriptor, const char *command, NSString *target, int force,
+                   NSString **printed)
 {
   char text[512];
   FILE *file = tmpfile();
-  int kept = dup(STDERR_FILENO), status;
+  int kept = dup(descriptor), status;
   size_t length;
 
   [asked release];
   asked = nil;
-  fflush(stderr);
-  dup2(fileno(file), STDERR_FILENO);
+  fflush(NULL);
+  dup2(fileno(file), descriptor);
   status = GWDiskRequest(command, [target UTF8String], force);
-  fflush(stderr);
-  dup2(kept, STDERR_FILENO);
+  fflush(NULL);
+  dup2(kept, descriptor);
   close(kept);
   rewind(file);
   length = fread(text, 1, sizeof(text) - 1, file);
@@ -174,6 +180,11 @@ static int Run(const char *command, NSString *target, int force, NSString **prin
     *printed = [NSString stringWithUTF8String:text];
   }
   return status;
+}
+
+static int Run(const char *command, NSString *target, int force, NSString **printed)
+{
+  return Capture(STDERR_FILENO, command, target, force, printed);
 }
 
 static NSDictionary *Dissent(int status, NSString *string)
@@ -232,6 +243,20 @@ int main(void)
     PASS(Run("unmount", mounted, 0, NULL) == StatusNotManaged, "without the daemon, nothing is");
     daemonRuns = YES;
     END_SET("not managed")
+
+    START_SET("the disk that holds a volume")
+    PASS(Capture(STDOUT_FILENO, "disk", mounted, 0, &printed) == StatusDone &&
+             [printed isEqual:@"da0s1\n"] && asked == nil,
+         "a mount point is answered with its disk, and nothing is asked of the disk");
+    PASS(Capture(STDOUT_FILENO, "disk", plain, 0, &printed) == StatusNotManaged &&
+             [printed length] == 0,
+         "a folder that is no mount point has none");
+    [disks setObject:@{ @"path" : plain } forKey:@"/somewhere?owner=0"];
+    PASS(Capture(STDOUT_FILENO, "disk", plain, 0, &printed) == StatusNotManaged &&
+             [printed length] == 0,
+         "nor has a mount that is a disk of its own, without a device");
+    [disks removeObjectForKey:@"/somewhere?owner=0"];
+    END_SET("the disk that holds a volume")
 
     START_SET("answers")
     dissent = Dissent(kDAReturnBusy, nil);

@@ -139,6 +139,9 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *fileSystemType, GWSyste
 @property (nonatomic, readonly) BOOL userMounted;
 /* Under another user's volume folder (S-PLAT-602). */
 @property (nonatomic, readonly) BOOL ofAnotherUser;
+/* For a volume whose mount names no device, but that lies on the whole disk
+ * wholeDisk all the same: it is ejected and listed with it (S-PLAT-618). */
+- (void)placeOnWholeDisk:(NSString *)wholeDisk;
 /* Whether the desktop and the sidebar may show the volume (S-DESK-016).
  * One under a dot folder ("/run/user/1000/.cache/x") is one a program keeps
  * for itself and never shown.  One whose own name starts with a dot, its
@@ -244,6 +247,8 @@ typedef int (^GWCommandRunner)(NSString *tool, NSArray *arguments, NSString **ou
  * main thread and removed once read.  Defaults to
  * GWUnmountAnnouncementFile; nil reads none. */
 @property (nonatomic, copy) NSString *announcementFile;
+/* Between two questions about the disk of a mount (S-PLAT-618). */
+@property (nonatomic) NSTimeInterval diskLookupDelay;
 
 /* The volumes from a fresh read of the table. */
 - (NSArray *)currentVolumes;

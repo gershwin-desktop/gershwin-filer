@@ -162,6 +162,18 @@ int GWDiskRequest(const char *command, const char *target, int force)
     }
     return StatusNotManaged;
   }
+  if (strcmp(command, "disk") == 0) {
+    /* A mount that is a disk of its own is named by its path. */
+    const char *name = DADiskGetBSDName(disk);
+    int status = name != NULL && name[0] != '/' ? StatusDone : StatusNotManaged;
+
+    if (status == StatusDone) {
+      printf("%s\n", name);
+    }
+    CFRelease(disk);
+    CFRelease(session);
+    return status;
+  }
   DASessionScheduleWithRunLoop(session, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
   if (strcmp(command, "eject") == 0) {
     /* Only a whole disk is ejected; the daemon unmounts its volumes first

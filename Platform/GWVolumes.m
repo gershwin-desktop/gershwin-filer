@@ -250,6 +250,8 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
   GWSystem _system;
   GWVolumeClassifier *_classifier;
   NSMutableDictionary *_pendingNames; /* mount point -> name until the table changes */
+  /* device and mount point -> whole disk, or NSNull for none (S-PLAT-618) */
+  NSMutableDictionary *_disksOfMounts;
   void (^_handler)(GWVolumeChanges *, NSArray *);
   NSArray *_lastVolumes;
   NSArray *_lastAnnouncement; /* paths and date, on the watcher */
@@ -270,6 +272,8 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
     _announcementFile = GWUnmountAnnouncementFile;
 #endif
     _pendingNames = [NSMutableDictionary dictionary];
+    _disksOfMounts = [NSMutableDictionary dictionary];
+    _diskLookupDelay = 0.5;
     _lastVolumes = @[];
     _stopPipe[0] = _stopPipe[1] = -1;
     _watcherDone = [[NSCondition alloc] init];
@@ -323,6 +327,97 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
   [self stopWatching];
 }
 
+/* A mount without a device may still lie on a disk: only the system knows. */
+static BOOL mayLieOnADisk(GWVolume *volume)
+{
+  /* Also true once it is placed: it must stay known at the next reading. */
+  return [volume removable] && ![[volume device] hasPrefix:@"/dev/"] &&
+         ([volume kind] == GWVolumeKindOther || [volume kind] == GWVolumeKindDisk);
+}
+
+static NSString *mountKey(GWVolume *volume)
+{
+  return [NSString stringWithFormat:@"%@\n%@", [volume device], [volume mountPoint]];
+}
+
+- (void)applyKnownDisks:(NSArray *)volumes
+{
+  @synchronized(_disksOfMounts) {
+    for (GWVolume *volume in volumes) {
+      id disk = mayLieOnADisk(volume) ? [_disksOfMounts objectForKey:mountKey(volume)] : nil;
+      if ([disk isKindOfClass:[NSString class]]) {
+        [volume placeOnWholeDisk:disk];
+      }
+    }
+  }
+}
+
+/* The daemon notes the disk of a mount only after it is made, so a first
+ * "none" is not the last word. */
+static const int diskLookupTries = 5;
+
+- (NSString *)askDiskOfMountPoint:(NSString *)path
+{
+  NSString *tool = _toolLocator(DiskArbitrationTool);
+
+  for (int i = 0; tool != nil && i < diskLookupTries; i++) {
+    NSString *output = nil;
+    int status;
+
+    if (i > 0) {
+      [NSThread sleepForTimeInterval:_diskLookupDelay];
+    }
+    status = _runner(tool, @[ @"disk", path ], &output);
+    if (status == 0) {
+      NSString *name = [output
+          stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+      return [name length] > 0
+                 ? GWWholeDiskOfDevice([@"/dev" stringByAppendingPathComponent:name], _system)
+                 : nil;
+    }
+    if (status != GWUnmountNotManaged) {
+      break;
+    }
+  }
+  return nil;
+}
+
+/* Runs a program and may wait: for the watcher only. */
+- (void)learnDisksOf:(NSArray *)volumes
+{
+  NSMutableSet *mounted = [NSMutableSet set];
+
+  if (_toolLocator(DiskArbitrationTool) == nil) {
+    return;
+  }
+  for (GWVolume *volume in volumes) {
+    if (!mayLieOnADisk(volume)) {
+      continue;
+    }
+    NSString *key = mountKey(volume);
+    id known;
+
+    [mounted addObject:key];
+    @synchronized(_disksOfMounts) {
+      known = [_disksOfMounts objectForKey:key];
+    }
+    if (known == nil) {
+      id disk = [self askDiskOfMountPoint:[volume mountPoint]] ?: (id)[NSNull null];
+      @synchronized(_disksOfMounts) {
+        [_disksOfMounts setObject:disk forKey:key];
+      }
+    }
+  }
+  /* A mount made again may be of another disk. */
+  @synchronized(_disksOfMounts) {
+    for (NSString *key in [_disksOfMounts allKeys]) {
+      if (![mounted containsObject:key]) {
+        [_disksOfMounts removeObjectForKey:key];
+      }
+    }
+  }
+}
+
 - (NSArray *)readVolumes
 {
   NSArray *volumes;
@@ -330,6 +425,7 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
   @synchronized(_classifier) {
     volumes = [_classifier volumesFromEntries:_tableReader()];
   }
+  [self applyKnownDisks:volumes];
   @synchronized(_pendingNames) {
     for (GWVolume *volume in volumes) {
       NSString *pending = [_pendingNames objectForKey:[volume mountPoint]];
@@ -353,9 +449,13 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
   if (entry == nil) {
     return nil;
   }
+  GWVolume *volume;
+
   @synchronized(_classifier) {
-    return [_classifier volumeFromEntry:entry];
+    volume = [_classifier volumeFromEntry:entry];
   }
+  [self applyKnownDisks:@[ volume ]];
+  return volume;
 }
 
 #pragma mark Watching (S-PLAT-604, S-PLAT-612)
@@ -408,6 +508,8 @@ NSString *GWEjectFailureText(GWUnmountStatus status, NSString *message)
     [_pendingNames removeAllObjects];
   }
   volumes = [self readVolumes];
+  [self learnDisksOf:volumes];
+  [self applyKnownDisks:volumes];
   /* Also in the modal modes: a disk plugged in while an alert is open
    * still gets its icon.  The announcement is taken first: the tools
    * write it before they unmount. */
