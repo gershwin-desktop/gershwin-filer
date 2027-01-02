@@ -275,3 +275,11 @@ add comments above this one
 "The disk %@ is mounted inside it. Eject that disk first, then try again." = "The disk %@ is mounted inside it. Eject that disk first, then try again.";
 /* why a volume cannot be ejected: nobody found */
 "The system says it is in use, but no program has anything open on it. Try again in a moment." = "The system says it is in use, but no program has anything open on it. Try again in a moment.";
+
+/*** Strings from GWPoolWatch.m ***/
+/* Comment: alert title */
+"The disk \"%@\" could not be opened." = "The disk \"%@\" could not be opened.";
+/* Comment: alert title */
+"A disk could not be opened." = "A disk could not be opened.";
+/* Comment: alert */
+"This is a ZFS disk.  It may have been used on another computer and not ejected there, or it may be damaged or incomplete.  Nothing on it was changed.\n\nIf it works on the other computer, eject it there and connect it here again." = "This is a ZFS disk.  It may have been used on another computer and not ejected there, or it may be damaged or incomplete.  Nothing on it was changed.\n\nIf it works on the other computer, eject it there and connect it here again.";

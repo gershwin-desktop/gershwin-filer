@@ -28,6 +28,8 @@ enum {
 enum { kDADiskUnmountOptionDefault = 0, kDADiskUnmountOptionForce = 0x00080000 };
 enum { kDADiskEjectOptionDefault = 0 };
 
+extern CFStringRef kDADiskDescriptionVolumeKindKey;
+extern CFStringRef kDADiskDescriptionVolumeNameKey;
 extern CFStringRef kDADiskDescriptionVolumePathKey;
 
 typedef void (*DADiskUnmountCallback)(DADiskRef disk, DADissenterRef dissenter, void *context);

@@ -21,6 +21,7 @@
 #import "GWMissingLibraries.h"
 #import "GWMonitors.h"
 #import "GWNetwork.h"
+#import "GWPoolWatch.h"
 #import "GWProcessOwnership.h"
 #import "GWServices.h"
 #import "GWShellPaths.h"

@@ -2156,10 +2156,26 @@ shape.
   once and becomes part of its disk a moment later, and no other disk waits.
   "None" (status 3) is asked again a few times, as the daemon learns of a
   mount's disk after the mount; then it stays a volume of its own until it is
-  mounted again.  What was learned
+  mounted again.  The tool gives up after three seconds.  What was learned
   holds for every reader of the mount table.  An eject asks once more, on its
   own thread, since a stick plugged in again may have another name.  Test:
   unit `Tests/Platform/t_Volumes.m`, `Tests/Platform/t_ImageWrite.m`.
+- **S-PLAT-620** A disk with a ZFS pool that the system did not open (it was
+  last used on another computer and not ejected there, or is damaged or
+  incomplete) is told of in plain words, once for each time it is connected,
+  with the buttons Eject and Ignore.  Nothing is forced open, repaired or
+  erased, and neither is offered.  The alert names both causes because the
+  daemon does not say which it was; for the same reason there is no button
+  to open it read-only.  `gw-diskarb pools` tells of such disks: the daemon
+  announces a disk only after it has tried to mount it, so a pool that is
+  announced without a mount point was not opened.  It must stay so for five
+  seconds, since a disk that waited for the login may just be mounted.  A
+  pool that the user unmounts, or that a restarted daemon names again, is not
+  told of (but one that was unmounted before Filer itself started is, as
+  nothing tells it from the others).  The tool runs only where the system has both `gw-diskarb` and
+  `/System/Library/Filesystems/zfs.fs`; a disk without a pool is never told
+  of.  Test: unit `Tests/Platform/t_PoolWatch.m`,
+  `Tests/Tools/t_DiskRequest.m`.
 - **S-PLAT-614** The question "is this path on a volume that can stall"
   (asked by the stall guard for every guarded call, so for every item of a
   listing) is answered from one read of the mount table.

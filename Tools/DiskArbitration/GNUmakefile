@@ -9,7 +9,7 @@ include $(GNUSTEP_MAKEFILES)/common.make
 GNUSTEP_INSTALLATION_DOMAIN = SYSTEM
 
 CTOOL_NAME = gw-diskarb
-gw-diskarb_C_FILES = main.c GWDiskRequest.c GWDiskWatch.c
+gw-diskarb_C_FILES = main.c GWDiskRequest.c GWDiskWatch.c GWDiskPool.c
 
 # The system's own headers and libraries only: GNUstep and the ports have a
 # CoreFoundation and a libdispatch of their own.

@@ -275,3 +275,11 @@ add comments above this one
 "The disk %@ is mounted inside it. Eject that disk first, then try again." = "Das Volume %@ ist darin eingehängt. Werfen Sie zuerst dieses Volume aus und versuchen Sie es erneut.";
 /* why a volume cannot be ejected: nobody found */
 "The system says it is in use, but no program has anything open on it. Try again in a moment." = "Das System meldet, dass es verwendet wird, aber kein Programm hat dort etwas geöffnet. Versuchen Sie es gleich noch einmal.";
+
+/*** Strings from GWPoolWatch.m ***/
+/* Comment: alert title */
+"The disk \"%@\" could not be opened." = "Das Medium \"%@\" konnte nicht geöffnet werden.";
+/* Comment: alert title */
+"A disk could not be opened." = "Ein Medium konnte nicht geöffnet werden.";
+/* Comment: alert */
+"This is a ZFS disk.  It may have been used on another computer and not ejected there, or it may be damaged or incomplete.  Nothing on it was changed.\n\nIf it works on the other computer, eject it there and connect it here again." = "Dies ist ein ZFS-Medium.  Möglicherweise wurde es an einem anderen Computer verwendet und dort nicht ausgeworfen, oder es ist beschädigt oder unvollständig.  Nichts darauf wurde verändert.\n\nWenn es am anderen Computer funktioniert, werfen Sie es dort aus und schließen Sie es hier wieder an.";

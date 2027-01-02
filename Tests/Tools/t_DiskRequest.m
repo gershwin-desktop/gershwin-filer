@@ -19,6 +19,7 @@ int main(void)
 
 #else
 
+#include "../../Tools/DiskArbitration/GWDiskPool.c"
 #include "../../Tools/DiskArbitration/GWDiskRequest.c"
 #include <sys/stat.h>
 #include <unistd.h>
@@ -35,6 +36,8 @@ static void (^pending)(void);
 static int objects;
 
 CFStringRef kDADiskDescriptionVolumePathKey = @"path";
+CFStringRef kDADiskDescriptionVolumeKindKey = @"kind";
+CFStringRef kDADiskDescriptionVolumeNameKey = @"name";
 
 /* Everything the tool gets it must give back once. */
 static const void *Handed(id object)
@@ -155,9 +158,8 @@ CFStringRef DADissenterGetStatusString(DADissenterRef dissenter)
   return [(NSDictionary *)dissenter objectForKey:@"string"];
 }
 
-/* Runs one request; printed gets what it wrote to descriptor. */
-static int Capture(int descriptor, const char *command, NSString *target, int force,
-                   NSString **printed)
+/* Runs request; printed gets what it wrote to descriptor. */
+static int CaptureOf(int descriptor, int (^request)(void), NSString **printed)
 {
   char text[512];
   FILE *file = tmpfile();
@@ -168,7 +170,7 @@ static int Capture(int descriptor, const char *command, NSString *target, int fo
   asked = nil;
   fflush(NULL);
   dup2(fileno(file), descriptor);
-  status = GWDiskRequest(command, [target UTF8String], force);
+  status = request();
   fflush(NULL);
   dup2(kept, descriptor);
   close(kept);
@@ -180,6 +182,36 @@ static int Capture(int descriptor, const char *command, NSString *target, int fo
     *printed = [NSString stringWithUTF8String:text];
   }
   return status;
+}
+
+static int Capture(int descriptor, const char *command, NSString *target, int force,
+                   NSString **printed)
+{
+  return CaptureOf(
+      descriptor,
+      ^int {
+        return GWDiskRequest(command, [target UTF8String], force);
+      },
+      printed);
+}
+
+/* The line for a disk with this description. */
+static NSString *PoolLine(const char *event, NSString *name, NSDictionary *description)
+{
+  NSString *printed = nil;
+
+  if (description != nil) {
+    [disks setObject:description forKey:name];
+  }
+  CaptureOf(
+      STDOUT_FILENO,
+      ^int {
+        GWDiskPrintPool(event, (DADiskRef)name);
+        return 0;
+      },
+      &printed);
+  [disks removeObjectForKey:name];
+  return printed;
 }
 
 static int Run(const char *command, NSString *target, int force, NSString **printed)
@@ -257,6 +289,32 @@ int main(void)
          "nor has a mount that is a disk of its own, without a device");
     [disks removeObjectForKey:@"/somewhere?owner=0"];
     END_SET("the disk that holds a volume")
+
+    START_SET("pools that are not mounted (S-PLAT-620)")
+    PASS([PoolLine("appeared", @"da1p1", @{ @"kind" : @"zfs", @"name" : @"my tank" })
+             isEqual:@"unmounted da1p1 my tank\n"],
+         "a pool that appears without a mount point, with its name");
+    PASS([PoolLine("appeared", @"da1p1", @{ @"kind" : @"zfs" }) isEqual:@"unmounted da1p1 \n"],
+         "or without one");
+    PASS([PoolLine("appeared", @"da1p1", @{ @"kind" : @"zfs", @"name" : @"a\ngone da0" })
+             isEqual:@"unmounted da1p1 a\n"],
+         "a name cannot make a line of its own");
+    PASS([PoolLine("appeared", @"da1p1", (@{ @"kind" : @"zfs", @"path" : mounted }))
+             isEqual:@"mounted da1p1\n"] &&
+             [PoolLine("changed", @"da1p1", (@{ @"kind" : @"zfs", @"path" : mounted }))
+                 isEqual:@"mounted da1p1\n"],
+         "a mounted one is said to be, also when that comes later");
+    PASS([PoolLine("changed", @"da1p1", @{ @"kind" : @"zfs" }) length] == 0,
+         "one that is unmounted later says nothing");
+    PASS([PoolLine("appeared", @"da1p1", @{ @"kind" : @"msdos", @"name" : @"USB" }) length] == 0 &&
+             [PoolLine("appeared", @"da1", @{ @"whole" : @"da1" }) length] == 0 &&
+             [PoolLine("changed", @"da1p1", @{ @"kind" : @"ufs", @"path" : mounted }) length] == 0,
+         "nor does a disk without a pool");
+    PASS([PoolLine("appeared", @"/Volumes/x?owner=0", @{ @"kind" : @"zfs" }) length] == 0,
+         "nor a mount that is a disk of its own");
+    PASS([PoolLine("disappeared", @"da1p1", nil) isEqual:@"gone da1p1\n"], "a disk that is gone");
+    PASS(objects == 0, "every object of the library is given back");
+    END_SET("pools that are not mounted (S-PLAT-620)")
 
     START_SET("answers")
     dissent = Dissent(kDAReturnBusy, nil);

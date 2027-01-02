@@ -11,6 +11,7 @@
  *   gw-diskarb eject <mount point or device>
  *   gw-diskarb disk <mount point>
  *   gw-diskarb watch
+ *   gw-diskarb pools
  *
  * A program of its own, because the daemon's client library brings the
  * system's CoreFoundation and libdispatch, which must not share a process
@@ -26,26 +27,41 @@
  *
  * disk prints the name of the disk or partition ("da0s1") that holds the
  * volume mounted there, also where the mount itself names no device, and
- * exits with 3 where there is none.
+ * exits with 3 where there is none.  It is ended by SIGALRM when the daemon
+ * does not answer within DiskAnswerLimit seconds.
  *
  * watch prints one line for each event ("appeared da0s1", "disappeared da0",
  * "changed da0s1"), the disks already there first, until the end of its
- * standard input: a caller that dies takes it along. */
+ * standard input: a caller that dies takes it along.
+ *
+ * pools does the same for disks that hold a ZFS pool only:
+ *   mounted da0p1      it is mounted
+ *   unmounted da0p1 N  it appeared and is not, though the daemon tries to
+ *                      mount each disk before it says that it appeared; N is
+ *                      the pool's name, nothing when it has none
+ *   gone da0p1         a disk, with a pool or not, is gone
+ * A pool that is unmounted later says nothing. */
 
 #include "GWDiskArbitration.h"
 
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
+
+enum { DiskAnswerLimit = 3 };
 
 int main(int argc, char **argv)
 {
   const char *command = argc > 1 ? argv[1] : "";
 
-  if (argc == 2 && strcmp(command, "watch") == 0) {
+  if (argc == 2 && (strcmp(command, "watch") == 0 || strcmp(command, "pools") == 0)) {
     return GWDiskWatch(argv);
   }
   if (argc == 3 && (strcmp(command, "unmount") == 0 || strcmp(command, "eject") == 0 ||
                     strcmp(command, "disk") == 0)) {
+    if (strcmp(command, "disk") == 0) {
+      alarm(DiskAnswerLimit);
+    }
     return GWDiskRequest(command, argv[2], 0);
   }
   if (argc == 4 && strcmp(command, "unmount") == 0 && strcmp(argv[2], "-f") == 0) {
@@ -54,6 +70,7 @@ int main(int argc, char **argv)
   fprintf(stderr, "usage: gw-diskarb unmount [-f] <mount point or device>\n"
                   "       gw-diskarb eject <mount point or device>\n"
                   "       gw-diskarb disk <mount point>\n"
-                  "       gw-diskarb watch\n");
+                  "       gw-diskarb watch\n"
+                  "       gw-diskarb pools\n");
   return StatusUsage;
 }

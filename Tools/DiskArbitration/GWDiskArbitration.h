@@ -6,6 +6,8 @@
 #ifndef GW_DISK_ARBITRATION_H
 #define GW_DISK_ARBITRATION_H
 
+#include <DiskArbitration/DiskArbitration.h>
+
 /* The exit statuses of gw-diskarb (S-PLAT-606). */
 enum { StatusDone = 0, StatusFailed = 1, StatusUsage = 2, StatusNotManaged = 3, StatusBusy = 4 };
 
@@ -14,8 +16,13 @@ enum { StatusDone = 0, StatusFailed = 1, StatusUsage = 2, StatusNotManaged = 3, 
  * answers one of the statuses. */
 int GWDiskRequest(const char *command, const char *target, int force);
 
-/* Prints the disk events until the standard input ends; returns only when
- * that cannot be done.  arguments start this program again. */
+/* Prints the line of "pools" for a disk that did event ("appeared",
+ * "changed" or "disappeared"), or nothing when it holds no pool. */
+void GWDiskPrintPool(const char *event, DADiskRef disk);
+
+/* Prints the disk events ("watch") or those of pools ("pools"), as the first
+ * of arguments says, until the standard input ends; returns only when that
+ * cannot be done.  arguments start this program again. */
 int GWDiskWatch(char **arguments);
 
 #endif

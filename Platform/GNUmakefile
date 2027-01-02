@@ -65,6 +65,10 @@ GWPlatform_OBJC_FILES += GWLiveMiniatures.m
 GWPlatform_HEADER_FILES += GWDiskImages.h
 GWPlatform_OBJC_FILES += GWDiskImages.m
 
+# Pools on a stick that the system did not open (S-PLAT-620).
+GWPlatform_HEADER_FILES += GWPoolWatch.h
+GWPlatform_OBJC_FILES += GWPoolWatch.m
+
 # The Disk Arbitration call shape over the volume layer (S-PLAT-605).
 GWPlatform_HEADER_FILES += DADisk.h
 GWPlatform_OBJC_FILES += DADisk.m

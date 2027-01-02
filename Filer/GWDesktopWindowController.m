@@ -109,6 +109,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   /* The scale factor last laid out with (S-DESK-009). */
   double _scale;
   GWVolumes *_volumes;
+  GWPoolWatch *_poolWatch;
   NSArray *_volumeItems;
   /* Places of disks moved by hand; disks have no file in the folder to
    * keep them with. */
@@ -245,6 +246,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   [_model removeObserver:self];
   [_volumes stopWatching];
+  [_poolWatch stop];
 }
 
 - (void)touch
@@ -534,6 +536,11 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   __weak GWDesktopWindowController *weakSelf = self;
   [_volumes startWatching:^(GWVolumeChanges *changes, NSArray *volumes) {
     [weakSelf volumesChanged:changes volumes:volumes];
+  }];
+  _poolWatch =
+      [[GWPoolWatch alloc] initWithTool:GWPoolWatchTool(GWPoolBundlePath, _volumes.toolLocator)];
+  [_poolWatch start:^(NSString *disk, NSString *name) {
+    [weakSelf askAboutUnopenedDisk:disk name:name];
   }];
 }
 
@@ -1244,6 +1251,13 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   [self ejectPaths:[[self selectedDisks] valueForKey:@"path"]];
 }
 
+static NSString *WorkingThereText(void)
+{
+  return GWLocalized(@"Filer is still copying, moving or deleting files there. Wait "
+                     @"until it has finished or stop it, then try again.",
+                     @"why a disk cannot be ejected");
+}
+
 /* The root is never ejected; other disks of the list are not touched by
  * the refusal (S-DESK-035).  Also the end of a drop of disks on the
  * Trash (S-DOCK-040). */
@@ -1259,12 +1273,7 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
     if (volume != nil && !GWDiskIsLeaving(path)) {
       /* Its own work there is not cut off (S-PLAT-617). */
       if ([GWOperations hasWorkOnDisk:path]) {
-        [self ejectFailed:@{
-          @"name" : volume.name ?: @"",
-          @"message" : GWLocalized(@"Filer is still copying, moving or deleting files there. Wait "
-                                   @"until it has finished or stop it, then try again.",
-                                   @"why a disk cannot be ejected")
-        }];
+        [self ejectFailed:@{ @"name" : volume.name ?: @"", @"message" : WorkingThereText() }];
         continue;
       }
       [NSThread detachNewThreadSelector:@selector(ejectInBackground:)
@@ -1284,6 +1293,54 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
     NSString *why = status == GWUnmountDone ? nil : GWEjectFailureText(status, message);
     if (why != nil) {
       NSDictionary *result = @{ @"name" : volume.name ?: @"", @"message" : why };
+      [self performSelectorOnMainThread:@selector(ejectFailed:) withObject:result waitUntilDone:NO];
+    }
+  }
+}
+
+/* The choices Mac OS gave for a disk it could not read, without the one that
+ * erases it: a pool is somebody's data.  Ignore leaves alone what else is on
+ * the disk and in use (S-PLAT-620). */
+- (void)askAboutUnopenedDisk:(NSString *)disk name:(NSString *)name
+{
+  NSString *whole =
+      GWWholeDiskOfDevice([@"/dev" stringByAppendingPathComponent:disk], GWCurrentSystem());
+  __weak GWDesktopWindowController *weakSelf = self;
+  [GWOperationsQuestion
+         askTitle:GWUnopenedPoolTitle(name)
+             text:GWUnopenedPoolText()
+          buttons:@[ GWLocalized(@"Eject", @"button"), GWLocalized(@"Ignore", @"button") ]
+      cancelIndex:1
+            reply:^(NSUInteger index) {
+              if (index == 0) {
+                [weakSelf ejectUnopenedDisk:@{ @"disk" : whole, @"name" : name }];
+              }
+            }];
+}
+
+- (void)ejectUnopenedDisk:(NSDictionary *)what
+{
+  for (GWVolume *volume in [_volumes currentVolumes]) {
+    /* Its own work there is not cut off (S-PLAT-617). */
+    if ([volume.wholeDisk isEqual:[what objectForKey:@"disk"]] &&
+        [GWOperations hasWorkOnDisk:volume.mountPoint]) {
+      [self ejectFailed:@{ @"name" : volume.name ?: @"", @"message" : WorkingThereText() }];
+      return;
+    }
+  }
+  [NSThread detachNewThreadSelector:@selector(ejectDiskInBackground:)
+                           toTarget:self
+                         withObject:what];
+}
+
+- (void)ejectDiskInBackground:(NSDictionary *)what
+{
+  @autoreleasepool {
+    NSString *message = nil;
+    GWUnmountStatus status = [_volumes ejectDisk:[what objectForKey:@"disk"] error:&message];
+    NSString *why = status == GWUnmountDone ? nil : GWEjectFailureText(status, message);
+    if (why != nil) {
+      NSDictionary *result = @{ @"name" : [what objectForKey:@"name"], @"message" : why };
       [self performSelectorOnMainThread:@selector(ejectFailed:) withObject:result waitUntilDone:NO];
     }
   }

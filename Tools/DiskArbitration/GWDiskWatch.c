@@ -27,8 +27,14 @@ typedef struct {
   char **arguments;
 } Ending;
 
+static int poolsOnly;
+
 static void printEvent(const char *event, DADiskRef disk)
 {
+  if (poolsOnly) {
+    GWDiskPrintPool(event, disk);
+    return;
+  }
   const char *name = DADiskGetBSDName(disk);
 
   /* A volume without a device (a network one) has no name. */
@@ -126,6 +132,7 @@ int GWDiskWatch(char **arguments)
     return StatusFailed;
   }
   CFRelease(session);
+  poolsOnly = strcmp(arguments[1], "pools") == 0;
   ending.arguments = arguments;
   ending.queue = kqueue();
   EV_SET(&change, STDIN_FILENO, EVFILT_READ, EV_ADD, 0, 0, NULL);
