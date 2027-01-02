@@ -278,8 +278,20 @@ add comments above this one
 
 /*** Strings from GWPoolWatch.m ***/
 /* Comment: alert title */
-"The disk \"%@\" could not be opened." = "The disk \"%@\" could not be opened.";
+"The disk \"%@\" was used with another computer." = "The disk \"%@\" was used with another computer.";
 /* Comment: alert title */
-"A disk could not be opened." = "A disk could not be opened.";
+"A disk was used with another computer." = "A disk was used with another computer.";
+/* Comment: alert title */
+"The disk \"%@\" could not be read." = "The disk \"%@\" could not be read.";
+/* Comment: alert title */
+"A disk could not be read." = "A disk could not be read.";
 /* Comment: alert */
-"This is a ZFS disk.  It may have been used on another computer and not ejected there, or it may be damaged or incomplete.  Nothing on it was changed.\n\nIf it works on the other computer, eject it there and connect it here again." = "This is a ZFS disk.  It may have been used on another computer and not ejected there, or it may be damaged or incomplete.  Nothing on it was changed.\n\nIf it works on the other computer, eject it there and connect it here again.";
+"Open it read-only, or Eject it." = "Open it read-only, or Eject it.";
+/* Comment: alert */
+"Eject it, then plug it in again. If this keeps happening, it may need repair on a computer that uses ZFS." = "Eject it, then plug it in again. If this keeps happening, it may need repair on a computer that uses ZFS.";
+/* Comment: button */
+"Open Read-Only" = "Open Read-Only";
+/* Comment: button */
+"Eject" = "Eject";
+/* Comment: button */
+"Ignore" = "Ignore";

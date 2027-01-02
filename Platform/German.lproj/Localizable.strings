@@ -278,8 +278,20 @@ add comments above this one
 
 /*** Strings from GWPoolWatch.m ***/
 /* Comment: alert title */
-"The disk \"%@\" could not be opened." = "Das Medium \"%@\" konnte nicht geöffnet werden.";
+"The disk \"%@\" was used with another computer." = "Das Medium \"%@\" wurde mit einem anderen Computer verwendet.";
 /* Comment: alert title */
-"A disk could not be opened." = "Ein Medium konnte nicht geöffnet werden.";
+"A disk was used with another computer." = "Ein Medium wurde mit einem anderen Computer verwendet.";
+/* Comment: alert title */
+"The disk \"%@\" could not be read." = "Das Medium \"%@\" konnte nicht gelesen werden.";
+/* Comment: alert title */
+"A disk could not be read." = "Ein Medium konnte nicht gelesen werden.";
 /* Comment: alert */
-"This is a ZFS disk.  It may have been used on another computer and not ejected there, or it may be damaged or incomplete.  Nothing on it was changed.\n\nIf it works on the other computer, eject it there and connect it here again." = "Dies ist ein ZFS-Medium.  Möglicherweise wurde es an einem anderen Computer verwendet und dort nicht ausgeworfen, oder es ist beschädigt oder unvollständig.  Nichts darauf wurde verändert.\n\nWenn es am anderen Computer funktioniert, werfen Sie es dort aus und schließen Sie es hier wieder an.";
+"Open it read-only, or Eject it." = "Öffnen Sie es nur zum Lesen oder werfen Sie es aus.";
+/* Comment: alert */
+"Eject it, then plug it in again. If this keeps happening, it may need repair on a computer that uses ZFS." = "Werfen Sie es aus und schließen Sie es dann wieder an. Wenn das wiederholt geschieht, muss es möglicherweise an einem Computer repariert werden, der ZFS verwendet.";
+/* Comment: button */
+"Open Read-Only" = "Nur zum Lesen öffnen";
+/* Comment: button */
+"Eject" = "Auswerfen";
+/* Comment: button */
+"Ignore" = "Ignorieren";

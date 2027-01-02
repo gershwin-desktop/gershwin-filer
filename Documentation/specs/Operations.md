@@ -2160,22 +2160,39 @@ shape.
   holds for every reader of the mount table.  An eject asks once more, on its
   own thread, since a stick plugged in again may have another name.  Test:
   unit `Tests/Platform/t_Volumes.m`, `Tests/Platform/t_ImageWrite.m`.
-- **S-PLAT-620** A disk with a ZFS pool that the system did not open (it was
-  last used on another computer and not ejected there, or is damaged or
-  incomplete) is told of in plain words, once for each time it is connected,
-  with the buttons Eject and Ignore.  Nothing is forced open, repaired or
-  erased, and neither is offered.  The alert names both causes because the
-  daemon does not say which it was; for the same reason there is no button
-  to open it read-only.  `gw-diskarb pools` tells of such disks: the daemon
-  announces a disk only after it has tried to mount it, so a pool that is
-  announced without a mount point was not opened.  It must stay so for five
-  seconds, since a disk that waited for the login may just be mounted.  A
-  pool that the user unmounts, or that a restarted daemon names again, is not
-  told of (but one that was unmounted before Filer itself started is, as
-  nothing tells it from the others).  The tool runs only where the system has both `gw-diskarb` and
+- **S-PLAT-620** A disk with a ZFS pool that the system did not open is told
+  of in plain words, once for each time it is connected, by what was the
+  matter.  One that was last used on another computer and not ejected there:
+  'The disk "X" was used with another computer.  Open it read-only, or Eject
+  it.', with the buttons Open Read-Only (S-PLAT-621) and Eject.  One that is
+  damaged or incomplete, or could not be opened for any other reason: 'The
+  disk "X" could not be read.  Eject it, then plug it in again.  If this keeps
+  happening, it may need repair on a computer that uses ZFS.', with Eject and
+  Ignore.  The first has Ignore too when something else on the disk is in
+  use.  Nothing is repaired or erased, and neither is offered.  The answer
+  counts only as long as that disk is connected and not open: another one may
+  have its device's name by then.  `gw-diskarb pools` tells of such disks, by
+  the key `DAVolumeMountRefusal` that the daemon gives a disk whose last mount
+  failed: `foreign` for the first kind, anything else for the second.  It must
+  stay so for five seconds.  A pool without that key is not told of: it waits
+  for the login, or the user unmounted it.  Nor is one that a restarted daemon
+  names again.  The tool runs only where the system has both `gw-diskarb` and
   `/System/Library/Filesystems/zfs.fs`; a disk without a pool is never told
   of.  Test: unit `Tests/Platform/t_PoolWatch.m`,
   `Tests/Tools/t_DiskRequest.m`.
+- **S-PLAT-621** Open Read-Only opens a pool that was last used on another
+  computer for reading only, with `gw-diskarb open-readonly <device>`.  It asks
+  the daemon to mount the disk with `force` and `ro`, always both, and only for
+  a disk with a pool; nothing is written to it, so the other computer finds it
+  as it left it, and here it is asked about again when it is connected again.
+  This is the only thing that overrides another computer's claim to a pool, and
+  only that button does it: the daemon never does by itself.  When it fails the
+  disk is asked about as one that could not be read.  An eject or unmount of a
+  pool is answered when the system has let go of the pool, not only of its
+  mount; when it could not, the eject fails with an alert, the disk is not
+  ejected, and no password is asked for.  Test: unit
+  `Tests/Tools/t_DiskRequest.m`, `Tests/Platform/t_PoolWatch.m`,
+  `Tests/Platform/t_Volumes.m`; opening a real disk only on NextBSD, by hand.
 - **S-PLAT-614** The question "is this path on a volume that can stall"
   (asked by the stall guard for every guarded call, so for every item of a
   listing) is answered from one read of the mount table.

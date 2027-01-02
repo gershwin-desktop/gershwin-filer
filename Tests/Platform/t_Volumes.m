@@ -1121,6 +1121,58 @@ int main(void)
       PASS(calls == 5 && Named([next currentVolumes], @"/media/tank").kind == GWVolumeKindOther,
            "a pool on no disk is asked about a few times, then left alone");
 
+      __block BOOL left = NO, letGo = NO;
+      next = MakeVolumes(GWSystemFreeBSD, table, @[]);
+      [next setDiskLookupDelay:0];
+      [next setTableReader:^NSArray * {
+        return [GWMountEntry entriesFromTable:left ? @"" : table];
+      }];
+      [next setRunner:[[^int(NSString *tool, NSArray *arguments, NSString **output) {
+              [commands addObject:[@[ tool ] arrayByAddingObjectsFromArray:arguments]];
+              if ([[arguments firstObject] isEqual:@"disk"]) {
+                *output = @"da0s3\n";
+                return 0;
+              }
+              if ([[arguments firstObject] isEqual:@"unmount"]) {
+                left = YES;
+              }
+              return letGo ? 0 : 4;
+            } copy] autorelease]];
+      [next deliverFromWatcher];
+      pool = Named([next currentVolumes], @"/media/tank");
+      [commands removeAllObjects];
+      message = nil;
+      PASS([next ejectVolume:pool error:&message] == GWUnmountBusy && [message length] > 0 &&
+               !Ran(@"gw-diskarb eject"),
+           "a pool that is unmounted but not let go of is not said to be ejected (S-PLAT-621)");
+      PASS([commands count] == 2 && !Ran(@"sudo") && !Ran(@"umount /"),
+           "no password is asked for, and nobody is looked for in a folder that is gone");
+      left = NO;
+      letGo = YES;
+      PASS([next ejectVolume:pool error:&message] == GWUnmountDone, "one that is, is");
+
+      __block int opened = 0;
+      [commands removeAllObjects];
+      [next setRunner:[[^int(NSString *tool, NSArray *arguments, NSString **output) {
+              [commands addObject:[@[ tool ] arrayByAddingObjectsFromArray:arguments]];
+              *output = @"";
+              return opened;
+            } copy] autorelease]];
+      PASS([next openPoolReadOnly:@"/dev/da0s3" error:&message] == GWUnmountDone &&
+               [commands count] == 1 && Ran(@"gw-diskarb open-readonly /dev/da0s3"),
+           "a pool is opened read-only through the daemon alone (S-PLAT-621)");
+      opened = 1;
+      [commands removeAllObjects];
+      PASS([next openPoolReadOnly:@"/dev/da0s3" error:&message] == GWUnmountFailed &&
+               [commands count] == 1,
+           "and in no other way when it refuses");
+      hasDiskArbitration = NO;
+      [commands removeAllObjects];
+      PASS([next openPoolReadOnly:@"/dev/da0s3" error:&message] == GWUnmountNotManaged &&
+               [commands count] == 0,
+           "a system without the daemon runs nothing");
+      hasDiskArbitration = YES;
+
       __block BOOL fails = YES;
       next = MakeVolumes(GWSystemFreeBSD, table, @[]);
       [next setDiskLookupDelay:0];
@@ -1150,6 +1202,14 @@ int main(void)
       [shown deliverFromWatcher];
       PASS(!Ran(@"gw-diskarb") && [commands count] == 5,
            "without a pool, nothing is asked and each volume is shown once");
+      for (GWVolume *volume in [shown currentVolumes]) {
+        if (![[volume mountPoint] isEqual:@"/media/X"]) {
+          [commands removeAllObjects];
+          [shown ejectVolume:volume error:&message];
+          PASS(!Ran(@"gw-diskarb disk") && !Ran(@"open-readonly"),
+               "ejecting %s asks nothing about pools", [[volume mountPoint] UTF8String]);
+        }
+      }
 
       table = @"tank /media/tank zfs ro\n";
       GWVolumes *one = [GWVolumes systemVolumes], *other = [GWVolumes systemVolumes];

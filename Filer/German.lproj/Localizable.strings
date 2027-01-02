@@ -2330,7 +2330,3 @@ add comments above this one
 /* File: GWNetworkCommands.m */
 /* Comment: question title */
 "Was this computer set up anew?" = "Wurde dieser Computer neu eingerichtet?";
-
-/* File: GWDesktopWindowController.m */
-/* Comment: button */
-"Ignore" = "Ignorieren";

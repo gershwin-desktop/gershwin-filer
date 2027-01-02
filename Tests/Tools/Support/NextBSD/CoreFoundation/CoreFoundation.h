@@ -24,6 +24,8 @@ typedef uint8_t UInt8;
 typedef uint32_t CFStringEncoding;
 
 #define kCFStringEncodingUTF8 0x08000100
+/* A literal of the system's compiler; here one of Objective-C. */
+#define CFSTR(text) ((CFStringRef) @text)
 #define kCFRunLoopDefaultMode ((CFStringRef)0)
 #ifndef TRUE
 #define TRUE 1

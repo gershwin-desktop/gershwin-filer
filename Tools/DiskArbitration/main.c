@@ -9,6 +9,7 @@
  *
  *   gw-diskarb unmount [-f] <mount point or device>
  *   gw-diskarb eject <mount point or device>
+ *   gw-diskarb open-readonly <device>
  *   gw-diskarb disk <mount point>
  *   gw-diskarb watch
  *   gw-diskarb pools
@@ -17,7 +18,12 @@
  * system's CoreFoundation and libdispatch, which must not share a process
  * with GNUstep's.  Filer and Disk Utility run it.
  *
- * The exit status of unmount and eject:
+ * open-readonly mounts a ZFS pool for reading only, also one that was last
+ * used on another computer and not ejected there, which the daemon never
+ * does by itself.  Nothing is written to it.  It is for a user who has asked
+ * for just that.
+ *
+ * The exit status of unmount, eject and open-readonly:
  *   0  done
  *   1  refused or failed, with the reason on the error output
  *   2  wrong arguments
@@ -36,9 +42,12 @@
  *
  * pools does the same for disks that hold a ZFS pool only:
  *   mounted da0p1      it is mounted
- *   unmounted da0p1 N  it appeared and is not, though the daemon tries to
- *                      mount each disk before it says that it appeared; N is
- *                      the pool's name, nothing when it has none
+ *   foreign da0p1 N    it was not mounted because it was last used on
+ *                      another computer; N is the pool's name, nothing when
+ *                      it has none
+ *   damaged da0p1 N    it could not be mounted for any other reason
+ *   unmounted da0p1 N  it appeared and is not mounted, and no mount failed:
+ *                      it waits for the login, or the user unmounted it
  *   gone da0p1         a disk, with a pool or not, is gone
  * A pool that is unmounted later says nothing. */
 
@@ -58,7 +67,7 @@ int main(int argc, char **argv)
     return GWDiskWatch(argv);
   }
   if (argc == 3 && (strcmp(command, "unmount") == 0 || strcmp(command, "eject") == 0 ||
-                    strcmp(command, "disk") == 0)) {
+                    strcmp(command, "open-readonly") == 0 || strcmp(command, "disk") == 0)) {
     if (strcmp(command, "disk") == 0) {
       alarm(DiskAnswerLimit);
     }
@@ -69,6 +78,7 @@ int main(int argc, char **argv)
   }
   fprintf(stderr, "usage: gw-diskarb unmount [-f] <mount point or device>\n"
                   "       gw-diskarb eject <mount point or device>\n"
+                  "       gw-diskarb open-readonly <device>\n"
                   "       gw-diskarb disk <mount point>\n"
                   "       gw-diskarb watch\n"
                   "       gw-diskarb pools\n");

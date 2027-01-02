@@ -12,9 +12,13 @@
 enum { StatusDone = 0, StatusFailed = 1, StatusUsage = 2, StatusNotManaged = 3, StatusBusy = 4 };
 
 /* Asks the daemon to "unmount" or "eject" the volume or disk that target, a
- * mount point or a device, names, or prints the name of its "disk", and
- * answers one of the statuses. */
+ * mount point or a device, names, or to open the pool on it with
+ * "open-readonly", or prints the name of its "disk", and answers one of the
+ * statuses. */
 int GWDiskRequest(const char *command, const char *target, int force);
+
+/* Whether the daemon found a pool on disk. */
+int GWDiskHoldsPool(DADiskRef disk);
 
 /* Prints the line of "pools" for a disk that did event ("appeared",
  * "changed" or "disappeared"), or nothing when it holds no pool. */

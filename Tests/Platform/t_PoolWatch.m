@@ -43,8 +43,9 @@ static GWPoolWatch *Watch(NSString *tool)
 {
   GWPoolWatch *watch = [[[GWPoolWatch alloc] initWithTool:tool] autorelease];
   [watch setSettleTime:0.2];
-  [watch start:^(NSString *disk, NSString *name) {
-    [told addObject:[NSString stringWithFormat:@"%@|%@", disk, name]];
+  [watch start:^(GWUnopenedDisk *disk) {
+    [told addObject:[NSString stringWithFormat:@"%@|%@|%d", disk.disk, disk.name,
+                                               disk.reason == GWPoolReasonForeign]];
   }];
   return watch;
 }
@@ -60,8 +61,9 @@ int main(void)
     NSString *ended = [top stringByAppendingPathComponent:@"ended"];
     NSString *script = [NSString stringWithFormat:@"#!/bin/sh\n"
                                                    "echo \"$*\" >'%@'\n"
-                                                   "echo 'unmounted da0p1 my tank'\n"
-                                                   "echo 'unmounted da1p1 '\n"
+                                                   "echo 'foreign da0p1 my tank'\n"
+                                                   "echo 'damaged da1p1 '\n"
+                                                   "echo 'unmounted da3p1 by the user'\n"
                                                    "echo 'mounted da2p1'\n"
                                                    "cat >/dev/null\n"
                                                    "echo done >'%@'\n",
@@ -100,9 +102,9 @@ int main(void)
     for (int i = 0; i < 100 && [told count] < 2; i++) {
       Spin(0.1);
     }
-    NSSet *both = [NSSet setWithObjects:@"da0p1|my tank", @"da1p1|", nil];
+    NSSet *both = [NSSet setWithObjects:@"da0p1|my tank|1", @"da1p1||0", nil];
     PASS([[NSSet setWithArray:told] isEqual:both],
-         "each disk that was not opened is told of, with its name or without");
+         "each disk that was not opened is told of, with its name or without, and why");
     PASS([[NSString stringWithContentsOfFile:ran encoding:NSUTF8StringEncoding
                                        error:NULL] isEqual:@"pools\n"],
          "the tool is asked for pools");
@@ -114,48 +116,109 @@ int main(void)
     START_SET("when a disk is told of")
     watch = [[[GWPoolWatch alloc] initWithTool:@"/nonexistent/gw-diskarb"] autorelease];
     [watch setSettleTime:0.3];
-    [watch start:^(NSString *disk, NSString *name) {
+    [watch start:^(GWUnopenedDisk *disk) {
       [told addObject:disk];
     }];
     [told removeAllObjects];
-    [watch takeLine:@"unmounted da0p1 tank"];
+    [watch takeLine:@"foreign da0p1 tank"];
     PASS([told count] == 0, "not at once");
     [watch takeLine:@"mounted da0p1"];
     Spin(0.6);
     PASS([told count] == 0, "not when it is mounted after all");
-    [watch takeLine:@"unmounted da0p1 tank"];
+    [watch takeLine:@"foreign da0p1 tank"];
     Spin(0.6);
     PASS([told count] == 0, "nor when a restarted daemon names it after the user unmounted it");
     [watch takeLine:@"gone da0p1"];
-    [watch takeLine:@"unmounted da0p1 tank"];
+    [watch takeLine:@"foreign da0p1 tank"];
     [watch takeLine:@"gone da0p1"];
     Spin(0.6);
     PASS([told count] == 0, "nor when it is pulled out before");
-    [watch takeLine:@"unmounted da0p1 tank"];
-    [watch takeLine:@"unmounted da0p1 tank"];
+    [watch takeLine:@"foreign da0p1 tank"];
+    [watch takeLine:@"foreign da0p1 tank"];
     Spin(0.6);
-    [watch takeLine:@"unmounted da0p1 tank"];
+    [watch takeLine:@"foreign da0p1 tank"];
     Spin(0.6);
     PASS([told count] == 1, "once while it is connected");
+    PASS([[told lastObject] waiting], "it can be opened or ejected as long as it is connected");
     [watch takeLine:@"gone da0p1"];
-    [watch takeLine:@"unmounted da0p1 tank"];
+    [watch takeLine:@"foreign da0p1 tank"];
     Spin(0.6);
     PASS([told count] == 2, "and again when it is connected again");
+    PASS(![[told objectAtIndex:0] waiting] && [[told lastObject] waiting],
+         "an answer to the first time is not taken for the disk that is there now");
+    [watch takeLine:@"mounted da0p1"];
+    PASS(![[told lastObject] waiting], "nor one about a disk that was opened meanwhile");
+    [told removeLastObject];
+    [watch takeLine:@"unmounted da7p1 tank"];
+    Spin(0.6);
+    PASS([told count] == 1, "a disk that is only not mounted is not told of");
+    [watch takeLine:@"damaged da7p1 tank"];
+    Spin(0.6);
+    PASS([told count] == 2 && [[told lastObject] reason] == GWPoolReasonDamaged,
+         "until the system tried to open it, as after the login");
     [watch takeLine:@""];
     [watch takeLine:@"unmounted"];
+    [watch takeLine:@"foreign"];
     [watch takeLine:@"something da5 else"];
-    [watch takeLine:@"unmounted da6p1 tank"];
+    [watch takeLine:@"foreign da6p1 tank"];
     [watch stop];
     Spin(0.6);
     PASS([told count] == 2, "no other line, and nothing after the end, tells of one");
     END_SET("when a disk is told of")
 
+    GWUnopenedDisk *foreign =
+        [[[GWUnopenedDisk alloc] initWithDisk:@"da0p1" name:@"my tank"
+                                       reason:GWPoolReasonForeign] autorelease];
+    GWUnopenedDisk *damaged =
+        [[[GWUnopenedDisk alloc] initWithDisk:@"da0p1" name:@"my tank"
+                                       reason:GWPoolReasonDamaged] autorelease];
+    GWUnopenedDisk *nameless[] = {
+      [[[GWUnopenedDisk alloc] initWithDisk:@"da0p1"
+                                       name:@""
+                                     reason:GWPoolReasonForeign] autorelease],
+      [[[GWUnopenedDisk alloc] initWithDisk:@"da0p1" name:nil
+                                     reason:GWPoolReasonDamaged] autorelease]
+    };
+
     START_SET("the words")
-    PASS([GWUnopenedPoolTitle(@"my tank") rangeOfString:@"my tank"].location != NSNotFound &&
-             [GWUnopenedPoolTitle(@"") rangeOfString:@"\"\""].location == NSNotFound,
-         "the title names the disk if it has a name");
-    PASS([GWUnopenedPoolText() length] > 0, "the text says what may be the matter");
+    PASS([[foreign alertTitle] isEqual:@"The disk \"my tank\" was used with another computer."] &&
+             [[foreign alertText] isEqual:@"Open it read-only, or Eject it."],
+         "a disk from another computer");
+    PASS([[damaged alertTitle] isEqual:@"The disk \"my tank\" could not be read."] &&
+             [[damaged alertText] hasPrefix:@"Eject it, then plug it in again. If this keeps"],
+         "a damaged one");
+    PASS([[nameless[0] alertTitle] rangeOfString:@"\""].location == NSNotFound &&
+             [[nameless[1] alertTitle] rangeOfString:@"\""].location == NSNotFound &&
+             ![[nameless[0] alertTitle] isEqual:[nameless[1] alertTitle]],
+         "the title names the disk only if it has a name");
+    PASS([[foreign alertText] rangeOfString:@"ZFS"].location == NSNotFound &&
+             [[foreign alertText] rangeOfString:@"pool"].location == NSNotFound &&
+             [[damaged alertText] rangeOfString:@"pool"].location == NSNotFound,
+         "without the words of the file system");
     END_SET("the words")
+
+    START_SET("the choices")
+    PASS([[foreign alertChoices:NO]
+             isEqual:(@[ @(GWPoolChoiceOpenReadOnly), @(GWPoolChoiceEject) ])] &&
+             [[foreign alertChoices:YES]
+                 isEqual:(@[
+                   @(GWPoolChoiceOpenReadOnly), @(GWPoolChoiceEject), @(GWPoolChoiceIgnore)
+                 ])],
+         "a disk from another computer is opened or ejected, or left when more on it is in use");
+    for (int others = 0; others < 2; others++) {
+      PASS([[damaged alertChoices:others]
+               isEqual:(@[ @(GWPoolChoiceEject), @(GWPoolChoiceIgnore) ])],
+           "a damaged one is never forced open");
+    }
+    [foreign turnOutDamaged];
+    PASS([[foreign alertTitle] isEqual:[damaged alertTitle]] &&
+             [[foreign alertChoices:YES] isEqual:[damaged alertChoices:YES]],
+         "one that could not be opened read-only is asked about as damaged");
+    PASS([GWPoolChoiceTitle(GWPoolChoiceOpenReadOnly) isEqual:@"Open Read-Only"] &&
+             [GWPoolChoiceTitle(GWPoolChoiceEject) isEqual:@"Eject"] &&
+             [GWPoolChoiceTitle(GWPoolChoiceIgnore) isEqual:@"Ignore"],
+         "the buttons");
+    END_SET("the choices")
 
     [manager removeItemAtPath:top error:NULL];
   }

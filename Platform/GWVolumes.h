@@ -279,6 +279,10 @@ typedef int (^GWCommandRunner)(NSString *tool, NSArray *arguments, NSString **ou
 - (GWUnmountStatus)ejectVolume:(GWVolume *)volume error:(NSString **)message;
 /* The same for a whole disk ("/dev/sdb"), also one with nothing mounted. */
 - (GWUnmountStatus)ejectDisk:(NSString *)disk error:(NSString **)message;
+/* S-PLAT-621: opens a pool that was last used on another computer, for
+ * reading only, which changes nothing on it.  device is its disk or partition
+ * ("/dev/da0p1").  Only ever for a user who asked for it. */
+- (GWUnmountStatus)openPoolReadOnly:(NSString *)device error:(NSString **)message;
 
 /* S-PLAT-611 */
 - (BOOL)canRenameVolume:(GWVolume *)volume;

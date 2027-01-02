@@ -539,8 +539,8 @@ static NSString *const DesktopInfoKey = @"desktopinfo";
   }];
   _poolWatch =
       [[GWPoolWatch alloc] initWithTool:GWPoolWatchTool(GWPoolBundlePath, _volumes.toolLocator)];
-  [_poolWatch start:^(NSString *disk, NSString *name) {
-    [weakSelf askAboutUnopenedDisk:disk name:name];
+  [_poolWatch start:^(GWUnopenedDisk *disk) {
+    [weakSelf askAboutUnopenedDisk:disk];
   }];
 }
 
@@ -1299,23 +1299,64 @@ static NSString *WorkingThereText(void)
 }
 
 /* The choices Mac OS gave for a disk it could not read, without the one that
- * erases it: a pool is somebody's data.  Ignore leaves alone what else is on
- * the disk and in use (S-PLAT-620). */
-- (void)askAboutUnopenedDisk:(NSString *)disk name:(NSString *)name
+ * erases it: a pool is somebody's data (S-PLAT-620).  Nothing is forced open
+ * but by Open Read-Only (S-PLAT-621). */
+- (void)askAboutUnopenedDisk:(GWUnopenedDisk *)disk
 {
   NSString *whole =
-      GWWholeDiskOfDevice([@"/dev" stringByAppendingPathComponent:disk], GWCurrentSystem());
+      GWWholeDiskOfDevice([@"/dev" stringByAppendingPathComponent:disk.disk], GWCurrentSystem());
+  BOOL othersInUse = NO;
+  for (GWVolume *volume in [_volumes currentVolumes]) {
+    othersInUse = othersInUse || [volume.wholeDisk isEqual:whole];
+  }
+  NSArray *choices = [disk alertChoices:othersInUse];
+  NSMutableArray *buttons = [NSMutableArray array];
+  for (NSNumber *choice in choices) {
+    [buttons addObject:GWPoolChoiceTitle([choice integerValue])];
+  }
   __weak GWDesktopWindowController *weakSelf = self;
   [GWOperationsQuestion
-         askTitle:GWUnopenedPoolTitle(name)
-             text:GWUnopenedPoolText()
-          buttons:@[ GWLocalized(@"Eject", @"button"), GWLocalized(@"Ignore", @"button") ]
-      cancelIndex:1
+         askTitle:[disk alertTitle]
+             text:[disk alertText]
+          buttons:buttons
+      cancelIndex:(NSInteger)[buttons count] - 1
             reply:^(NSUInteger index) {
-              if (index == 0) {
-                [weakSelf ejectUnopenedDisk:@{ @"disk" : whole, @"name" : name }];
+              /* Unplugged meanwhile: another disk may have its name now. */
+              if (!disk.waiting || index >= [choices count]) {
+                return;
+              }
+              GWPoolChoice choice = [[choices objectAtIndex:index] integerValue];
+              if (choice == GWPoolChoiceOpenReadOnly) {
+                [NSThread detachNewThreadSelector:@selector(openInBackground:)
+                                         toTarget:weakSelf
+                                       withObject:disk];
+              }
+              else if (choice == GWPoolChoiceEject) {
+                [weakSelf ejectUnopenedDisk:@{ @"disk" : whole, @"name" : disk.name }];
               }
             }];
+}
+
+/* The daemon answers when the disk is open, so off the main thread. */
+- (void)openInBackground:(GWUnopenedDisk *)disk
+{
+  @autoreleasepool {
+    NSString *message = nil;
+    GWUnmountStatus status =
+        [_volumes openPoolReadOnly:[@"/dev" stringByAppendingPathComponent:disk.disk]
+                             error:&message];
+    if (status != GWUnmountDone) {
+      [self performSelectorOnMainThread:@selector(openFailed:) withObject:disk waitUntilDone:NO];
+    }
+  }
+}
+
+- (void)openFailed:(GWUnopenedDisk *)disk
+{
+  if (disk.waiting) {
+    [disk turnOutDamaged];
+    [self askAboutUnopenedDisk:disk];
+  }
 }
 
 - (void)ejectUnopenedDisk:(NSDictionary *)what

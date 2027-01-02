@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Simon Peter
  */
 
-/* gw-diskarb's unmount and eject (S-PLAT-615) against a stand-in for
+/* gw-diskarb's unmount, eject and open-readonly (S-PLAT-615, S-PLAT-621) against a stand-in for
  * NextBSD's disk arbitration daemon: which disk it asks for, how, and the
  * exit status and reason for each answer. */
 
@@ -146,6 +146,19 @@ void DADiskUnmount(DADiskRef disk, uint32_t options, DADiskUnmountCallback callb
 void DADiskEject(DADiskRef disk, uint32_t options, DADiskEjectCallback callback, void *context)
 {
   Ask(@"eject", disk, options, callback, context);
+}
+
+void DADiskMountWithArguments(DADiskRef disk, CFURLRef path, uint32_t options,
+                              DADiskMountCallback callback, void *context, CFStringRef arguments[])
+{
+  NSMutableArray *words = [NSMutableArray array];
+
+  for (int i = 0; arguments != NULL && arguments[i] != NULL; i++) {
+    [words addObject:(id)arguments[i]];
+  }
+  Ask([NSString stringWithFormat:@"mount at %@ with %@ of", (id)path,
+                                 [words componentsJoinedByString:@","]],
+      disk, options, callback, context);
 }
 
 DAReturn DADissenterGetStatus(DADissenterRef dissenter)
@@ -304,6 +317,31 @@ int main(void)
              [PoolLine("changed", @"da1p1", (@{ @"kind" : @"zfs", @"path" : mounted }))
                  isEqual:@"mounted da1p1\n"],
          "a mounted one is said to be, also when that comes later");
+    PASS([PoolLine(
+             "appeared", @"da1p1",
+             (@{ @"kind" : @"zfs", @"name" : @"my tank", @"DAVolumeMountRefusal" : @"foreign" }))
+             isEqual:@"foreign da1p1 my tank\n"],
+         "one that was last used on another computer is told from");
+    PASS([PoolLine("appeared", @"da1p1",
+                   (@{ @"kind" : @"zfs", @"DAVolumeMountRefusal" : @"unhealthy" }))
+             isEqual:@"damaged da1p1 \n"] &&
+             [PoolLine("appeared", @"da1p1",
+                       (@{ @"kind" : @"zfs", @"DAVolumeMountRefusal" : @"something new" }))
+                 isEqual:@"damaged da1p1 \n"],
+         "one that could not be mounted for any other reason, also an unknown one");
+    PASS(
+        [PoolLine(
+            "changed", @"da1p1",
+            (@{ @"kind" : @"zfs", @"name" : @"a\ngone da0", @"DAVolumeMountRefusal" : @"foreign" }))
+            isEqual:@"foreign da1p1 a\n"],
+        "also when the daemon tried only later");
+    PASS([PoolLine("appeared", @"da1p1",
+                   (@{ @"kind" : @"zfs", @"path" : mounted, @"DAVolumeMountRefusal" : @"foreign" }))
+             isEqual:@"mounted da1p1\n"],
+         "but not when it is mounted after all");
+    PASS([PoolLine("appeared", @"da1p1",
+                   (@{ @"kind" : @"msdos", @"DAVolumeMountRefusal" : @"foreign" })) length] == 0,
+         "and never of a disk without a pool");
     PASS([PoolLine("changed", @"da1p1", @{ @"kind" : @"zfs" }) length] == 0,
          "one that is unmounted later says nothing");
     PASS([PoolLine("appeared", @"da1p1", @{ @"kind" : @"msdos", @"name" : @"USB" }) length] == 0 &&
@@ -315,6 +353,30 @@ int main(void)
     PASS([PoolLine("disappeared", @"da1p1", nil) isEqual:@"gone da1p1\n"], "a disk that is gone");
     PASS(objects == 0, "every object of the library is given back");
     END_SET("pools that are not mounted (S-PLAT-620)")
+
+    START_SET("opening a pool read-only (S-PLAT-621)")
+    [disks setObject:@{ @"kind" : @"zfs", @"whole" : @"da2" } forKey:@"da2p1"];
+    [disks setObject:@{ @"kind" : @"msdosfs", @"whole" : @"da2" } forKey:@"da2p2"];
+    PASS(Run("open-readonly", @"/dev/da2p1", 0, NULL) == StatusDone &&
+             [asked isEqual:@"mount at (null) with force,ro of da2p1 0"],
+         "a pool is opened by force and always read-only, where the daemon likes");
+    PASS(Run("open-readonly", @"/dev/da2p2", 0, NULL) == StatusNotManaged && asked == nil,
+         "nothing but a pool is");
+    PASS(Run("open-readonly", @"/dev/da7", 0, NULL) == StatusNotManaged && asked == nil,
+         "nor a disk that is gone");
+    dissent = Dissent(unixError(EIO), nil);
+    PASS(Run("open-readonly", @"/dev/da2p1", 0, &printed) == StatusFailed && [printed length] > 0,
+         "one that cannot be opened failed");
+    dissent = nil;
+    for (NSString *what in @[ @"unmount", @"eject" ]) {
+      Run([what UTF8String], @"/dev/da2p1", 0, NULL);
+      PASS([asked rangeOfString:@"mount at"].location == NSNotFound, "%s forces nothing open",
+           [what UTF8String]);
+    }
+    [disks removeObjectForKey:@"da2p1"];
+    [disks removeObjectForKey:@"da2p2"];
+    PASS(objects == 0, "every object of the library is given back");
+    END_SET("opening a pool read-only (S-PLAT-621)")
 
     START_SET("answers")
     dissent = Dissent(kDAReturnBusy, nil);

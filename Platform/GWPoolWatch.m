@@ -15,31 +15,89 @@ NSString *GWPoolWatchTool(NSString *bundlePath, NSString * (^locator)(NSString *
                                                                       : nil;
 }
 
-NSString *GWUnopenedPoolTitle(NSString *name)
+@interface GWUnopenedDisk ()
+@property (nonatomic, readwrite) GWPoolReason reason;
+@property (nonatomic, readwrite) BOOL waiting;
+@end
+
+@implementation GWUnopenedDisk
+
+- (instancetype)initWithDisk:(NSString *)disk name:(NSString *)name reason:(GWPoolReason)reason
 {
-  return [name length] > 0
-             ? [NSString stringWithFormat:GWLocalized(@"The disk \"%@\" could not be opened.",
-                                                      @"alert title"),
-                                          name]
-             : GWLocalized(@"A disk could not be opened.", @"alert title");
+  self = [super init];
+  if (self != nil) {
+    _disk = [disk copy];
+    _name = [name copy] ?: @"";
+    _reason = reason;
+    _waiting = YES;
+  }
+  return self;
 }
 
-NSString *GWUnopenedPoolText(void)
+- (void)turnOutDamaged
 {
-  /* The system does not say which it was. */
-  return GWLocalized(@"This is a ZFS disk.  It may have been used on another computer and not "
-                     @"ejected there, or it may be damaged or incomplete.  Nothing on it was "
-                     @"changed.\n\nIf it works on the other computer, eject it there and "
-                     @"connect it here again.",
+  self.reason = GWPoolReasonDamaged;
+}
+
+- (NSString *)alertTitle
+{
+  BOOL named = [_name length] > 0;
+
+  if (_reason == GWPoolReasonForeign) {
+    return named
+               ? [NSString stringWithFormat:GWLocalized(
+                                                @"The disk \"%@\" was used with another computer.",
+                                                @"alert title"),
+                                            _name]
+               : GWLocalized(@"A disk was used with another computer.", @"alert title");
+  }
+  return named ? [NSString stringWithFormat:GWLocalized(@"The disk \"%@\" could not be read.",
+                                                        @"alert title"),
+                                            _name]
+               : GWLocalized(@"A disk could not be read.", @"alert title");
+}
+
+- (NSString *)alertText
+{
+  if (_reason == GWPoolReasonForeign) {
+    return GWLocalized(@"Open it read-only, or Eject it.", @"alert");
+  }
+  return GWLocalized(@"Eject it, then plug it in again. If this keeps happening, it may need "
+                     @"repair on a computer that uses ZFS.",
                      @"alert");
+}
+
+- (NSArray *)alertChoices:(BOOL)othersInUse
+{
+  if (_reason == GWPoolReasonDamaged) {
+    return @[ @(GWPoolChoiceEject), @(GWPoolChoiceIgnore) ];
+  }
+  return othersInUse ? @[ @(GWPoolChoiceOpenReadOnly), @(GWPoolChoiceEject), @(GWPoolChoiceIgnore) ]
+                     : @[ @(GWPoolChoiceOpenReadOnly), @(GWPoolChoiceEject) ];
+}
+
+@end
+
+NSString *GWPoolChoiceTitle(GWPoolChoice choice)
+{
+  switch (choice) {
+    case GWPoolChoiceOpenReadOnly:
+      return GWLocalized(@"Open Read-Only", @"button");
+    case GWPoolChoiceEject:
+      return GWLocalized(@"Eject", @"button");
+    case GWPoolChoiceIgnore:
+      break;
+  }
+  return GWLocalized(@"Ignore", @"button");
 }
 
 @implementation GWPoolWatch {
   NSString *_tool;
   NSPipe *_input; /* the tool ends when this is closed, so with this process too */
-  void (^_handler)(NSString *, NSString *);
-  NSMutableSet *_known;          /* disks with a pool that are connected */
-  NSMutableDictionary *_waiting; /* disk -> name, not told yet */
+  void (^_handler)(GWUnopenedDisk *);
+  /* Disks that are connected and were told of, will be, or need not be: disk ->
+   * GWUnopenedDisk, or NSNull for one that was opened. */
+  NSMutableDictionary *_known;
 }
 
 - (instancetype)initWithTool:(NSString *)tool
@@ -48,13 +106,12 @@ NSString *GWUnopenedPoolText(void)
   if (self != nil) {
     _tool = [tool copy];
     _settleTime = 5;
-    _known = [NSMutableSet set];
-    _waiting = [NSMutableDictionary dictionary];
+    _known = [NSMutableDictionary dictionary];
   }
   return self;
 }
 
-- (void)start:(void (^)(NSString *disk, NSString *name))handler
+- (void)start:(void (^)(GWUnopenedDisk *disk))handler
 {
   if (_tool == nil || _handler != nil) {
     return;
@@ -67,10 +124,9 @@ NSString *GWUnopenedPoolText(void)
 - (void)stop
 {
   _handler = nil;
-  for (NSString *disk in [_waiting allKeys]) {
-    [self forgetWaiting:disk];
+  for (NSString *disk in [_known allKeys]) {
+    [self forget:disk];
   }
-  [_known removeAllObjects];
   [[_input fileHandleForWriting] closeFile];
   _input = nil;
 }
@@ -119,33 +175,38 @@ NSString *GWUnopenedPoolText(void)
   }
 }
 
-/* "unmounted da0p1 name", "mounted da0p1" or "gone da0p1". */
+/* "foreign da0p1 name", "damaged da0p1 name", "unmounted da0p1 name",
+ * "mounted da0p1" or "gone da0p1".  One that is just unmounted is no news: the
+ * user did that, or it waits for the login. */
 - (void)takeLine:(NSString *)line
 {
   NSArray *words = [line componentsSeparatedByString:@" "];
   NSString *disk = [words count] > 1 ? [words objectAtIndex:1] : nil;
   NSString *event = [words firstObject];
+  BOOL foreign = [event isEqual:@"foreign"];
 
   if (_handler == nil || [disk length] == 0) {
     return;
   }
   if ([event isEqual:@"gone"]) {
-    [_known removeObject:disk];
-    [self forgetWaiting:disk];
+    [self forget:disk];
   }
   else if ([event isEqual:@"mounted"]) {
-    [_known addObject:disk];
-    [self forgetWaiting:disk];
+    [self forget:disk];
+    [_known setObject:[NSNull null] forKey:disk];
   }
-  else if ([event isEqual:@"unmounted"] && ![_known containsObject:disk]) {
+  else if ((foreign || [event isEqual:@"damaged"]) && [_known objectForKey:disk] == nil) {
     /* A daemon that starts again names all disks anew: one the user has been
      * told of, or unmounted, is no news. */
-    [_known addObject:disk];
-    [_waiting setObject:[[words subarrayWithRange:NSMakeRange(2, [words count] - 2)]
-                            componentsJoinedByString:@" "]
-                 forKey:disk];
+    NSString *name =
+        [[words subarrayWithRange:NSMakeRange(2, [words count] - 2)] componentsJoinedByString:@" "];
+    GWUnopenedDisk *unopened =
+        [[GWUnopenedDisk alloc] initWithDisk:disk
+                                        name:name
+                                      reason:foreign ? GWPoolReasonForeign : GWPoolReasonDamaged];
+    [_known setObject:unopened forKey:disk];
     [self performSelector:@selector(tellOf:)
-               withObject:disk
+               withObject:unopened
                afterDelay:_settleTime
                   inModes:@[
                     NSDefaultRunLoopMode, @"NSModalPanelRunLoopMode", @"NSEventTrackingRunLoopMode"
@@ -153,21 +214,23 @@ NSString *GWUnopenedPoolText(void)
   }
 }
 
-- (void)forgetWaiting:(NSString *)disk
+- (void)forget:(NSString *)disk
 {
-  if ([_waiting objectForKey:disk] != nil) {
-    [_waiting removeObjectForKey:disk];
-    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(tellOf:) object:disk];
+  id known = [_known objectForKey:disk];
+
+  if ([known isKindOfClass:[GWUnopenedDisk class]]) {
+    [known setWaiting:NO];
+    [NSObject cancelPreviousPerformRequestsWithTarget:self
+                                             selector:@selector(tellOf:)
+                                               object:known];
   }
+  [_known removeObjectForKey:disk];
 }
 
-- (void)tellOf:(NSString *)disk
+- (void)tellOf:(GWUnopenedDisk *)disk
 {
-  NSString *name = [_waiting objectForKey:disk];
-
-  [_waiting removeObjectForKey:disk];
-  if (name != nil && _handler != nil) {
-    _handler(disk, name);
+  if (disk.waiting && _handler != nil) {
+    _handler(disk);
   }
 }
 

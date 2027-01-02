@@ -862,6 +862,22 @@ static BOOL outputSaysBusy(NSString *output)
   return status;
 }
 
+/* A pool that is unmounted, but that the system could not let go of
+ * (S-PLAT-621).  No program uses a mount point that is not there, so none is
+ * looked for and it is not unmounted again. */
+- (BOOL)isPoolLeftBehind:(GWVolume *)volume
+{
+  if (!isPoolMount(volume)) {
+    return NO;
+  }
+  for (GWMountEntry *entry in _tableReader()) {
+    if ([[entry mountPoint] isEqual:[volume mountPoint]]) {
+      return NO;
+    }
+  }
+  return YES;
+}
+
 - (GWUnmountStatus)tryUnmounting:(GWVolume *)volume
                            steps:(NSArray *)steps
                            force:(BOOL)force
@@ -872,6 +888,12 @@ static BOOL outputSaysBusy(NSString *output)
   GWUnmountStatus status = [self unmountOnce:volume steps:steps force:force error:message];
   BOOL triedAgain = NO;
 
+  if (status == GWUnmountBusy && [self isPoolLeftBehind:volume]) {
+    if (message != NULL) {
+      *message = GWVolumeBusyText(@[], @[], @[]);
+    }
+    return status;
+  }
   /* A tool this process runs there (git, a preview's converter) is waited
    * for, never stopped.  With no program found, one that was just closing
    * may be gone by now: one more attempt tells. */
@@ -1003,6 +1025,11 @@ static BOOL outputSaysBusy(NSString *output)
     return [self unmountVolume:volume force:NO error:message];
   }
   return [self ejectDisk:disk including:volume error:message];
+}
+
+- (GWUnmountStatus)openPoolReadOnly:(NSString *)device error:(NSString **)message
+{
+  return [self askDiskArbitration:@[ @"open-readonly", device ] error:message];
 }
 
 - (GWUnmountStatus)ejectDisk:(NSString *)disk error:(NSString **)message

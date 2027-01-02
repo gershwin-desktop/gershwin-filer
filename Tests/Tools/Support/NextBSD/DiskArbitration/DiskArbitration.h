@@ -27,6 +27,7 @@ enum {
 };
 enum { kDADiskUnmountOptionDefault = 0, kDADiskUnmountOptionForce = 0x00080000 };
 enum { kDADiskEjectOptionDefault = 0 };
+enum { kDADiskMountOptionDefault = 0 };
 
 extern CFStringRef kDADiskDescriptionVolumeKindKey;
 extern CFStringRef kDADiskDescriptionVolumeNameKey;
@@ -34,6 +35,7 @@ extern CFStringRef kDADiskDescriptionVolumePathKey;
 
 typedef void (*DADiskUnmountCallback)(DADiskRef disk, DADissenterRef dissenter, void *context);
 typedef void (*DADiskEjectCallback)(DADiskRef disk, DADissenterRef dissenter, void *context);
+typedef void (*DADiskMountCallback)(DADiskRef disk, DADissenterRef dissenter, void *context);
 
 DASessionRef DASessionCreate(CFAllocatorRef allocator);
 void DASessionScheduleWithRunLoop(DASessionRef session, CFRunLoopRef loop, CFStringRef mode);
@@ -45,6 +47,8 @@ DADiskRef DADiskCopyWholeDisk(DADiskRef disk);
 CFDictionaryRef DADiskCopyDescription(DADiskRef disk);
 void DADiskUnmount(DADiskRef disk, uint32_t options, DADiskUnmountCallback callback, void *context);
 void DADiskEject(DADiskRef disk, uint32_t options, DADiskEjectCallback callback, void *context);
+void DADiskMountWithArguments(DADiskRef disk, CFURLRef path, uint32_t options,
+                              DADiskMountCallback callback, void *context, CFStringRef arguments[]);
 DAReturn DADissenterGetStatus(DADissenterRef dissenter);
 CFStringRef DADissenterGetStatusString(DADissenterRef dissenter);
 

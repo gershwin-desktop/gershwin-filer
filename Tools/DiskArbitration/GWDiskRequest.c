@@ -90,7 +90,7 @@ static DADiskRef copyDisk(DASessionRef session, const char *target)
   return disk;
 }
 
-#pragma mark - Unmount and eject
+#pragma mark - Unmount, eject and open
 
 /* The exit status for what the daemon answered, its reason printed. */
 static int statusOfAnswer(const char *command, const char *target, DADissenterRef dissenter)
@@ -174,8 +174,20 @@ int GWDiskRequest(const char *command, const char *target, int force)
     CFRelease(session);
     return status;
   }
+  if (strcmp(command, "open-readonly") == 0 && !GWDiskHoldsPool(disk)) {
+    CFRelease(disk);
+    CFRelease(session);
+    return StatusNotManaged;
+  }
   DASessionScheduleWithRunLoop(session, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
-  if (strcmp(command, "eject") == 0) {
+  if (strcmp(command, "open-readonly") == 0) {
+    /* Always both: the daemon overrides another computer's claim to a pool
+     * only for a mount that writes nothing. */
+    CFStringRef arguments[] = { CFSTR("force"), CFSTR("ro"), NULL };
+    DADiskMountWithArguments(disk, NULL, kDADiskMountOptionDefault, requestAnswered, &request,
+                             arguments);
+  }
+  else if (strcmp(command, "eject") == 0) {
     /* Only a whole disk is ejected; the daemon unmounts its volumes first
      * and does not eject it when one of them is in use. */
     DADiskRef whole = DADiskCopyWholeDisk(disk);
