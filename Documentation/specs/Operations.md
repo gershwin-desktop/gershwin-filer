@@ -2151,7 +2151,12 @@ shape.
   everything else on the disk, and is named and unmounted before the disk is
   erased (S-ISO-102).  Only a mount of type `zfs` in a volume folder whose
   source is a pool itself, not a dataset in one, is asked about: no other
-  volume runs the tool, and a system without it runs nothing.  Only the
+  volume runs the tool.  A system without it asks `zpool list -vHPL`, for
+  datasets too.  A pool on several disks belongs to none of them, and the
+  sidebar lists it all the same.  Without the daemon ejecting a disk also
+  closes the pools on it (`zpool export`, as the administrator) once its
+  volumes are unmounted, those without a mount too; while one cannot be
+  closed the disk stays.  Only the
   watcher asks, after it has handed the volumes over, so the pool shows at
   once and becomes part of its disk a moment later, and no other disk waits.
   "None" (status 3) is asked again a few times, as the daemon learns of a

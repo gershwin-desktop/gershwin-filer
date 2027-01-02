@@ -105,6 +105,10 @@ NSArray *GWVolumeFolders(NSString *user);
  * "/dev/da0s1a" -> "/dev/da0"); the device itself when it is whole. */
 NSString *GWWholeDiskOfDevice(NSString *device, GWSystem system);
 
+/* S-PLAT-619: the pools in the output of "zpool list -vHPL", each name with
+ * the paths of the devices and files it lies on. */
+NSDictionary *GWDevicesOfPools(NSString *output);
+
 /* S-PLAT-610: a label directory entry name with its \xNN escapes undone. */
 NSString *GWLabelFromEntryName(NSString *entryName);
 
@@ -150,9 +154,9 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *fileSystemType, GWSyste
  * file of such a name: not shown while hidingDotFiles. */
 - (BOOL)isShownHidingDotFiles:(BOOL)hidingDotFiles;
 /* A volume the sidebar lists (S-VIEW-372), if it may be shown: user
- * mounted, of this user, and held on a device or a disc image (also one
- * mounted through FUSE).  A share mounted through FUSE is only on the
- * desktop. */
+ * mounted, of this user, and held on a device, in a ZFS pool or in a disc
+ * image (also one mounted through FUSE).  A share mounted through FUSE is
+ * only on the desktop. */
 @property (nonatomic, readonly) BOOL listedInSidebar;
 /* S-DESK-043: going without an eject raises the removal alert: a disk,
  * image or disc this user's desktop shows, without a dot name and not

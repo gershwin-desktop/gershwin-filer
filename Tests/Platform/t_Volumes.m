@@ -648,14 +648,15 @@ int main(void)
     message = nil;
     PASS([volumes ejectVolume:Named(list, @"/media/ada/USB STICK") error:&message] == GWUnmountDone,
          "a disk that refuses the eject after its volumes are unmounted is a success");
-    PASS([commands count] == 3 && [Command(0) hasSuffix:@"umount /media/ada/USB STICK"] &&
+    PASS([commands count] == 4 && [Command(0) hasSuffix:@"umount /media/ada/USB STICK"] &&
              [Command(1) hasSuffix:@"umount /media/ada/DATA"] &&
-             [Command(2) isEqual:@"/usr/sbin/eject /dev/sdb"],
+             [Command(2) hasSuffix:@"zpool list -vHPL"] &&
+             [Command(3) isEqual:@"/usr/sbin/eject /dev/sdb"],
          "every volume on the whole disk is unmounted first, then the disk is ejected");
     PASS([message rangeOfString:@"unable"].location != NSNotFound, "the reason is noted");
     [commands removeAllObjects];
     PASS([volumes ejectDisk:@"/dev/sde" error:&message] == GWUnmountDone &&
-             [Command(0) isEqual:@"/usr/sbin/eject /dev/sde"],
+             [Command(1) isEqual:@"/usr/sbin/eject /dev/sde"],
          "a disk with nothing mounted can still be ejected");
     PASS([volumes ejectVolume:Named(list, @"/") error:&message] == GWUnmountRefused,
          "ejecting the root file system is refused");
@@ -667,7 +668,7 @@ int main(void)
       GWVolumes *bsd = MakeVolumes(GWSystemFreeBSD, @"/dev/da0s1 /media/S msdosfs rw\n", @[]);
       [commands removeAllObjects];
       [bsd ejectVolume:[[bsd currentVolumes] lastObject] error:&message];
-      PASS([Command(1) isEqual:@"/usr/sbin/camcontrol eject da0"],
+      PASS([Command(2) isEqual:@"/usr/sbin/camcontrol eject da0"],
            "FreeBSD ejects through camcontrol");
     }
     END_SET("eject (S-PLAT-607)")
@@ -1231,14 +1232,75 @@ int main(void)
       [commands removeAllObjects];
       [next deliverFromWatcher];
       pool = Named([next currentVolumes], @"/media/tank");
-      PASS([commands count] == 0 && pool.kind == GWVolumeKindOther && !pool.ejectable &&
-               !pool.listedInSidebar,
-           "a system without the helper asks nothing, and a pool there is what it was");
+      PASS(!Ran(@"gw-diskarb") && pool.kind == GWVolumeKindOther && !pool.ejectable &&
+               pool.listedInSidebar,
+           "without the helper a pool whose disk is unknown is in the sidebar, without Eject");
+      [commands removeAllObjects];
       [next ejectVolume:pool error:&message];
-      PASS([commands count] == 1 && [Command(0) isEqual:@"/usr/sbin/umount /media/tank"],
+      PASS([Command([commands count] - 1) isEqual:@"/usr/sbin/umount /media/tank"],
            "and is unmounted as before");
     }
     END_SET("a pool on a stick (S-PLAT-619)")
+
+    START_SET("a ZFS pool without the disk arbitration daemon (S-PLAT-619)")
+    {
+      NSString *table = @"isos /Volumes/isos zfs rw\nisos/A /Volumes/isos/A zfs rw\nwide/Films "
+                        @"/Volumes/Films zfs rw\n"
+                         "tank/home /home/ada zfs rw\n/dev/sdd1 /media/ada/EFISYS vfat rw\n";
+      NSString *pools = @"isos\t111G\t892M\tONLINE\t-\n\t/dev/sdd2\t112G\tONLINE\n"
+                         "wide\t2T\t1G\tONLINE\t-\n\tmirror-0\t2T\tONLINE\n"
+                         "\t/dev/sde1\t2T\tONLINE\n\t/dev/sdf1\t2T\tONLINE\n"
+                         "bare\t1G\t1M\tONLINE\t-\n\t/dev/sdd3\t1G\tONLINE\n"
+                         "filed\t1G\t1M\tONLINE\t-\n\t/var/pool.img\t1G\tONLINE\n";
+      GWVolumes *next = MakeVolumes(GWSystemLinux, table, @[]);
+      __block BOOL open = NO;
+      GWVolume *isos, *films;
+
+      hasDiskArbitration = NO;
+      [next setRunner:[[^int(NSString *tool, NSArray *arguments, NSString **output) {
+              NSArray *command = [@[ tool ] arrayByAddingObjectsFromArray:arguments];
+              [commands addObject:command];
+              if ([[arguments firstObject] isEqual:@"list"]) {
+                *output = pools;
+              }
+              if (open && [command containsObject:@"export"]) {
+                *output = @"cannot export 'isos': pool is busy\n";
+                return 1;
+              }
+              return 0;
+            } copy] autorelease]];
+      PASS([[GWDevicesOfPools(pools) objectForKey:@"wide"]
+               isEqual:(@[ @"/dev/sde1", @"/dev/sdf1" ])] &&
+               [GWDevicesOfPools(@"no pools available\n") count] == 0,
+           "the devices of each pool are read, without its groups");
+
+      [next deliverFromWatcher];
+      isos = Named([next currentVolumes], @"/Volumes/isos");
+      films = Named([next currentVolumes], @"/Volumes/Films");
+      PASS([isos.wholeDisk isEqual:@"/dev/sdd"] && isos.kind == GWVolumeKindDisk &&
+               isos.ejectable && isos.listedInSidebar,
+           "a pool on one disk belongs to it and is in the sidebar");
+      PASS(films.kind == GWVolumeKindOther && films.listedInSidebar,
+           "one on two disks belongs to neither and is in the sidebar too");
+      PASS(!Named([next currentVolumes], @"/home/ada").listedInSidebar,
+           "a file system of the computer itself is not");
+
+      [commands removeAllObjects];
+      PASS([next ejectVolume:isos error:&message] == GWUnmountDone &&
+               Ran(@"umount /Volumes/isos") && Ran(@"umount /media/ada/EFISYS") &&
+               Ran(@"zpool export isos") && Ran(@"zpool export bare") && !Ran(@"export wide") &&
+               !Ran(@"export filed") &&
+               [Command([commands count] - 1) isEqual:@"/usr/sbin/eject /dev/sdd"],
+           "Eject closes every pool on the disk before the disk goes");
+      PASS([Command(1) hasSuffix:@"umount /Volumes/isos/A"],
+           "what is mounted inside another volume is unmounted first");
+
+      open = YES;
+      [commands removeAllObjects];
+      PASS([next ejectVolume:isos error:&message] == GWUnmountBusy && !Ran(@"sbin/eject"),
+           "a pool that cannot be closed keeps its disk");
+    }
+    END_SET("a ZFS pool without the disk arbitration daemon (S-PLAT-619)")
 
     START_SET("S-PLAT-613 what a failed eject says")
     PASS(GWEjectFailureText(GWUnmountFailed,

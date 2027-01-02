@@ -692,6 +692,29 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
 @property (nonatomic) BOOL numbered;
 @end
 
+NSDictionary *GWDevicesOfPools(NSString *output)
+{
+  NSMutableDictionary *pools = [NSMutableDictionary dictionary];
+  NSMutableArray *devices = nil;
+
+  for (NSString *line in [output componentsSeparatedByString:@"\n"]) {
+    NSArray *fields = [line componentsSeparatedByString:@"\t"];
+    if ([fields count] < 3) {
+      continue; /* a message of the tool */
+    }
+    /* What a pool is made of is indented; groups such as "mirror-0" are
+     * named there as well. */
+    if ([[fields objectAtIndex:0] length] > 0) {
+      devices = [NSMutableArray array];
+      [pools setObject:devices forKey:[fields objectAtIndex:0]];
+    }
+    else if ([[fields objectAtIndex:1] hasPrefix:@"/"]) {
+      [devices addObject:[fields objectAtIndex:1]];
+    }
+  }
+  return pools;
+}
+
 @implementation GWVolume
 
 - (void)placeOnWholeDisk:(NSString *)wholeDisk
@@ -751,10 +774,12 @@ NSString *GWVolumeLabelForName(NSString *name, NSString *type, GWSystem system)
 - (BOOL)listedInSidebar
 {
   /* A disc image is listed however it was mounted, also through FUSE,
-   * which holds it on no device; a share through FUSE is not a disk. */
+   * which holds it on no device; a share through FUSE is not a disk.  A pool
+   * on several disks is on no single one and is a volume here all the same
+   * (S-PLAT-619). */
   return [self userMounted] && !_ofAnotherUser &&
          ([_device hasPrefix:@"/dev/"] || _kind == GWVolumeKindImage ||
-          _kind == GWVolumeKindDisk /* a pool on a stick (S-PLAT-619) */);
+          [_fileSystemType isEqual:@"zfs"]);
 }
 
 - (NSString *)description

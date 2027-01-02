@@ -204,6 +204,15 @@ static int runTool(NSString *tool, NSArray *arguments, NSString **output)
   return [task terminationStatus];
 }
 
+static BOOL RunsAsRoot(void)
+{
+#if defined(_WIN32)
+  return NO;
+#else
+  return geteuid() == 0;
+#endif
+}
+
 /* gw-diskarb, which only NextBSD has (S-PLAT-615). */
 static NSString *const DiskArbitrationTool = @"gw-diskarb";
 
@@ -351,6 +360,16 @@ static BOOL isPoolMount(GWVolume *volume)
          [[volume device] rangeOfString:@"/"].location == NSNotFound;
 }
 
+/* Without the daemon "zpool" tells the disks, for the volumes inside a pool as
+ * well: Disk Utility makes these in the volume folder. */
+- (BOOL)mayAskDiskOf:(GWVolume *)volume
+{
+  if (_toolLocator(DiskArbitrationTool) != nil) {
+    return isPoolMount(volume);
+  }
+  return [volume removable] && [[volume fileSystemType] isEqual:@"zfs"];
+}
+
 static NSString *mountKey(NSString *device, NSString *mountPoint)
 {
   return [NSString stringWithFormat:@"%@\n%@", device, mountPoint];
@@ -368,7 +387,7 @@ static NSString *mountKey(NSString *device, NSString *mountPoint)
 - (void)applyKnownDisks:(NSArray *)volumes
 {
   for (GWVolume *volume in volumes) {
-    id disk = isPoolMount(volume) ? [self knownDiskOf:volume] : nil;
+    id disk = [self mayAskDiskOf:volume] ? [self knownDiskOf:volume] : nil;
     if ([disk isKindOfClass:[NSString class]]) {
       [volume placeOnWholeDisk:disk];
     }
@@ -406,15 +425,48 @@ static const int diskLookupTries = 5;
   return nil;
 }
 
+/* Needs no administrator. */
+- (NSDictionary *)devicesOfPools
+{
+  NSString *tool = _toolLocator(@"zpool");
+  NSString *output = nil;
+
+  if (tool == nil || _runner(tool, @[ @"list", @"-vHPL" ], &output) != 0) {
+    return @{};
+  }
+  return GWDevicesOfPools(output);
+}
+
+/* nil for a pool on several disks, which is a part of none of them, and for
+ * one on a file or a label, which names no disk to eject. */
+- (NSString *)diskOfPoolMountedFrom:(NSString *)dataset
+{
+  NSString *pool = [[dataset componentsSeparatedByString:@"/"] firstObject];
+  NSMutableSet *disks = [NSMutableSet set];
+
+  for (NSString *device in [[self devicesOfPools] objectForKey:pool]) {
+    [disks addObject:GWWholeDiskOfDevice(device, _system)];
+  }
+  NSString *disk = [disks anyObject];
+  return [disks count] == 1 && [[disk stringByDeletingLastPathComponent] isEqual:@"/dev"] ? disk
+                                                                                          : nil;
+}
+
+/* Runs a program and may wait: never on the main thread. */
+- (NSString *)askDiskOfVolume:(GWVolume *)volume tries:(int)tries
+{
+  if (_toolLocator(DiskArbitrationTool) != nil) {
+    return [self askDiskOfMountPoint:[volume mountPoint] tries:tries];
+  }
+  return [self diskOfPoolMountedFrom:[volume device]];
+}
+
 /* Asks for the disks of the pools among volumes that are not known yet.  YES
  * when a disk is known now that volumes do not show. */
 - (BOOL)learnDisksOf:(NSArray *)volumes
 {
   BOOL news = NO;
 
-  if (_toolLocator(DiskArbitrationTool) == nil) {
-    return NO;
-  }
   /* A mount made again may be of another disk.  The table is read now, as
    * volumes may be older than what another watcher has just learned. */
   @synchronized(_disksOfMounts) {
@@ -431,13 +483,12 @@ static const int diskLookupTries = 5;
     }
   }
   for (GWVolume *volume in volumes) {
-    if (!isPoolMount(volume)) {
+    if (![self mayAskDiskOf:volume]) {
       continue;
     }
     id disk = [self knownDiskOf:volume];
     if (disk == nil) {
-      disk =
-          [self askDiskOfMountPoint:[volume mountPoint] tries:diskLookupTries] ?: (id)[NSNull null];
+      disk = [self askDiskOfVolume:volume tries:diskLookupTries] ?: (id)[NSNull null];
       @synchronized(_disksOfMounts) {
         [_disksOfMounts setObject:disk forKey:mountKey([volume device], [volume mountPoint])];
       }
@@ -1007,6 +1058,33 @@ static BOOL outputSaysBusy(NSString *output)
   return @[ tool, _system == GWSystemLinux ? disk : [disk lastPathComponent] ];
 }
 
+/* A pool stays in use without any mount, and every program that touches it
+ * hangs once its disk is gone (S-PLAT-619). */
+- (GWUnmountStatus)closePoolsOnDisk:(NSString *)disk error:(NSString **)message
+{
+  NSDictionary *pools = [self devicesOfPools];
+
+  for (NSString *pool in pools) {
+    BOOL here = NO;
+    for (NSString *device in [pools objectForKey:pool]) {
+      here = here || [GWWholeDiskOfDevice(device, _system) isEqual:disk];
+    }
+    if (!here) {
+      continue;
+    }
+    NSString *sudo = _toolLocator(@"sudo");
+    NSArray *export = @[ _toolLocator(@"zpool"), @"export", pool ];
+    if (!RunsAsRoot() && sudo != nil) {
+      export = [@[ sudo, @"-A" ] arrayByAddingObjectsFromArray:export];
+    }
+    GWUnmountStatus status = [self runSteps:@[ export ] error:message];
+    if (status != GWUnmountDone) {
+      return status == GWUnmountBusy ? GWUnmountBusy : GWUnmountFailed;
+    }
+  }
+  return GWUnmountDone;
+}
+
 - (GWUnmountStatus)ejectVolume:(GWVolume *)volume error:(NSString **)message
 {
   if ([[volume mountPoint] isEqual:@"/"]) {
@@ -1016,10 +1094,10 @@ static BOOL outputSaysBusy(NSString *output)
     return GWUnmountRefused;
   }
   NSString *disk = [volume kind] == GWVolumeKindDisk ? [volume wholeDisk] : nil;
-  if (isPoolMount(volume)) {
+  if ([self mayAskDiskOf:volume]) {
     /* Asked again: the stick may have been plugged in anew under another
      * name, and the disk of that name may be another stick by now. */
-    disk = [self askDiskOfMountPoint:[volume mountPoint] tries:1];
+    disk = [self askDiskOfVolume:volume tries:1];
   }
   if (![disk hasPrefix:@"/dev/"]) {
     return [self unmountVolume:volume force:NO error:message];
@@ -1061,6 +1139,13 @@ static BOOL outputSaysBusy(NSString *output)
       [onDisk addObject:other];
     }
   }
+  /* One mounted inside another keeps that one busy, as the volumes of a pool
+   * do. */
+  [onDisk sortWithOptions:NSSortStable
+          usingComparator:^NSComparisonResult(GWVolume *one, GWVolume *two) {
+            return [@([[[two mountPoint] pathComponents] count])
+                compare:@([[[one mountPoint] pathComponents] count])];
+          }];
   for (GWVolume *each in onDisk) {
     GWUnmountStatus status = [self unmountVolume:each force:NO error:message];
     if (status != GWUnmountDone) {
@@ -1074,6 +1159,13 @@ static BOOL outputSaysBusy(NSString *output)
       *message = [self busyTextForPath:disk];
     }
     return arbitrated == GWUnmountBusy ? GWUnmountBusy : GWUnmountDone;
+  }
+  GWUnmountStatus closed = [self closePoolsOnDisk:disk error:message];
+  if (closed != GWUnmountDone) {
+    if (closed == GWUnmountBusy && message != NULL) {
+      *message = [self busyTextForPath:disk];
+    }
+    return closed;
   }
   command = [self ejectCommandForDisk:disk];
   /* Most USB sticks have no medium to eject: once everything is
@@ -1093,15 +1185,6 @@ static BOOL outputSaysBusy(NSString *output)
 }
 
 #pragma mark Rename (S-PLAT-611)
-
-static BOOL RunsAsRoot(void)
-{
-#if defined(_WIN32)
-  return NO;
-#else
-  return geteuid() == 0;
-#endif
-}
 
 - (BOOL)canRenameVolume:(GWVolume *)volume
 {
