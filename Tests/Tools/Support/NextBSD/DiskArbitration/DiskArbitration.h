@@ -11,6 +11,7 @@
 #define GW_TEST_DISK_ARBITRATION_H
 
 #include <CoreFoundation/CoreFoundation.h>
+#include <dispatch/dispatch.h>
 
 typedef const void *DASessionRef;
 typedef const void *DADiskRef;
@@ -38,8 +39,7 @@ typedef void (*DADiskEjectCallback)(DADiskRef disk, DADissenterRef dissenter, vo
 typedef void (*DADiskMountCallback)(DADiskRef disk, DADissenterRef dissenter, void *context);
 
 DASessionRef DASessionCreate(CFAllocatorRef allocator);
-void DASessionScheduleWithRunLoop(DASessionRef session, CFRunLoopRef loop, CFStringRef mode);
-void DASessionUnscheduleFromRunLoop(DASessionRef session, CFRunLoopRef loop, CFStringRef mode);
+void DASessionSetDispatchQueue(DASessionRef session, dispatch_queue_t queue);
 DADiskRef DADiskCreateFromBSDName(CFAllocatorRef allocator, DASessionRef session, const char *name);
 DADiskRef DADiskCreateFromVolumePath(CFAllocatorRef allocator, DASessionRef session, CFURLRef path);
 const char *DADiskGetBSDName(DADiskRef disk);
@@ -49,6 +49,17 @@ void DADiskUnmount(DADiskRef disk, uint32_t options, DADiskUnmountCallback callb
 void DADiskEject(DADiskRef disk, uint32_t options, DADiskEjectCallback callback, void *context);
 void DADiskMountWithArguments(DADiskRef disk, CFURLRef path, uint32_t options,
                               DADiskMountCallback callback, void *context, CFStringRef arguments[]);
+typedef void (*DADiskAppearedCallback)(DADiskRef disk, void *context);
+typedef void (*DADiskDisappearedCallback)(DADiskRef disk, void *context);
+typedef void (*DADiskDescriptionChangedCallback)(DADiskRef disk, CFArrayRef keys, void *context);
+void DARegisterDiskAppearedCallback(DASessionRef session, CFDictionaryRef match,
+                                    DADiskAppearedCallback callback, void *context);
+void DARegisterDiskDisappearedCallback(DASessionRef session, CFDictionaryRef match,
+                                       DADiskDisappearedCallback callback, void *context);
+void DARegisterDiskDescriptionChangedCallback(DASessionRef session, CFDictionaryRef match,
+                                              CFArrayRef watch,
+                                              DADiskDescriptionChangedCallback callback,
+                                              void *context);
 DAReturn DADissenterGetStatus(DADissenterRef dissenter);
 CFStringRef DADissenterGetStatusString(DADissenterRef dissenter);
 

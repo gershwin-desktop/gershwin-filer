@@ -5,7 +5,8 @@
 
 /* The part of CoreFoundation that gw-diskarb uses, for t_DiskRequest.m on
  * systems without Disk Arbitration.  Objects are Foundation's, or nothing at
- * all; the test implements the functions. */
+ * all; the test implements the functions.  The run loop is left out: NextBSD's
+ * never sleeps, so the tool must not wait on it. */
 
 #ifndef GW_TEST_CORE_FOUNDATION_H
 #define GW_TEST_CORE_FOUNDATION_H
@@ -17,7 +18,7 @@ typedef const void *CFAllocatorRef;
 typedef const void *CFURLRef;
 typedef const void *CFStringRef;
 typedef const void *CFDictionaryRef;
-typedef const void *CFRunLoopRef;
+typedef const void *CFArrayRef;
 typedef long CFIndex;
 typedef unsigned char Boolean;
 typedef uint8_t UInt8;
@@ -26,7 +27,6 @@ typedef uint32_t CFStringEncoding;
 #define kCFStringEncodingUTF8 0x08000100
 /* A literal of the system's compiler; here one of Objective-C. */
 #define CFSTR(text) ((CFStringRef) @text)
-#define kCFRunLoopDefaultMode ((CFStringRef)0)
 #ifndef TRUE
 #define TRUE 1
 #endif
@@ -37,8 +37,5 @@ CFURLRef CFURLCreateFromFileSystemRepresentation(CFAllocatorRef allocator, const
                                                  CFIndex length, Boolean isDirectory);
 Boolean CFURLGetFileSystemRepresentation(CFURLRef url, Boolean resolve, UInt8 *path, CFIndex size);
 Boolean CFStringGetCString(CFStringRef string, char *text, CFIndex size, CFStringEncoding encoding);
-CFRunLoopRef CFRunLoopGetCurrent(void);
-void CFRunLoopRun(void);
-void CFRunLoopStop(CFRunLoopRef loop);
 
 #endif

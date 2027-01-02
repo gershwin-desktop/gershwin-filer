@@ -25,8 +25,8 @@ int GWDiskHoldsPool(DADiskRef disk);
 void GWDiskPrintPool(const char *event, DADiskRef disk);
 
 /* Prints the disk events ("watch") or those of pools ("pools"), as the first
- * of arguments says, until the standard input ends; returns only when that
- * cannot be done.  arguments start this program again. */
+ * of arguments says, until the standard input ends, and ends the program then;
+ * returns only when that cannot be done.  arguments start this program again. */
 int GWDiskWatch(char **arguments);
 
 #endif

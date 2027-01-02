@@ -7,6 +7,7 @@
 
 #include <CoreFoundation/CoreFoundation.h>
 #include <DiskArbitration/DiskArbitration.h>
+#include <dispatch/dispatch.h>
 
 #include <sys/event.h>
 #include <sys/sysctl.h>
@@ -14,18 +15,12 @@
 #include <sys/user.h>
 
 #include <errno.h>
-#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
 static const char *const DaemonName = "diskarbitrationd";
-
-typedef struct {
-  int queue;
-  char **arguments;
-} Ending;
 
 static int poolsOnly;
 
@@ -88,40 +83,38 @@ static pid_t daemonProcess(void)
   return found;
 }
 
-/* Ends the program at the end of the standard input.  A daemon that was
- * started again knows nothing of the session of before, and no event would
- * ever come: this program starts itself again when the daemon ends.  Its new
- * session waits for the next daemon, which names all disks. */
-static void *waitForEnd(void *context)
+/* Sleeps until the end of the standard input, which ends the program, and
+ * answers its exit status.  A daemon that was started again knows nothing of
+ * the session of before, and no event would ever come: this program starts
+ * itself again when the daemon ends.  Its new session waits for the next
+ * daemon, which names all disks. */
+static int waitForEnd(int queue, char **arguments)
 {
-  const Ending *ending = context;
   struct kevent event;
   char ignored[64];
 
   for (;;) {
-    int count = kevent(ending->queue, NULL, 0, &event, 1, NULL);
+    int count = kevent(queue, NULL, 0, &event, 1, NULL);
     if (count < 0 && errno == EINTR) {
       continue;
     }
     if (count <= 0) {
-      _exit(StatusFailed);
+      return StatusFailed;
     }
     if (event.filter == EVFILT_PROC) {
-      execvp(ending->arguments[0], ending->arguments);
-      _exit(StatusFailed);
+      execvp(arguments[0], arguments);
+      return StatusFailed;
     }
     if (read(STDIN_FILENO, ignored, sizeof(ignored)) <= 0) {
-      _exit(StatusDone);
+      return StatusDone;
     }
   }
 }
 
 int GWDiskWatch(char **arguments)
 {
-  /* The thread reads it as long as the program runs. */
-  static Ending ending;
   struct kevent change;
-  pthread_t thread;
+  int queue;
   pid_t daemon;
   /* This session only makes sure that the daemon runs: the one that is used
    * comes after its end is watched, so no end is missed in between. */
@@ -133,31 +126,31 @@ int GWDiskWatch(char **arguments)
   }
   CFRelease(session);
   poolsOnly = strcmp(arguments[1], "pools") == 0;
-  ending.arguments = arguments;
-  ending.queue = kqueue();
+  queue = kqueue();
   EV_SET(&change, STDIN_FILENO, EVFILT_READ, EV_ADD, 0, 0, NULL);
-  if (ending.queue < 0 || kevent(ending.queue, &change, 1, NULL, 0, NULL) != 0) {
+  if (queue < 0 || kevent(queue, &change, 1, NULL, 0, NULL) != 0) {
     fprintf(stderr, "gw-diskarb: the standard input cannot be watched: %s\n", strerror(errno));
     return StatusFailed;
   }
   daemon = daemonProcess();
   EV_SET(&change, (uintptr_t)daemon, EVFILT_PROC, EV_ADD | EV_ONESHOT, NOTE_EXIT, 0, NULL);
-  if (daemon == 0 || kevent(ending.queue, &change, 1, NULL, 0, NULL) != 0) {
+  if (daemon == 0 || kevent(queue, &change, 1, NULL, 0, NULL) != 0) {
     /* A system may hide the processes of others.  The disks are watched all
      * the same, until the daemon ends. */
     fprintf(stderr, "gw-diskarb: a restart of the daemon will not be noticed\n");
   }
   session = DASessionCreate(NULL);
-  if (session == NULL || pthread_create(&thread, NULL, waitForEnd, &ending) != 0) {
+  if (session == NULL) {
     fprintf(stderr, "gw-diskarb: the disks cannot be watched\n");
     return StatusFailed;
   }
+  /* The events come on a queue while this thread sleeps.  Not on a run loop:
+   * NextBSD's never sleeps, and kept a processor busy all session long. */
+  DASessionSetDispatchQueue(session, dispatch_queue_create("gw-diskarb.events", NULL));
   DARegisterDiskAppearedCallback(session, NULL, diskAppeared, NULL);
   DARegisterDiskDisappearedCallback(session, NULL, diskDisappeared, NULL);
   DARegisterDiskDescriptionChangedCallback(session, NULL, NULL, diskChanged, NULL);
-  DASessionScheduleWithRunLoop(session, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
-  CFRunLoopRun();
-  /* The run loop only ends when its session is gone. */
-  CFRelease(session);
-  return StatusFailed;
+  /* The session stays until the program ends, which an event may be printed
+   * at just now: no exit handler runs. */
+  _exit(waitForEnd(queue, arguments));
 }

@@ -21,6 +21,13 @@ int main(void)
 
 #include "../../Tools/DiskArbitration/GWDiskPool.c"
 #include "../../Tools/DiskArbitration/GWDiskRequest.c"
+/* Watching waits with the kernel's calls of FreeBSD and NextBSD. */
+#if defined(__FreeBSD__) || defined(__NextBSD__)
+#define HAS_WATCH 1
+#include "../../Tools/DiskArbitration/GWDiskWatch.c"
+#include <sys/resource.h>
+#include <sys/wait.h>
+#endif
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -34,6 +41,10 @@ static NSString *asked;
 static NSDictionary *dissent;
 static void (^pending)(void);
 static int objects;
+/* The queue the session is on, and whether the last wait was for an answer
+ * that comes there. */
+static dispatch_queue_t scheduledOn;
+static BOOL waitedRight;
 
 CFStringRef kDADiskDescriptionVolumePathKey = @"path";
 CFStringRef kDADiskDescriptionVolumeKindKey = @"kind";
@@ -76,27 +87,49 @@ Boolean CFStringGetCString(CFStringRef string, char *text, CFIndex size, CFStrin
   return snprintf(text, size, "%s", [(NSString *)string UTF8String]) < size;
 }
 
-CFRunLoopRef CFRunLoopGetCurrent(void)
+dispatch_queue_t dispatch_queue_create(const char *label, void *attributes)
 {
-  return NULL;
+  return (dispatch_queue_t)Handed([NSMutableString stringWithUTF8String:label]);
 }
 
-void CFRunLoopRun(void)
+dispatch_semaphore_t dispatch_semaphore_create(long value)
 {
-  pending();
-  Block_release(pending);
-  pending = nil;
+  return (dispatch_semaphore_t)Handed([NSMutableArray array]);
 }
 
-void CFRunLoopStop(CFRunLoopRef loop) {}
+void dispatch_release(void *object)
+{
+  CFRelease(object);
+}
+
+long dispatch_semaphore_signal(dispatch_semaphore_t semaphore)
+{
+  [(NSMutableArray *)semaphore addObject:@"signal"];
+  return 0;
+}
+
+/* The daemon answers while the tool waits, and only on a queue. */
+long dispatch_semaphore_wait(dispatch_semaphore_t semaphore, uint64_t timeout)
+{
+  waitedRight = timeout == DISPATCH_TIME_FOREVER && scheduledOn != NULL && pending != nil;
+  if (pending != nil) {
+    pending();
+    Block_release(pending);
+    pending = nil;
+  }
+  waitedRight = waitedRight && [(NSMutableArray *)semaphore count] == 1;
+  return 0;
+}
 
 DASessionRef DASessionCreate(CFAllocatorRef allocator)
 {
   return daemonRuns ? Handed(@"session") : NULL;
 }
 
-void DASessionScheduleWithRunLoop(DASessionRef session, CFRunLoopRef loop, CFStringRef mode) {}
-void DASessionUnscheduleFromRunLoop(DASessionRef session, CFRunLoopRef loop, CFStringRef mode) {}
+void DASessionSetDispatchQueue(DASessionRef session, dispatch_queue_t queue)
+{
+  scheduledOn = queue;
+}
 
 DADiskRef DADiskCreateFromBSDName(CFAllocatorRef allocator, DASessionRef session, const char *name)
 {
@@ -238,6 +271,72 @@ static NSDictionary *Dissent(int status, NSString *string)
                                                     string, @"string", nil];
 }
 
+#ifdef HAS_WATCH
+
+/* One disk with a pool is there from the start. */
+void DARegisterDiskAppearedCallback(DASessionRef session, CFDictionaryRef match,
+                                    DADiskAppearedCallback callback, void *context)
+{
+  if (scheduledOn != NULL) {
+    callback((DADiskRef) @"da1p1", context);
+  }
+}
+
+void DARegisterDiskDisappearedCallback(DASessionRef session, CFDictionaryRef match,
+                                       DADiskDisappearedCallback callback, void *context)
+{
+}
+
+void DARegisterDiskDescriptionChangedCallback(DASessionRef session, CFDictionaryRef match,
+                                              CFArrayRef watch,
+                                              DADiskDescriptionChangedCallback callback,
+                                              void *context)
+{
+}
+
+/* Lets "pools" run for a second and then ends its input.  Answers its exit
+ * status, what it printed and the processor time it took. */
+static int WatchForASecond(NSString **printed, double *seconds)
+{
+  char *arguments[] = { "gw-diskarb", "pools", NULL };
+  int input[2], output[2], status = -1;
+  char text[256];
+  ssize_t length;
+  struct rusage usage;
+  pid_t child;
+
+  fflush(NULL);
+  if (pipe(input) != 0 || pipe(output) != 0 || (child = fork()) < 0) {
+    return -1;
+  }
+  if (child == 0) {
+    dup2(input[0], STDIN_FILENO);
+    dup2(output[1], STDOUT_FILENO);
+    close(input[0]);
+    close(input[1]);
+    close(output[0]);
+    close(output[1]);
+    alarm(20);
+    _exit(GWDiskWatch(arguments));
+  }
+  close(input[0]);
+  close(output[1]);
+  sleep(1);
+  close(input[1]);
+  length = read(output[0], text, sizeof(text) - 1);
+  text[length > 0 ? length : 0] = '\0';
+  close(output[0]);
+  *printed = [NSString stringWithUTF8String:text];
+  if (wait4(child, &status, 0, &usage) != child || !WIFEXITED(status)) {
+    return -1;
+  }
+  *seconds = usage.ru_utime.tv_sec + usage.ru_stime.tv_sec +
+             (usage.ru_utime.tv_usec + usage.ru_stime.tv_usec) / 1e6;
+  return WEXITSTATUS(status);
+}
+
+#endif
+
 int main(void)
 {
   @autoreleasepool {
@@ -271,6 +370,20 @@ int main(void)
     PASS(Run("eject", @"/dev/da0", 0, NULL) == StatusDone && [asked isEqual:@"eject da0 0"],
          "a disk with nothing mounted is ejected by its device");
     END_SET("which disk")
+
+    START_SET("waiting for the answer")
+    waitedRight = NO;
+    PASS(Run("eject", mounted, 0, NULL) == StatusDone && waitedRight,
+         "it sleeps until the answer comes on the session's queue");
+    PASS(scheduledOn == NULL, "and the session is taken off it");
+    [disks setObject:@{} forKey:@"da9"];
+    asked = nil;
+    PASS(Run("eject", @"/dev/da9", 0, NULL) == StatusNotManaged && asked == nil &&
+             scheduledOn == NULL,
+         "also when there is no whole disk to ask for");
+    [disks removeObjectForKey:@"da9"];
+    PASS(objects == 0, "every object of the libraries is given back");
+    END_SET("waiting for the answer")
 
     START_SET("not managed")
     PASS(Run("unmount", plain, 0, &printed) == StatusNotManaged && asked == nil,
@@ -353,6 +466,20 @@ int main(void)
     PASS([PoolLine("disappeared", @"da1p1", nil) isEqual:@"gone da1p1\n"], "a disk that is gone");
     PASS(objects == 0, "every object of the library is given back");
     END_SET("pools that are not mounted (S-PLAT-620)")
+
+#ifdef HAS_WATCH
+    START_SET("watching pools")
+    {
+      double seconds = 100;
+
+      [disks setObject:@{ @"kind" : @"zfs", @"name" : @"tank" } forKey:@"da1p1"];
+      PASS(WatchForASecond(&printed, &seconds) == StatusDone, "it ends with its input");
+      PASS([printed isEqual:@"unmounted da1p1 tank\n"], "a pool that is there is told of");
+      PASS(seconds < 0.5, "it sleeps while nothing happens");
+      [disks removeObjectForKey:@"da1p1"];
+    }
+    END_SET("watching pools")
+#endif
 
     START_SET("opening a pool read-only (S-PLAT-621)")
     [disks setObject:@{ @"kind" : @"zfs", @"whole" : @"da2" } forKey:@"da2p1"];

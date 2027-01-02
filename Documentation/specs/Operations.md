@@ -2113,8 +2113,11 @@ shape.
   ("appeared da0s1", "disappeared da0", "changed da0s1"), first for the disks
   already there, and ends with its standard input, so it never outlives its
   caller.  When the daemon ends it starts itself again, or it would silently
-  stop hearing of disks.  Test: unit `Tests/Tools/t_DiskRequest.m`,
-  `Tests/Platform/t_Volumes.m`; `watch` only on NextBSD, by hand.
+  stop hearing of disks.  It sleeps while it waits, for an answer as for an
+  event: both come on a queue of the system's libdispatch, never on a run loop,
+  as that of NextBSD's CoreFoundation does not sleep.  Test: unit
+  `Tests/Tools/t_DiskRequest.m`, `Tests/Platform/t_Volumes.m`; `watch` with the
+  real daemon only on NextBSD, by hand.
 - **S-PLAT-617** Filer itself never keeps a disk from being unmounted.
   Before an unmount or eject it lets go of the disk, in this order: the
   windows that show it close (S-VIEW-439) and so does Look Inside when it

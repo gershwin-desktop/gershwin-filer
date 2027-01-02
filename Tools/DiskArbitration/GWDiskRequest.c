@@ -7,6 +7,7 @@
 
 #include <CoreFoundation/CoreFoundation.h>
 #include <DiskArbitration/DiskArbitration.h>
+#include <dispatch/dispatch.h>
 
 #include <errno.h>
 #include <limits.h>
@@ -138,6 +139,7 @@ typedef struct {
   const char *command;
   const char *target;
   int status;
+  dispatch_semaphore_t answered;
 } Request;
 
 static void requestAnswered(DADiskRef disk, DADissenterRef dissenter, void *context)
@@ -146,12 +148,13 @@ static void requestAnswered(DADiskRef disk, DADissenterRef dissenter, void *cont
 
   (void)disk;
   request->status = statusOfAnswer(request->command, request->target, dissenter);
-  CFRunLoopStop(CFRunLoopGetCurrent());
+  dispatch_semaphore_signal(request->answered);
 }
 
 int GWDiskRequest(const char *command, const char *target, int force)
 {
-  Request request = { command, target, StatusFailed };
+  Request request = { command, target, StatusFailed, NULL };
+  dispatch_queue_t queue;
   /* No session: the daemon does not run, so it manages nothing. */
   DASessionRef session = DASessionCreate(NULL);
   DADiskRef disk = session != NULL ? copyDisk(session, target) : NULL;
@@ -179,7 +182,11 @@ int GWDiskRequest(const char *command, const char *target, int force)
     CFRelease(session);
     return StatusNotManaged;
   }
-  DASessionScheduleWithRunLoop(session, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+  /* Not on a run loop: NextBSD's never sleeps while it waits, and keeps a
+   * processor busy until the answer comes. */
+  queue = dispatch_queue_create("gw-diskarb.request", NULL);
+  request.answered = dispatch_semaphore_create(0);
+  DASessionSetDispatchQueue(session, queue);
   if (strcmp(command, "open-readonly") == 0) {
     /* Always both: the daemon overrides another computer's claim to a pool
      * only for a mount that writes nothing. */
@@ -194,7 +201,9 @@ int GWDiskRequest(const char *command, const char *target, int force)
     CFRelease(disk);
     disk = whole;
     if (disk == NULL) {
-      DASessionUnscheduleFromRunLoop(session, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+      DASessionSetDispatchQueue(session, NULL);
+      dispatch_release(queue);
+      dispatch_release(request.answered);
       CFRelease(session);
       return StatusNotManaged;
     }
@@ -204,8 +213,10 @@ int GWDiskRequest(const char *command, const char *target, int force)
     DADiskUnmount(disk, force ? kDADiskUnmountOptionForce : kDADiskUnmountOptionDefault,
                   requestAnswered, &request);
   }
-  CFRunLoopRun();
-  DASessionUnscheduleFromRunLoop(session, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
+  dispatch_semaphore_wait(request.answered, DISPATCH_TIME_FOREVER);
+  DASessionSetDispatchQueue(session, NULL);
+  dispatch_release(queue);
+  dispatch_release(request.answered);
   CFRelease(disk);
   CFRelease(session);
   return request.status;
